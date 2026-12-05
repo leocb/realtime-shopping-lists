@@ -4,7 +4,7 @@ import { AppError, errorMessageKey, toAppError } from './errors';
 describe('toAppError', () => {
   it('maps known Firebase auth codes', () => {
     expect(toAppError({ code: 'auth/invalid-credential' }).code).toBe('invalid_credential');
-    expect(toAppError({ code: 'auth/email-already-in-use' }).code).toBe('email_in_use');
+    expect(toAppError({ code: 'auth/unauthorized-continue-uri' }).code).toBe('unauthorized_domain');
     expect(toAppError({ code: 'auth/expired-action-code' }).code).toBe('expired_action');
   });
 
@@ -22,6 +22,6 @@ describe('toAppError', () => {
 describe('errorMessageKey', () => {
   it('maps unknown to the generic message and others to their code', () => {
     expect(errorMessageKey('unknown')).toBe('errors.generic');
-    expect(errorMessageKey('weak_password')).toBe('errors.codes.weak_password');
+    expect(errorMessageKey('expired_action')).toBe('errors.codes.expired_action');
   });
 });

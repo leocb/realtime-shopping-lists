@@ -3,9 +3,7 @@
     "generic": "Something went wrong. Try again.",
     "codes": {
       "invalid_email": "That email does not look right.",
-      "invalid_credential": "Email or password is incorrect.",
-      "email_in_use": "That email already has an account.",
-      "weak_password": "Use at least 8 characters.",
+      "invalid_credential": "We could not sign you in. Try again.",
       "too_many_requests": "Too many attempts. Wait a moment and try again.",
       "network": "Check your connection and try again.",
       "popup_closed": "Sign in was cancelled.",

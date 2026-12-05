@@ -3,7 +3,9 @@
 ## Status
 
 - M0 done.
-- M1 done and verified against the emulators. Production provisioning is waiting on Blaze billing and the Google provider setup.
+- M1 done and verified against the emulators.
+- Production is live at `https://realtime-shopping-lists.pages.dev`, with passwordless email sign in, Functions and Firestore rules deployed.
+- Pending console work: the `listas` CNAME, the Firebase Storage bucket (Get Started) and the Google provider.
 
 Milestones are sequential. Each one lands with docs, tests, lint, typecheck and build green, and a commit that references it.
 

@@ -3,9 +3,7 @@
     "generic": "Algo deu errado. Tente de novo.",
     "codes": {
       "invalid_email": "Esse e-mail não parece certo.",
-      "invalid_credential": "E-mail ou senha incorretos.",
-      "email_in_use": "Esse e-mail já tem uma conta.",
-      "weak_password": "Use pelo menos 8 caracteres.",
+      "invalid_credential": "Não conseguimos entrar. Tente de novo.",
       "too_many_requests": "Muitas tentativas. Espere um pouco e tente de novo.",
       "network": "Confira sua conexão e tente de novo.",
       "popup_closed": "O login foi cancelado.",

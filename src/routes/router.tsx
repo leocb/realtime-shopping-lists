@@ -23,12 +23,6 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('./OnboardingRoute')).OnboardingRoute }),
       },
       {
-        path: 'verify-email',
-        lazy: async () => ({
-          Component: (await import('./VerifyEmailRoute')).VerifyEmailRoute,
-        }),
-      },
-      {
         path: 'settings',
         lazy: async () => ({ Component: (await import('./SettingsRoute')).SettingsRoute }),
       },
@@ -36,12 +30,6 @@ export const router = createBrowserRouter([
         path: 'email-link',
         lazy: async () => ({
           Component: (await import('../features/auth/EmailLinkPage')).EmailLinkPage,
-        }),
-      },
-      {
-        path: 'reset',
-        lazy: async () => ({
-          Component: (await import('../features/auth/ResetPasswordPage')).ResetPasswordPage,
         }),
       },
       {

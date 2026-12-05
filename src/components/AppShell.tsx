@@ -1,14 +1,11 @@
-import { MailWarning } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router-dom';
-import { useAuth } from '../features/auth/auth-context';
 import { AccountMenu } from './AccountMenu';
 import { LanguageMenu } from './LanguageMenu';
 import { ThemeToggle } from './ThemeToggle';
 
 export function AppShell() {
   const { t } = useTranslation();
-  const { user } = useAuth();
 
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -26,18 +23,6 @@ export function AppShell() {
           <AccountMenu />
         </div>
       </header>
-
-      {user && !user.emailVerified ? (
-        <div className="mx-auto mb-2 w-full max-w-3xl px-4">
-          <Link
-            to="/verify-email"
-            className="flex items-center gap-2 rounded-2xl border border-sun/50 bg-sun/10 px-4 py-2 text-sm font-semibold text-ink"
-          >
-            <MailWarning size={16} aria-hidden />
-            {t('auth.verifyTitle')}
-          </Link>
-        </div>
-      ) : null}
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-24">
         <Outlet />

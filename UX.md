@@ -45,9 +45,9 @@ flowchart TD
 
 ### Welcome and auth
 
-Full height, logo, two primary choices: Continue with Google, Continue with email. Email expands inline (no new screen) into sign in or create account. Verification and reset screens share the same layout. Language and theme toggles sit in a small footer.
+Full height, logo, two choices: Continue with Google and Email me a sign-in link. There are no passwords, no sign up form and no password reset. Language and theme toggles sit in the header.
 
-Passwordless sign in: "Email me a sign-in link" opens `/email-link`, sends the email, and keeps the address on this device. Opening the link returns to `/email-link` and finishes the sign in automatically. If the link opens on another device, the page asks for the address before continuing.
+Passwordless sign in: "Email me a sign-in link" opens `/email-link`, sends the email, and keeps the address on this device. Opening the link returns to `/email-link` and finishes the sign in automatically. If the link opens on another device, the page asks for the address before continuing. A new account is created on the first successful link.
 
 ### Lists home
 

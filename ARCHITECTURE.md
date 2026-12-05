@@ -65,10 +65,10 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 ## Authentication
 
-- Google popup, email and password, and passwordless email links. All three share the same route guards and onboarding flow.
+- Google popup and passwordless email links. These are the only sign in methods; passwords are not used anywhere in the product. Both share the same route guards and onboarding flow.
 - Email links use `sendSignInLinkToEmail` with `handleCodeInApp: true` and continue to `/email-link`. The address is stored only in the sending device's `localStorage`; if it is missing (link opened elsewhere), the page asks for the address again before `signInWithEmailLink`. The address is cleared after a successful sign in.
 - Both `listas.leobottaro.com` and `localhost` are authorized domains. Any new preview domain must be added in the Firebase console before links work there.
-- Email verification, password reset and sign-in emails use Firebase's default templates, localized by `auth.languageCode`.
+- The sign-in email uses Firebase's default template, localized by `auth.languageCode`. There is no verification or password reset mail because the link itself verifies the address.
 
 ## Data access
 

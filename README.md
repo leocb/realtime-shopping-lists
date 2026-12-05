@@ -6,7 +6,7 @@ Two people can shop the same list at the same time, scan a barcode to add a prod
 
 ## Features
 
-- Sign in with Google, email and password, or a passwordless email link (verification and password reset included).
+- Sign in with Google or a passwordless email link. No passwords are stored.
 - Profile with display name and photo.
 - Multiple lists, sorted by your own last use.
 - Optional sharing through invite links valid for 7 days, multi use, revocable.
@@ -65,7 +65,21 @@ npm run build
 
 ## Deploy
 
-The web app is deployed to Cloudflare Pages with the custom domain `listas.leobottaro.com`. Firebase serves the backend only. Deployment steps and the required secrets are documented in ARCHITECTURE.md.
+The web app is live on Cloudflare Pages at `https://realtime-shopping-lists.pages.dev`, with the custom domain `listas.leobottaro.com` attached. Firebase serves the backend only.
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name realtime-shopping-lists --branch main
+firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project realtime-shopping-lists
+```
+
+One-time DNS record for the custom domain (Cloudflare zone `leobottaro.com`):
+
+| Type  | Name     | Target                              | Proxy   |
+| ----- | -------- | ----------------------------------- | ------- |
+| CNAME | `listas` | `realtime-shopping-lists.pages.dev` | Proxied |
+
+Remaining console steps: enable the Google provider and click Get Started in Firebase Storage. Deployment steps are also summarized in ARCHITECTURE.md.
 
 ## License
 

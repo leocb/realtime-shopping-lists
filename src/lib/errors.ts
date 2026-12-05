@@ -1,8 +1,6 @@
 export type AppErrorCode =
   | 'invalid_email'
   | 'invalid_credential'
-  | 'email_in_use'
-  | 'weak_password'
   | 'too_many_requests'
   | 'network'
   | 'popup_closed'
@@ -31,10 +29,8 @@ export class AppError extends Error {
 const FIREBASE_CODE_MAP: Record<string, AppErrorCode> = {
   'auth/invalid-email': 'invalid_email',
   'auth/invalid-credential': 'invalid_credential',
-  'auth/wrong-password': 'invalid_credential',
   'auth/user-not-found': 'invalid_credential',
-  'auth/email-already-in-use': 'email_in_use',
-  'auth/weak-password': 'weak_password',
+
   'auth/too-many-requests': 'too_many_requests',
   'auth/network-request-failed': 'network',
   'auth/popup-closed-by-user': 'popup_closed',
