@@ -185,7 +185,7 @@ The user supplies their own OpenRouter key in settings. It is written to `userSe
 
 - `npm run dev` runs against the Firebase Emulator Suite. `.env.development` (committed, demo values only) points the app at the emulators with project `demo-listas`.
 - `npm run emulators` builds the functions and starts Auth, Firestore, Storage, Functions and the Emulator UI.
-- Production values live only in the Cloudflare Pages build environment.
+- Production values live only in the Cloudflare Pages build environment or in a local ignored `.env.production.local`. They are never committed, and `npm run check:secrets` plus CI enforce that.
 - GitHub Actions runs `lint`, `typecheck`, `test`, `build` and Playwright against emulators on every push and pull request.
 - No production credentials exist in CI. Cloudflare Pages builds production from `main`.
 

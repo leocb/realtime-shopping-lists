@@ -6,6 +6,7 @@
 - M1 done and verified against the emulators.
 - Production is live at `https://realtime-shopping-lists.pages.dev`, with passwordless email sign in, Functions and Firestore rules deployed.
 - Pending console work: the `listas` CNAME, the Firebase Storage bucket (Get Started) and the Google provider.
+- A production env file was accidentally committed once. It was purged from Git history, `.env*` is now ignored, a CI secret guard was added, and the leaked Firebase web API key was rotated and deleted.
 
 Milestones are sequential. Each one lands with docs, tests, lint, typecheck and build green, and a commit that references it.
 

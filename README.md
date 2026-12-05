@@ -49,7 +49,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app runs against the Firebase Emulator Suite by default in development, using the committed demo values in `.env.development` (project `demo-listas`). See `.env.example` for the full list of production variables.
+The app runs against the Firebase Emulator Suite by default in development, using the committed demo values in `.env.development` (project `demo-listas`). See `.env.example` for the variable names.
+
+Production values are never committed. Put them in a local ignored `.env.production.local` for a production build, or in the Cloudflare Pages environment for builds there. `npm run check:secrets` fails if any environment file or credential is tracked.
 
 Firebase project `realtime-shopping-lists` lives in São Paulo (`southamerica-east1`). Blaze billing is still required once, in the Firebase console, to provision Auth and Cloud Storage.
 
