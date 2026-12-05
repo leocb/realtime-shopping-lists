@@ -1,0 +1,29 @@
+{
+  "scanner": {
+    "title": "Scan barcode",
+    "cameraDenied": "Allow camera access to scan.",
+    "cameraFailed": "The camera could not start. You can type the code instead.",
+    "notFound": "We could not find this product. You can still add it.",
+    "lookupFailed": "We could not look up this product. Try again.",
+    "missingKey": "Add your barcode API key in settings.",
+    "hint": "Point the camera at the barcode.",
+    "photo": "Use a photo",
+    "manual": "Type the code",
+    "manualPlaceholder": "Barcode number",
+    "useCode": "Use code",
+    "nutriScore": "Nutri-Score",
+    "nova": "NOVA",
+    "allergens": "Allergens",
+    "ingredients": "Ingredients",
+    "nutrition": "Nutrition per 100 g",
+    "nutrients": {
+      "energyKcal": "Energy (kcal)",
+      "fat": "Fat (g)",
+      "saturatedFat": "Saturated fat (g)",
+      "carbohydrates": "Carbohydrates (g)",
+      "sugars": "Sugars (g)",
+      "proteins": "Proteins (g)",
+      "salt": "Salt (g)"
+    }
+  }
+}

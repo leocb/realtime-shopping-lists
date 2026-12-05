@@ -8,7 +8,9 @@ import enUSErrors from './locales/en-US/errors.json';
 import enUSHome from './locales/en-US/home.json';
 import enUSItems from './locales/en-US/items.json';
 import enUSLists from './locales/en-US/lists.json';
+import enUSMembers from './locales/en-US/members.json';
 import enUSPlaces from './locales/en-US/places.json';
+import enUSScanner from './locales/en-US/scanner.json';
 import enUSSettings from './locales/en-US/settings.json';
 import ptBRAuth from './locales/pt-BR/auth.json';
 import ptBRCommon from './locales/pt-BR/common.json';
@@ -17,7 +19,9 @@ import ptBRErrors from './locales/pt-BR/errors.json';
 import ptBRHome from './locales/pt-BR/home.json';
 import ptBRItems from './locales/pt-BR/items.json';
 import ptBRLists from './locales/pt-BR/lists.json';
+import ptBRMembers from './locales/pt-BR/members.json';
 import ptBRPlaces from './locales/pt-BR/places.json';
+import ptBRScanner from './locales/pt-BR/scanner.json';
 import ptBRSettings from './locales/pt-BR/settings.json';
 
 export const SUPPORTED_LOCALES = ['en-US', 'pt-BR'] as const;
@@ -34,7 +38,9 @@ const enUS = {
   ...enUSHome,
   ...enUSItems,
   ...enUSLists,
+  ...enUSMembers,
   ...enUSPlaces,
+  ...enUSScanner,
   ...enUSErrors,
 };
 const ptBR = {
@@ -45,7 +51,9 @@ const ptBR = {
   ...ptBRHome,
   ...ptBRItems,
   ...ptBRLists,
+  ...ptBRMembers,
   ...ptBRPlaces,
+  ...ptBRScanner,
   ...ptBRErrors,
 };
 

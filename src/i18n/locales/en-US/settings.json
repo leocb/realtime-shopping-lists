@@ -15,6 +15,21 @@
     "deleteTypeLabel": "Type DELETE to confirm",
     "deleteKeyword": "DELETE",
     "deleteConfirmAction": "Delete forever",
-    "deleteFailed": "We could not delete your account. Try again."
+    "deleteFailed": "We could not delete your account. Try again.",
+    "integrationsTitle": "Integrations",
+    "integrationsBody": "Connect the services you use. Keys stay private to your account.",
+    "barcodeProvider": "Barcode lookup",
+    "providerOpenFoodFacts": "Open Food Facts",
+    "providerOpenFoodFactsHelp": "Free and keyless. Best for groceries.",
+    "providerBarcodeReport": "BarcodeReport",
+    "providerBarcodeReportHelp": "General merchandise. Uses your own API key and falls back to Open Food Facts.",
+    "barcodeKey": "BarcodeReport API key",
+    "barcodeKeyPlaceholder": "Paste your key",
+    "keyPresent": "A key is saved on your account.",
+    "clearKey": "Remove key",
+    "saveKey": "Save integrations",
+    "saved": "Saved.",
+    "saveFailed": "We could not save these settings. Try again.",
+    "barcodeKeyCleared": "Key removed."
   }
 }

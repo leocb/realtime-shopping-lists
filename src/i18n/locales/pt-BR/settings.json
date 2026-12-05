@@ -15,6 +15,21 @@
     "deleteTypeLabel": "Digite DELETE para confirmar",
     "deleteKeyword": "DELETE",
     "deleteConfirmAction": "Excluir para sempre",
-    "deleteFailed": "Não conseguimos excluir sua conta. Tente de novo."
+    "deleteFailed": "Não conseguimos excluir sua conta. Tente de novo.",
+    "integrationsTitle": "Integrações",
+    "integrationsBody": "Conecte os serviços que você usa. As chaves ficam privadas na sua conta.",
+    "barcodeProvider": "Busca de código de barras",
+    "providerOpenFoodFacts": "Open Food Facts",
+    "providerOpenFoodFactsHelp": "Grátis e sem chave. Ideal para mercado.",
+    "providerBarcodeReport": "BarcodeReport",
+    "providerBarcodeReportHelp": "Produtos em geral. Usa sua própria chave de API e recorre ao Open Food Facts.",
+    "barcodeKey": "Chave de API do BarcodeReport",
+    "barcodeKeyPlaceholder": "Cole sua chave",
+    "keyPresent": "Uma chave está salva na sua conta.",
+    "clearKey": "Remover chave",
+    "saveKey": "Salvar integrações",
+    "saved": "Salvo.",
+    "saveFailed": "Não conseguimos salvar essas configurações. Tente de novo.",
+    "barcodeKeyCleared": "Chave removida."
   }
 }

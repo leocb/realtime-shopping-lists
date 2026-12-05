@@ -87,6 +87,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
         name,
         isleId: suggestedIsle,
         quantity: entry?.lastQuantity ?? { value: 1, unit: 'unit' as Unit },
+        product: entry?.product ?? null,
       },
     });
   };
@@ -124,6 +125,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
           unit: draft.quantity.unit,
           value: existing.quantity.value + draft.quantity.value,
         },
+        product: existing.product ?? draft.product ?? null,
       });
       await upsertCatalogEntry(
         listId,
@@ -360,5 +362,6 @@ function toDraft(item: Item): ItemDraft {
     name: item.name,
     isleId: item.isleId,
     quantity: item.quantity,
+    product: item.product,
   };
 }

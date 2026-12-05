@@ -11,6 +11,19 @@ export type Quantity = {
 
 export type ItemStatus = 'active' | 'bought';
 
+export type ProductInfo = {
+  barcode: string;
+  name: string;
+  brand: string | null;
+  imageUrl: string | null;
+  nutriScore: string | null;
+  novaGroup: number | null;
+  allergens: string[];
+  ingredients: string | null;
+  quantityLabel: string | null;
+  nutrition: Record<string, number> | null;
+};
+
 export type Item = {
   id: string;
   listId: string;
@@ -24,7 +37,7 @@ export type Item = {
   boughtByName: string | null;
   createdBy: string;
   createdByName: string;
-  product: null;
+  product: ProductInfo | null;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;
 };
@@ -33,6 +46,7 @@ export type ItemDraft = {
   name: string;
   isleId: string | null;
   quantity: Quantity;
+  product?: ProductInfo | null;
 };
 
 export type CatalogEntry = {
@@ -45,6 +59,7 @@ export type CatalogEntry = {
   imageUrl: string | null;
   lastIsleId: string | null;
   lastQuantity: Quantity;
+  product: ProductInfo | null;
   useCount: number;
   lastUsedAt: Timestamp | null;
 };

@@ -83,7 +83,7 @@ Member rows with role. Owner sees Remove (snapshot copy explained in a single ca
 
 ### Join
 
-Signed-out visitors authenticate first, then see the list name, place and member count with Join. Already a member: open the list. Expired: explain and offer to go home.
+The preview shows the list name, place and member count immediately. Signed-out visitors see Sign in to join; the invite route is preserved through Google or email link sign in and comes back to the same list. Already a member: joining is idempotent and opens the list. Expired: explain and offer to go home.
 
 ### Place settings
 

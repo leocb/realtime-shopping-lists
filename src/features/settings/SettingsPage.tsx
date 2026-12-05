@@ -9,6 +9,7 @@ import { useAuth } from '../auth/auth-context';
 import { signOutUser } from '../auth/auth-actions';
 import { ProfileForm } from '../profile/ProfileForm';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { IntegrationsSection } from './IntegrationsSection';
 
 const THEME_OPTIONS: Theme[] = ['system', 'light', 'dark'];
 
@@ -74,6 +75,8 @@ export function SettingsPage() {
           </Link>
         </div>
       </div>
+
+      <IntegrationsSection />
 
       <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-sm">
         <h2 className="text-lg font-bold">{t('settings.accountTitle')}</h2>

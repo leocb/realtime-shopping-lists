@@ -10,6 +10,7 @@ import {
   Settings2,
   Trash2,
   Archive,
+  Users,
 } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -211,6 +212,14 @@ export function ListPage() {
             <MoreVertical size={18} aria-hidden />
           </summary>
           <div className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10">
+            <Link
+              to={`/lists/${list.id}/members`}
+              className="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-2"
+              onClick={closeMenu}
+            >
+              <Users size={16} aria-hidden />
+              {t('members.title')}
+            </Link>
             <Link
               to={`/places/${list.placeId}`}
               className="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-2"

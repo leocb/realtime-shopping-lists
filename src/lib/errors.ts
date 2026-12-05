@@ -12,6 +12,7 @@ export type AppErrorCode =
   | 'name_required'
   | 'name_too_long'
   | 'quantity_invalid'
+  | 'missing_key'
   | 'photo_too_large'
   | 'upload_failed'
   | 'delete_failed'
@@ -40,6 +41,7 @@ const FIREBASE_CODE_MAP: Record<string, AppErrorCode> = {
   'auth/unauthorized-continue-uri': 'unauthorized_domain',
   'auth/missing-email': 'invalid_email',
   'auth/quota-exceeded': 'too_many_requests',
+  'functions/failed-precondition': 'missing_key',
   'auth/requires-recent-login': 'requires_recent_login',
   'auth/expired-action-code': 'expired_action',
   'auth/invalid-action-code': 'invalid_action',

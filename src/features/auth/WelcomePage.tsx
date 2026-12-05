@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { Button } from '../../components/ui/Button';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
+import { safeRedirect } from '../../lib/redirect';
 import { useAuth } from './auth-context';
 import { signInWithGoogle } from './auth-actions';
 
@@ -23,19 +24,21 @@ export function WelcomePage() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const redirect = safeRedirect(params.get('redirect'));
 
   const [errorCode, setErrorCode] = useState<AppErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
 
   if (loading) return <FullPageLoader />;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={redirect} replace />;
 
   const handleGoogle = async () => {
     setErrorCode(null);
     setBusy(true);
     try {
       await signInWithGoogle();
-      navigate('/');
+      navigate(redirect);
     } catch (error) {
       setErrorCode(toAppError(error).code);
     } finally {
@@ -66,7 +69,11 @@ export function WelcomePage() {
         <div className="my-6 h-px bg-line" aria-hidden />
 
         <Link
-          to="/email-link"
+          to={
+            redirect === '/'
+              ? '/email-link'
+              : `/email-link?redirect=${encodeURIComponent(redirect)}`
+          }
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-transform duration-150 active:scale-[0.98] hover:bg-accent-strong"
         >
           <Mail size={18} aria-hidden />

@@ -93,6 +93,7 @@ Region `southamerica-east1`, Node 22, gen2.
 | `deleteList`         | callable                | Deletes list, memberships, items, products, reports and invites. Offers place deletion when unused. |
 | `deletePlace`        | callable                | Deletes an owned place only when no list references it.                                             |
 | `createInvite`       | callable                | Creates or rotates the 7 day invite token.                                                          |
+| `getActiveInvite`    | callable                | Returns the owner's current invite token and expiry.                                                |
 | `revokeInvite`       | callable                | Revokes the active token.                                                                           |
 | `joinList`           | callable                | Resolves a token, validates expiry, adds membership.                                                |
 | `leaveList`          | callable                | Removes own membership. Owner cannot leave.                                                         |
@@ -138,10 +139,10 @@ sequenceDiagram
 
 ## Barcode and product lookup
 
-- Scanner: `barcode-detector` ponyfill backed by `zxing-wasm`, loaded only inside the scan flow. Formats: EAN-13, EAN-8, UPC-A, UPC-E, ITF-14. Camera requires HTTPS and an explicit tap. Fallbacks: photo capture input and manual GTIN entry.
+- Scanner: `barcode-detector` ponyfill backed by `zxing-wasm`, loaded only inside the scan flow. Formats: EAN-13, EAN-8, UPC-A, UPC-E, ITF. Camera requires HTTPS and an explicit tap. Fallbacks: photo capture input and manual GTIN entry. The wasm reader is self-hosted at `/zxing_reader.wasm`, not fetched from a CDN.
 - Providers behind one interface:
   - Open Food Facts: keyless default, locale aware (`lc=en-US` / `lc=pt-BR`), returns name, brand, image, Nutri-Score, NOVA, allergens, ingredients, nutrition.
-  - BarcodeReport: opt-in fallback for general merchandise, uses the key stored in `userSecrets/{uid}` and is called only from Cloud Functions.
+  - BarcodeReport: opt-in provider for general merchandise, uses the key stored in `userSecrets/{uid}` and is called only from the `lookupBarcode` Cloud Function, which falls back to Open Food Facts. Missing keys return `missing_key` and the UI links the user to Settings.
 - A successful lookup stores a product snapshot on the item and in the per-list product catalog, so suggestions work offline and survive API failures.
 - No lookup ever blocks adding an item. Failures degrade to a name field.
 

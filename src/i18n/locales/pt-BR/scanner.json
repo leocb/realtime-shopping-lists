@@ -1,0 +1,29 @@
+{
+  "scanner": {
+    "title": "Escanear código",
+    "cameraDenied": "Permita o acesso à câmera para escanear.",
+    "cameraFailed": "A câmera não iniciou. Você pode digitar o código.",
+    "notFound": "Não encontramos esse produto. Você ainda pode adicioná-lo.",
+    "lookupFailed": "Não conseguimos buscar esse produto. Tente de novo.",
+    "missingKey": "Adicione sua chave de API de código de barras nas configurações.",
+    "hint": "Aponte a câmera para o código de barras.",
+    "photo": "Usar uma foto",
+    "manual": "Digitar o código",
+    "manualPlaceholder": "Número do código",
+    "useCode": "Usar código",
+    "nutriScore": "Nutri-Score",
+    "nova": "NOVA",
+    "allergens": "Alérgenos",
+    "ingredients": "Ingredientes",
+    "nutrition": "Nutrição por 100 g",
+    "nutrients": {
+      "energyKcal": "Energia (kcal)",
+      "fat": "Gorduras (g)",
+      "saturatedFat": "Gorduras saturadas (g)",
+      "carbohydrates": "Carboidratos (g)",
+      "sugars": "Açúcares (g)",
+      "proteins": "Proteínas (g)",
+      "salt": "Sal (g)"
+    }
+  }
+}

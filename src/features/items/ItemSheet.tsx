@@ -1,10 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Trash2, X } from 'lucide-react';
+import { LoaderCircle, ScanBarcode, Trash2, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
 import type { Place } from '../places/types';
-import { UNITS, type Item, type ItemDraft, type Quantity, type Unit } from './types';
+import { lookupBarcodeRemote } from './barcode-service';
+import {
+  UNITS,
+  type Item,
+  type ItemDraft,
+  type ProductInfo,
+  type Quantity,
+  type Unit,
+} from './types';
 
 type ItemSheetProps = {
   place: Place | null;
@@ -23,7 +31,7 @@ export function ItemSheet({
   onSubmit,
   onDelete,
 }: ItemSheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [name, setName] = useState(item?.name ?? initialDraft?.name ?? '');
   const [isleId, setIsleId] = useState<string | null>(item?.isleId ?? initialDraft?.isleId ?? null);
   const [quantity, setQuantity] = useState<Quantity>(
@@ -31,6 +39,39 @@ export function ItemSheet({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AppErrorCode | null>(null);
+  const [product, setProduct] = useState<ProductInfo | null>(
+    item?.product ?? initialDraft?.product ?? null,
+  );
+  const [lookingUp, setLookingUp] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [ScannerComponent, setScannerComponent] = useState<
+    (typeof import('./BarcodeScanner'))['BarcodeScanner'] | null
+  >(null);
+
+  const openScanner = async () => {
+    const component = (await import('./BarcodeScanner')).BarcodeScanner;
+    setScannerComponent(() => component);
+  };
+
+  const handleDetected = async (barcode: string) => {
+    setScannerComponent(null);
+    setNotice(null);
+    setLookingUp(true);
+    try {
+      const nextProduct = await lookupBarcodeRemote(barcode, i18n.language);
+      setProduct(nextProduct);
+      if (nextProduct?.name) setName(nextProduct.name);
+      if (!nextProduct) setNotice(t('scanner.notFound'));
+    } catch (lookupError) {
+      setNotice(
+        toAppError(lookupError).code === 'missing_key'
+          ? t('scanner.missingKey')
+          : t('scanner.lookupFailed'),
+      );
+    } finally {
+      setLookingUp(false);
+    }
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -47,7 +88,7 @@ export function ItemSheet({
 
     setBusy(true);
     try {
-      await onSubmit({ name: name.trim(), isleId, quantity });
+      await onSubmit({ name: name.trim(), isleId, quantity, product });
     } catch (submitError) {
       setError(toAppError(submitError).code);
     } finally {
@@ -85,17 +126,89 @@ export function ItemSheet({
             <label htmlFor="item-name" className="text-sm font-semibold">
               {t('items.nameLabel')}
             </label>
-            <input
-              id="item-name"
-              type="text"
-              autoFocus
-              maxLength={120}
-              placeholder={t('items.namePlaceholder')}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
-            />
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id="item-name"
+                type="text"
+                autoFocus
+                maxLength={120}
+                placeholder={t('items.namePlaceholder')}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+              />
+              <button
+                type="button"
+                onClick={() => void openScanner()}
+                aria-label={t('scanner.title')}
+                className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface-2 text-muted transition-colors hover:text-ink"
+              >
+                {lookingUp ? (
+                  <LoaderCircle size={18} className="animate-spin" aria-hidden />
+                ) : (
+                  <ScanBarcode size={20} aria-hidden />
+                )}
+              </button>
+            </div>
+            {notice ? <p className="mt-1.5 text-xs text-muted">{notice}</p> : null}
           </div>
+
+          {product ? (
+            <div className="rounded-2xl border border-line bg-surface-2 p-3">
+              <div className="flex items-center gap-3">
+                {product.imageUrl ? (
+                  <img
+                    src={product.imageUrl}
+                    alt=""
+                    className="size-14 rounded-xl bg-surface object-contain"
+                  />
+                ) : null}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold">{product.name}</p>
+                  <p className="truncate text-xs text-muted">
+                    {[product.brand, product.quantityLabel].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                {product.nutriScore ? (
+                  <span className="rounded-lg bg-surface px-2 py-1 text-xs font-bold uppercase">
+                    {t('scanner.nutriScore')} {product.nutriScore}
+                  </span>
+                ) : null}
+                {product.novaGroup ? (
+                  <span className="rounded-lg bg-surface px-2 py-1 text-xs font-bold">
+                    {t('scanner.nova')} {product.novaGroup}
+                  </span>
+                ) : null}
+              </div>
+
+              {product.allergens.length > 0 ? (
+                <p className="mt-2 text-xs">
+                  <span className="font-bold">{t('scanner.allergens')}: </span>
+                  {product.allergens.join(', ')}
+                </p>
+              ) : null}
+
+              {product.ingredients ? (
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer font-bold">{t('scanner.ingredients')}</summary>
+                  <p className="mt-1 text-muted">{product.ingredients}</p>
+                </details>
+              ) : null}
+
+              {product.nutrition ? (
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer font-bold">{t('scanner.nutrition')}</summary>
+                  <ul className="mt-1 grid grid-cols-2 gap-1 text-muted">
+                    {Object.entries(product.nutrition).map(([key, value]) => (
+                      <li key={key}>
+                        {t(`scanner.nutrients.${key}`)}: {value}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </div>
+          ) : null}
 
           <div>
             <label htmlFor="item-isle" className="text-sm font-semibold">
@@ -177,6 +290,13 @@ export function ItemSheet({
           ) : null}
         </div>
       </form>
+
+      {ScannerComponent ? (
+        <ScannerComponent
+          onDetected={(code) => void handleDetected(code)}
+          onClose={() => setScannerComponent(null)}
+        />
+      ) : null}
     </div>
   );
 }

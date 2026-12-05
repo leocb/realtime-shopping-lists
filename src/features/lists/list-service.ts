@@ -14,7 +14,7 @@ import { functions } from '../../lib/functions';
 import { fetchPlace } from '../places/place-service';
 import type { ListCard, ListRecord, Membership } from './types';
 
-function mapMembership(listId: string, data: Record<string, unknown>): Membership {
+export function mapMembership(listId: string, data: Record<string, unknown>): Membership {
   const role = data.role === 'owner' ? 'owner' : 'member';
   return {
     uid: typeof data.uid === 'string' ? data.uid : '',

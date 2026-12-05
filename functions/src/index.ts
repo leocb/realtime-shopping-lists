@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import {
@@ -26,6 +27,16 @@ async function deleteQuery(query: Query): Promise<void> {
   await Promise.all(snapshot.docs.map((document) => document.ref.delete()));
 }
 
+async function profileSnapshot(
+  uid: string,
+): Promise<{ displayName: string; photoUrl: string | null }> {
+  const snapshot = await db.collection('users').doc(uid).get();
+  return {
+    displayName: (snapshot.data()?.displayName as string | undefined) ?? '',
+    photoUrl: (snapshot.data()?.photoUrl as string | null | undefined) ?? null,
+  };
+}
+
 async function copyListFor(
   sourceId: string,
   source: DocumentData,
@@ -33,6 +44,7 @@ async function copyListFor(
 ): Promise<string> {
   const now = Timestamp.now();
   const target = db.collection('lists').doc();
+  const profile = await profileSnapshot(ownerUid);
   const { id: _ignoredId, ...sourceData } = source as DocumentData & { id?: string };
   void _ignoredId;
 
@@ -50,8 +62,8 @@ async function copyListFor(
     uid: ownerUid,
     listId: target.id,
     role: 'owner',
-    displayName: '',
-    photoUrl: null,
+    displayName: profile.displayName,
+    photoUrl: profile.photoUrl,
     joinedAt: now,
     lastUsedAt: now,
     archivedAt: null,
@@ -210,6 +222,7 @@ export const createList = onCall(CALL_OPTIONS, async (request) => {
 
   const now = Timestamp.now();
   const listRef = db.collection('lists').doc();
+  const profile = await profileSnapshot(uid);
   await Promise.all([
     listRef.set({
       ownerId: uid,
@@ -225,8 +238,8 @@ export const createList = onCall(CALL_OPTIONS, async (request) => {
       uid,
       listId: listRef.id,
       role: 'owner',
-      displayName: '',
-      photoUrl: null,
+      displayName: profile.displayName,
+      photoUrl: profile.photoUrl,
       joinedAt: now,
       lastUsedAt: now,
       archivedAt: null,
@@ -255,6 +268,7 @@ export const duplicateList = onCall(CALL_OPTIONS, async (request) => {
 
   const now = Timestamp.now();
   const target = db.collection('lists').doc();
+  const profile = await profileSnapshot(uid);
   const data = source.data() ?? {};
   await target.set({
     ...data,
@@ -273,8 +287,8 @@ export const duplicateList = onCall(CALL_OPTIONS, async (request) => {
       uid,
       listId: target.id,
       role: 'owner',
-      displayName: membership.data()?.displayName ?? '',
-      photoUrl: membership.data()?.photoUrl ?? null,
+      displayName: profile.displayName || (membership.data()?.displayName ?? ''),
+      photoUrl: profile.photoUrl ?? membership.data()?.photoUrl ?? null,
       joinedAt: now,
       lastUsedAt: now,
       archivedAt: null,
@@ -400,6 +414,396 @@ export const deletePlace = onCall(CALL_OPTIONS, async (request) => {
 
   await place.ref.delete();
   return { deleted: true };
+});
+
+type ProductInfo = {
+  barcode: string;
+  name: string;
+  brand: string | null;
+  imageUrl: string | null;
+  nutriScore: string | null;
+  novaGroup: number | null;
+  allergens: string[];
+  ingredients: string | null;
+  quantityLabel: string | null;
+  nutrition: Record<string, number> | null;
+};
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+}
+
+function offProduct(barcode: string, data: Record<string, unknown>): ProductInfo | null {
+  if (!data || Object.keys(data).length === 0) return null;
+  const nutriments = (data.nutriments as Record<string, unknown> | undefined) ?? {};
+  const number = (key: string): number | undefined => {
+    const value = nutriments[key];
+    return typeof value === 'number' ? value : undefined;
+  };
+  const nutrition = Object.fromEntries(
+    Object.entries({
+      energyKcal: number('energy-kcal_100g'),
+      fat: number('fat_100g'),
+      saturatedFat: number('saturated-fat_100g'),
+      carbohydrates: number('carbohydrates_100g'),
+      sugars: number('sugars_100g'),
+      proteins: number('proteins_100g'),
+      salt: number('salt_100g'),
+    }).filter(([, value]) => value !== undefined),
+  ) as Record<string, number>;
+  const allergens = Array.isArray(data.allergens_tags)
+    ? data.allergens_tags
+        .filter((value): value is string => typeof value === 'string')
+        .map((value) => value.split(':').pop() ?? value)
+    : [];
+
+  return {
+    barcode,
+    name:
+      textOrNull(data.product_name) ??
+      textOrNull(data.product_name_pt) ??
+      textOrNull(data.product_name_en) ??
+      barcode,
+    brand: textOrNull(data.brands),
+    imageUrl: textOrNull(data.image_front_url) ?? textOrNull(data.image_url),
+    nutriScore: textOrNull(data.nutriscore_grade)?.toLowerCase() ?? null,
+    novaGroup: typeof data.nova_group === 'number' ? data.nova_group : null,
+    allergens,
+    ingredients:
+      textOrNull(data.ingredients_text) ??
+      textOrNull(data.ingredients_text_pt) ??
+      textOrNull(data.ingredients_text_en),
+    quantityLabel: textOrNull(data.quantity),
+    nutrition: Object.values(nutrition).some((value) => value !== undefined) ? nutrition : null,
+  };
+}
+
+async function lookupOpenFoodFacts(barcode: string, locale: string): Promise<ProductInfo | null> {
+  const fields = [
+    'product_name',
+    'product_name_pt',
+    'product_name_en',
+    'brands',
+    'image_front_url',
+    'image_url',
+    'nutriscore_grade',
+    'nova_group',
+    'allergens_tags',
+    'ingredients_text',
+    'ingredients_text_pt',
+    'ingredients_text_en',
+    'quantity',
+    'nutriments',
+  ].join(',');
+  const url = `https://world.openfoodfacts.org/api/v2/product/${barcode}.json?lc=${encodeURIComponent(locale)}&fields=${fields}`;
+  try {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'ShoppingLists/0.1 (listas.leobottaro.com)' },
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { product?: Record<string, unknown> };
+    return body.product ? offProduct(barcode, body.product) : null;
+  } catch (error) {
+    logger.warn('Open Food Facts lookup failed', { barcode, error });
+    return null;
+  }
+}
+
+async function lookupBarcodeReport(barcode: string, apiKey: string): Promise<ProductInfo | null> {
+  try {
+    const response = await fetch(
+      `https://barcodereport.com/api/search_barcode?barcode=${encodeURIComponent(barcode)}`,
+      { headers: { Authorization: `Bearer ${apiKey}` } },
+    );
+    if (!response.ok) return null;
+    const body = (await response.json()) as Record<string, unknown>;
+    const title = textOrNull(body.title) ?? textOrNull(body.name);
+    if (!title) return null;
+    const image = textOrNull(body.image) ?? textOrNull(body.image_url);
+    return {
+      barcode,
+      name: title,
+      brand: textOrNull(body.brand),
+      imageUrl: image,
+      nutriScore: null,
+      novaGroup: null,
+      allergens: [],
+      ingredients: null,
+      quantityLabel: textOrNull(body.quantity),
+      nutrition: null,
+    };
+  } catch (error) {
+    logger.warn('BarcodeReport lookup failed', { barcode, error });
+    return null;
+  }
+}
+
+export const lookupBarcode = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const data = request.data as { barcode?: unknown; locale?: unknown };
+  const barcode = typeof data.barcode === 'string' ? data.barcode.replace(/\D/g, '') : '';
+  const locale = typeof data.locale === 'string' ? data.locale : 'en-US';
+  if (barcode.length < 6 || barcode.length > 14) {
+    throw new HttpsError('invalid-argument', 'Invalid barcode');
+  }
+
+  const [user, secrets] = await Promise.all([
+    db.collection('users').doc(uid).get(),
+    db.collection('userSecrets').doc(uid).get(),
+  ]);
+  const provider =
+    user.data()?.barcodeProvider === 'barcodereport' ? 'barcodereport' : 'openfoodfacts';
+
+  if (provider === 'openfoodfacts') {
+    return { product: await lookupOpenFoodFacts(barcode, locale), provider };
+  }
+
+  const apiKey = secrets.data()?.barcodeReportKey as string | undefined;
+  if (!apiKey) {
+    throw new HttpsError('failed-precondition', 'BarcodeReport key missing');
+  }
+
+  return {
+    product:
+      (await lookupBarcodeReport(barcode, apiKey)) ?? (await lookupOpenFoodFacts(barcode, locale)),
+    provider,
+  };
+});
+
+export const createInvite = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const listId =
+    typeof (request.data as { listId?: unknown }).listId === 'string'
+      ? (request.data as { listId: string }).listId
+      : '';
+  if (!listId) throw new HttpsError('invalid-argument', 'Missing list');
+
+  const membership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!membership.exists || membership.data()?.role !== 'owner') {
+    throw new HttpsError('permission-denied', 'Only the owner can invite');
+  }
+
+  await deleteQuery(db.collection('invites').where('listId', '==', listId));
+
+  const token = randomBytes(32).toString('base64url');
+  const now = Timestamp.now();
+  const expiresAt = Timestamp.fromMillis(now.toMillis() + 7 * 24 * 60 * 60 * 1000);
+  await db.collection('invites').doc(token).set({
+    listId,
+    ownerId: uid,
+    expiresAt,
+    createdAt: now,
+  });
+
+  return { token, expiresAt: expiresAt.toMillis() };
+});
+
+export const getActiveInvite = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const listId =
+    typeof (request.data as { listId?: unknown }).listId === 'string'
+      ? (request.data as { listId: string }).listId
+      : '';
+  if (!listId) throw new HttpsError('invalid-argument', 'Missing list');
+
+  const membership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!membership.exists || membership.data()?.role !== 'owner') {
+    throw new HttpsError('permission-denied', 'Only the owner can see the invite');
+  }
+
+  const invites = await db.collection('invites').where('listId', '==', listId).limit(1).get();
+  if (invites.empty) return { invite: null };
+
+  const invite = invites.docs[0];
+  const expiresAt = invite.data().expiresAt as Timestamp;
+  if (expiresAt.toMillis() <= Date.now()) {
+    await invite.ref.delete();
+    return { invite: null };
+  }
+
+  return { invite: { token: invite.id, expiresAt: expiresAt.toMillis() } };
+});
+
+export const revokeInvite = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const listId =
+    typeof (request.data as { listId?: unknown }).listId === 'string'
+      ? (request.data as { listId: string }).listId
+      : '';
+  if (!listId) throw new HttpsError('invalid-argument', 'Missing list');
+
+  const membership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!membership.exists || membership.data()?.role !== 'owner') {
+    throw new HttpsError('permission-denied', 'Only the owner can revoke');
+  }
+
+  await deleteQuery(db.collection('invites').where('listId', '==', listId));
+  return { revoked: true };
+});
+
+export const describeInvite = onCall(CALL_OPTIONS, async (request) => {
+  const token =
+    typeof (request.data as { token?: unknown }).token === 'string'
+      ? (request.data as { token: string }).token
+      : '';
+  if (!token) throw new HttpsError('invalid-argument', 'Missing token');
+
+  const invite = await db.collection('invites').doc(token).get();
+  if (!invite.exists) throw new HttpsError('not-found', 'Invite not found');
+
+  const expiresAt = invite.data()?.expiresAt as Timestamp;
+  if (!expiresAt || expiresAt.toMillis() <= Date.now()) {
+    return { expired: true };
+  }
+
+  const listId = invite.data()?.listId as string;
+  const [list, members] = await Promise.all([
+    db.collection('lists').doc(listId).get(),
+    db.collection('memberships').where('listId', '==', listId).get(),
+  ]);
+  if (!list.exists) throw new HttpsError('not-found', 'List not found');
+
+  const placeId = list.data()?.placeId as string;
+  const place = placeId ? await db.collection('places').doc(placeId).get() : null;
+  const ownerProfile = await profileSnapshot(list.data()?.ownerId as string);
+
+  return {
+    expired: false,
+    listId,
+    listName: list.data()?.name ?? '',
+    placeName: place?.exists ? (place.data()?.name ?? '') : '',
+    placeEmoji: place?.exists ? (place.data()?.emoji ?? '🛒') : '🛒',
+    memberCount: members.size,
+    ownerName: ownerProfile.displayName,
+  };
+});
+
+export const joinList = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const token =
+    typeof (request.data as { token?: unknown }).token === 'string'
+      ? (request.data as { token: string }).token
+      : '';
+  if (!token) throw new HttpsError('invalid-argument', 'Missing token');
+
+  const invite = await db.collection('invites').doc(token).get();
+  if (!invite.exists) throw new HttpsError('not-found', 'Invite not found');
+
+  const expiresAt = invite.data()?.expiresAt as Timestamp;
+  if (!expiresAt || expiresAt.toMillis() <= Date.now()) {
+    throw new HttpsError('failed-precondition', 'Invite expired');
+  }
+
+  const listId = invite.data()?.listId as string;
+  const existing = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (existing.exists) return { listId };
+
+  const list = await db.collection('lists').doc(listId).get();
+  if (!list.exists) throw new HttpsError('not-found', 'List not found');
+
+  const now = Timestamp.now();
+  const profile = await profileSnapshot(uid);
+  const memberUids = (list.data()?.memberUids as string[] | undefined) ?? [];
+
+  await Promise.all([
+    db.collection('memberships').doc(`${uid}_${listId}`).set({
+      uid,
+      listId,
+      role: 'member',
+      displayName: profile.displayName,
+      photoUrl: profile.photoUrl,
+      joinedAt: now,
+      lastUsedAt: now,
+      archivedAt: null,
+      muted: false,
+    }),
+    list.ref.update({
+      memberUids: [...new Set([...memberUids, uid])],
+      lastActivityAt: now,
+      updatedAt: now,
+    }),
+  ]);
+
+  return { listId };
+});
+
+export const leaveList = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const listId =
+    typeof (request.data as { listId?: unknown }).listId === 'string'
+      ? (request.data as { listId: string }).listId
+      : '';
+  if (!listId) throw new HttpsError('invalid-argument', 'Missing list');
+
+  const membership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!membership.exists) throw new HttpsError('not-found', 'Not a member');
+  if (membership.data()?.role === 'owner') {
+    throw new HttpsError('failed-precondition', 'The owner cannot leave');
+  }
+
+  const list = await db.collection('lists').doc(listId).get();
+  const memberUids = (list.data()?.memberUids as string[] | undefined) ?? [];
+  const now = Timestamp.now();
+
+  await Promise.all([
+    membership.ref.delete(),
+    list.ref.update({
+      memberUids: memberUids.filter((memberUid) => memberUid !== uid),
+      lastActivityAt: now,
+      updatedAt: now,
+    }),
+  ]);
+
+  return { left: true };
+});
+
+export const removeMember = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const data = request.data as { listId?: unknown; memberUid?: unknown };
+  const listId = typeof data.listId === 'string' ? data.listId : '';
+  const memberUid = typeof data.memberUid === 'string' ? data.memberUid : '';
+  if (!listId || !memberUid) throw new HttpsError('invalid-argument', 'Missing member');
+
+  const ownership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!ownership.exists || ownership.data()?.role !== 'owner') {
+    throw new HttpsError('permission-denied', 'Only the owner can remove members');
+  }
+  if (memberUid === uid) throw new HttpsError('invalid-argument', 'Cannot remove yourself');
+
+  const target = await db.collection('memberships').doc(`${memberUid}_${listId}`).get();
+  if (!target.exists) throw new HttpsError('not-found', 'Member not found');
+
+  const list = await db.collection('lists').doc(listId).get();
+  if (!list.exists) throw new HttpsError('not-found', 'List not found');
+
+  const copyId = await copyListFor(listId, list.data() ?? {}, memberUid);
+
+  const memberUids = (list.data()?.memberUids as string[] | undefined) ?? [];
+  const now = Timestamp.now();
+  await Promise.all([
+    target.ref.delete(),
+    list.ref.update({
+      memberUids: memberUids.filter((memberUidValue) => memberUidValue !== memberUid),
+      lastActivityAt: now,
+      updatedAt: now,
+    }),
+  ]);
+
+  return { removed: true, copyListId: copyId };
 });
 
 export const deleteAccount = onCall(CALL_OPTIONS, async (request) => {

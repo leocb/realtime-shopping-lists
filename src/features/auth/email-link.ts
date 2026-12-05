@@ -9,9 +9,10 @@ import { auth } from '../../lib/firebase';
 
 export const EMAIL_LINK_STORAGE_KEY = 'shopping-lists.emailLinkEmail';
 
-function actionSettings(): { url: string; handleCodeInApp: boolean } {
+function actionSettings(redirect?: string): { url: string; handleCodeInApp: boolean } {
+  const query = redirect ? `?redirect=${encodeURIComponent(redirect)}` : '';
   return {
-    url: `${window.location.origin}/email-link`,
+    url: `${window.location.origin}/email-link${query}`,
     handleCodeInApp: true,
   };
 }
@@ -24,11 +25,11 @@ export function storedEmailLinkAddress(): string | null {
   return window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY);
 }
 
-export async function sendEmailLink(email: string): Promise<void> {
+export async function sendEmailLink(email: string, redirect?: string): Promise<void> {
   const trimmed = email.trim();
   try {
     auth.languageCode = i18n.language;
-    await sendSignInLinkToEmail(auth, trimmed, actionSettings());
+    await sendSignInLinkToEmail(auth, trimmed, actionSettings(redirect));
     window.localStorage.setItem(EMAIL_LINK_STORAGE_KEY, trimmed);
   } catch (error) {
     throw toAppError(error);

@@ -12,7 +12,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../lib/db';
 import { normalizeName, productDocId } from './normalize';
-import type { CatalogEntry, Item, ItemDraft, Quantity, Unit } from './types';
+import type { CatalogEntry, Item, ItemDraft, ProductInfo, Quantity, Unit } from './types';
 
 function mapItem(id: string, data: Record<string, unknown>): Item {
   const quantity = (data.quantity as Partial<Quantity>) ?? {};
@@ -32,7 +32,7 @@ function mapItem(id: string, data: Record<string, unknown>): Item {
     boughtByName: typeof data.boughtByName === 'string' ? data.boughtByName : null,
     createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
     createdByName: typeof data.createdByName === 'string' ? data.createdByName : '',
-    product: null,
+    product: (data.product as ProductInfo | null) ?? null,
     createdAt: (data.createdAt as Item['createdAt']) ?? null,
     updatedAt: (data.updatedAt as Item['updatedAt']) ?? null,
   };
@@ -53,6 +53,7 @@ function mapCatalog(id: string, data: Record<string, unknown>): CatalogEntry {
       value: typeof quantity.value === 'number' ? quantity.value : 1,
       unit: (quantity.unit as Unit) ?? 'unit',
     },
+    product: (data.product as ProductInfo | null) ?? null,
     useCount: typeof data.useCount === 'number' ? data.useCount : 0,
     lastUsedAt: (data.lastUsedAt as CatalogEntry['lastUsedAt']) ?? null,
   };
@@ -99,6 +100,7 @@ export async function upsertCatalogEntry(
       imageUrl: null,
       lastIsleId: draft.isleId,
       lastQuantity: draft.quantity,
+      product: draft.product ?? null,
       useCount: previousUseCount + 1,
       lastUsedAt: serverTimestamp(),
       ...(previousUseCount === 0 ? { createdAt: serverTimestamp() } : {}),
@@ -125,7 +127,7 @@ export async function addItem(
     boughtByName: null,
     createdBy: profile.uid,
     createdByName: profile.displayName,
-    product: null,
+    product: draft.product ?? null,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -139,6 +141,7 @@ export async function updateItem(itemId: string, draft: ItemDraft): Promise<void
     normalizedName: normalizeName(draft.name),
     isleId: draft.isleId,
     quantity: draft.quantity,
+    product: draft.product ?? null,
     updatedAt: serverTimestamp(),
   });
 }

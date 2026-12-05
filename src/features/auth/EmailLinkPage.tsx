@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { Button } from '../../components/ui/Button';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
+import { safeRedirect } from '../../lib/redirect';
 import {
   completeEmailLinkSignIn,
   isEmailLinkUrl,
@@ -27,6 +28,8 @@ function initialState(): { mode: Mode; email: string } {
 export function EmailLinkPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const redirect = safeRedirect(params.get('redirect'));
 
   const initial = initialState();
   const [mode, setMode] = useState<Mode>(initial.mode);
@@ -39,12 +42,12 @@ export function EmailLinkPage() {
     if (initial.mode !== 'completing' || completionStarted.current) return;
     completionStarted.current = true;
     completeEmailLinkSignIn(initial.email, window.location.href)
-      .then(() => navigate('/', { replace: true }))
+      .then(() => navigate(redirect, { replace: true }))
       .catch((error) => {
         setErrorCode(toAppError(error).code);
         setMode('confirm');
       });
-  }, [initial.email, initial.mode, navigate]);
+  }, [initial.email, initial.mode, navigate, redirect]);
 
   const handleSend = async (event: FormEvent) => {
     event.preventDefault();
@@ -55,7 +58,7 @@ export function EmailLinkPage() {
     }
     setBusy(true);
     try {
-      await sendEmailLink(email);
+      await sendEmailLink(email, redirect === '/' ? undefined : redirect);
       setMode('sent');
     } catch (error) {
       setErrorCode(toAppError(error).code);
@@ -74,7 +77,7 @@ export function EmailLinkPage() {
     setBusy(true);
     try {
       await completeEmailLinkSignIn(email, window.location.href);
-      navigate('/', { replace: true });
+      navigate(redirect, { replace: true });
     } catch (error) {
       setErrorCode(toAppError(error).code);
     } finally {
@@ -155,7 +158,7 @@ export function EmailLinkPage() {
 
         <div className="mt-6 flex flex-col gap-2 text-center text-sm">
           <Link
-            to="/welcome"
+            to={redirect === '/' ? '/welcome' : `/welcome?redirect=${encodeURIComponent(redirect)}`}
             className="font-semibold text-accent-strong underline-offset-4 hover:underline"
           >
             {t('auth.backToSignIn')}

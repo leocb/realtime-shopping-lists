@@ -4,7 +4,11 @@ function uniqueEmail(): string {
   return `shopper-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 }
 
-async function signUpWithEmailLink(page: Page, request: APIRequestContext): Promise<string> {
+async function signUpWithEmailLink(
+  page: Page,
+  request: APIRequestContext,
+  name = 'Ana',
+): Promise<string> {
   const email = uniqueEmail();
 
   await page.goto('/email-link');
@@ -26,7 +30,7 @@ async function signUpWithEmailLink(page: Page, request: APIRequestContext): Prom
   await page.goto(`/email-link?mode=signIn&oobCode=${code}&apiKey=demo-key&lang=en`);
   await expect(page).toHaveURL(/\/onboarding$/);
 
-  await page.getByLabel('Name').fill('Ana');
+  await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/$/);
 
@@ -208,6 +212,77 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page, req
   await page.getByRole('button', { name: 'Delete item' }).click();
   await expect(page.getByText('Item deleted.')).toBeVisible();
   await expect(page.getByText('No items yet.')).toBeVisible();
+});
+
+test('shares a list, joins from an invite and keeps a snapshot after removal', async ({
+  page,
+  request,
+  browser,
+}) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, { listName: 'Shared shop', placeName: 'Market', isles: ['Produce'] });
+
+  const addInput = page.getByLabel('Add item');
+  await addInput.fill('Milk');
+  await addInput.press('Enter');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Buy Milk' })).toBeVisible();
+
+  await openListMenu(page);
+  await page.getByRole('link', { name: 'Members' }).click();
+  await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
+  await page.getByRole('button', { name: 'Create link' }).click();
+  const link = await page.getByLabel('Invite link').inputValue();
+  expect(link).toContain('/join/');
+
+  const otherContext = await browser.newContext();
+  const otherPage = await otherContext.newPage();
+  await signUpWithEmailLink(otherPage, request, 'Bia');
+
+  await otherPage.goto(link);
+  await expect(otherPage.getByRole('heading', { name: 'Shared shop' })).toBeVisible();
+  await otherPage.getByRole('button', { name: 'Join list' }).click();
+  await expect(otherPage).toHaveURL(/\/lists\/[A-Za-z0-9]+$/);
+  await expect(otherPage.getByRole('button', { name: 'Buy Milk' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Bia')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
+  await expect(page.getByText('Member removed.')).toBeVisible();
+
+  await otherPage.goto('/');
+  await expect(otherPage.getByRole('heading', { name: 'Lists' })).toBeVisible();
+  await otherPage.getByText('Shared shop').first().click();
+  await expect(otherPage.getByRole('button', { name: 'Buy Milk' })).toBeVisible();
+
+  await otherContext.close();
+});
+
+test('scans a barcode manually and saves integration keys', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, { listName: 'Scan shop', placeName: 'Market', isles: [] });
+
+  const addInput = page.getByLabel('Add item');
+  await addInput.fill('Nutella');
+  await addInput.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Scan barcode' }).click();
+  await expect(page.getByRole('heading', { name: 'Scan barcode' })).toBeVisible();
+  await page.getByRole('button', { name: 'Type the code' }).click();
+  await page.getByLabel('Barcode number').fill('3017620422003');
+  await page.getByRole('button', { name: 'Use code' }).click();
+  await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Close' }).first().click();
+  await page.goto('/settings');
+  await page.getByLabel('Barcode lookup').selectOption('barcodereport');
+  await page.getByLabel('BarcodeReport API key').fill('test-key');
+  await page.getByRole('button', { name: 'Save integrations' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove key' }).click();
+  await expect(page.getByText('Key removed.')).toBeVisible();
 });
 
 test('clears and deletes a list, then removes the unused place', async ({ page, request }) => {
