@@ -134,7 +134,9 @@ export function ExpensesPage() {
                 </div>
 
                 {report.mismatch ? (
-                  <p className="mt-2 text-xs font-semibold text-tomato-strong">{t('expenses.mismatch')}</p>
+                  <p className="mt-2 text-xs font-semibold text-tomato-strong">
+                    {t('expenses.mismatch')}
+                  </p>
                 ) : null}
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
