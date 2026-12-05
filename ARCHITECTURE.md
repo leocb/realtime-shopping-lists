@@ -43,6 +43,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 - Live at `https://listas.leobottaro.com` and `https://realtime-shopping-lists.pages.dev`. The custom domain is a proxied CNAME to the Pages project.
 - Custom domain `listas.leobottaro.com` with automatic TLS.
 - `public/_redirects` contains `/* /index.html 200` for client-side routing.
+- PWA: manifest with id, categories, launch handler, shortcuts for New list, Archive and Settings, generated 64/192/512 icons plus a maskable icon, iOS startup images, safe-area insets, `autoUpdate` service worker with `skipWaiting`, install prompt and offline banner. Theme color is brand green in light mode and near-black in dark mode.
 - `public/_headers` sets immutable caching for hashed assets and `no-cache` for `index.html`, `sw.js` and the manifest.
 - Environment variables live in Cloudflare Pages project settings for production and in `.env.local` locally. No secrets are committed.
 - Firebase Auth authorized domains must include `listas.leobottaro.com`, `localhost` and the Pages preview domain `*.pages.dev`.

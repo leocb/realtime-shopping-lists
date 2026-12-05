@@ -6,6 +6,7 @@ import { FullPageLoader } from '../../components/FullPageLoader';
 import { Button } from '../../components/ui/Button';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
 import { safeRedirect } from '../../lib/redirect';
+import { APP_VERSION } from '../../lib/version';
 import { useAuth } from './auth-context';
 import { signInWithGoogle } from './auth-actions';
 import { passkeysSupported, registerWithPasskey, signInWithPasskey } from './passkey';
@@ -125,13 +126,13 @@ export function WelcomePage() {
           <>
             <Button
               type="button"
+              variant="secondary"
               className="mt-8 w-full"
-              loading={busy}
-              disabled={!supported}
-              onClick={() => void handlePasskey()}
+              onClick={() => void handleGoogle()}
+              disabled={busy}
             >
-              <Fingerprint size={18} aria-hidden />
-              {t('auth.passkeySignIn')}
+              <GoogleIcon />
+              {t('auth.google')}
             </Button>
 
             <div className="my-5 flex items-center gap-3 text-xs font-semibold text-muted">
@@ -142,13 +143,13 @@ export function WelcomePage() {
 
             <Button
               type="button"
-              variant="secondary"
               className="w-full"
-              onClick={() => void handleGoogle()}
-              disabled={busy}
+              loading={busy}
+              disabled={!supported}
+              onClick={() => void handlePasskey()}
             >
-              <GoogleIcon />
-              {t('auth.google')}
+              <Fingerprint size={18} aria-hidden />
+              {t('auth.passkeySignIn')}
             </Button>
 
             <button
@@ -178,6 +179,10 @@ export function WelcomePage() {
             {t(errorMessageKey(errorCode))}
           </p>
         ) : null}
+
+        <p className="mt-6 text-center text-xs text-muted">
+          {t('app.version', { version: APP_VERSION })}
+        </p>
       </div>
     </section>
   );

@@ -2,7 +2,8 @@
   "app": {
     "name": "Shopping Lists",
     "tagline": "Plan together. Shop together.",
-    "description": "Realtime collaborative shopping lists."
+    "description": "Realtime collaborative shopping lists.",
+    "version": "Version {{version}}"
   },
   "nav": {
     "home": "Home",

@@ -64,6 +64,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.pwa-safe-top {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.pwa-safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.app-main {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
 body::before {
   content: '';
   position: fixed;

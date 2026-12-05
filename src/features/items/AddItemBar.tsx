@@ -30,7 +30,7 @@ export function AddItemBar({ catalog, place, onOpen }: AddItemBarProps) {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 p-3 backdrop-blur">
+    <div className="pwa-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-3 pt-3 backdrop-blur">
       <div className="relative mx-auto w-full max-w-3xl">
         {results.length > 0 ? (
           <ul

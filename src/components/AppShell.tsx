@@ -40,7 +40,7 @@ export function AppShell() {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-4">
+      <header className="pwa-safe-top mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-4">
         <Link
           to="/"
           className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-opacity hover:opacity-80"
@@ -64,7 +64,7 @@ export function AppShell() {
         </div>
       ) : null}
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-24">
+      <main className="app-main mx-auto flex w-full max-w-3xl flex-1 flex-col px-4">
         <Outlet />
       </main>
     </div>

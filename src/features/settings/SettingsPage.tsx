@@ -10,6 +10,7 @@ import { signOutUser } from '../auth/auth-actions';
 import { ProfileForm } from '../profile/ProfileForm';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { InstallSection } from './InstallSection';
+import { APP_VERSION } from '../../lib/version';
 import { IntegrationsSection } from './IntegrationsSection';
 import { NotificationsSection } from './NotificationsSection';
 
@@ -109,6 +110,8 @@ export function SettingsPage() {
       </div>
 
       {confirmingDelete ? <DeleteAccountDialog onClose={() => setConfirmingDelete(false)} /> : null}
+
+      <p className="text-center text-xs text-muted">{t('app.version', { version: APP_VERSION })}</p>
     </section>
   );
 }

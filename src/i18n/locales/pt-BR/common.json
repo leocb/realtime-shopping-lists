@@ -2,7 +2,8 @@
   "app": {
     "name": "Listas de Compras",
     "tagline": "Planejem juntos. Comprem juntos.",
-    "description": "Listas de compras colaborativas em tempo real."
+    "description": "Listas de compras colaborativas em tempo real.",
+    "version": "Versão {{version}}"
   },
   "nav": {
     "home": "Início",
