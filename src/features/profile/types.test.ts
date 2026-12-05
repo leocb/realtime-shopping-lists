@@ -7,7 +7,6 @@ const base: UserProfile = {
   photoPath: null,
   locale: null,
   theme: null,
-  barcodeProvider: 'openfoodfacts',
   hasOpenRouterKey: false,
   hasBarcodeReportKey: false,
   notificationsEnabled: true,

@@ -144,10 +144,11 @@ sequenceDiagram
 
 ## Barcode and product lookup
 
-- Scanner: `barcode-detector` ponyfill backed by `zxing-wasm`, loaded only inside the scan flow. Formats: EAN-13, EAN-8, UPC-A, UPC-E, ITF. Camera requires HTTPS and an explicit tap. Fallbacks: photo capture input and manual GTIN entry. The wasm reader is self-hosted at `/zxing_reader.wasm`, not fetched from a CDN.
-- Providers behind one interface:
-  - Open Food Facts: keyless default, locale aware (`lc=en-US` / `lc=pt-BR`), returns name, brand, image, Nutri-Score, NOVA, allergens, ingredients, nutrition.
-  - BarcodeReport: opt-in provider for general merchandise, uses the key stored in `userSecrets/{uid}` and is called only from the `lookupBarcode` Cloud Function, which falls back to Open Food Facts. Missing keys return `missing_key` and the UI links the user to Settings.
+- Scanner: `barcode-detector` ponyfill backed by `zxing-wasm`, loaded only inside the scan flow. Formats: EAN-13, EAN-8, UPC-A, UPC-E, ITF. Camera requires HTTPS and an explicit tap. Torch and tap-to-focus are enabled when the camera track exposes the capabilities; otherwise continuous autofocus stays on. Fallbacks: photo capture input and manual GTIN entry. The wasm reader is self-hosted at `/zxing_reader.wasm`, not fetched from a CDN. The document blocks two-finger pinch zoom and Safari gesture zoom.
+- While a product lookup is in transit, a full screen lock shows "Looking for info..." and blocks input, from the add bar and from the item sheet.
+- Providers behind one interface, always in this order:
+  - Open Food Facts first: keyless, locale aware (`lc=en-US` / `lc=pt-BR`), returns name, brand, image, Nutri-Score, NOVA, allergens, ingredients, nutrition.
+  - BarcodeReport second: general merchandise fallback, only tried when Open Food Facts has no product. Uses the key stored in `userSecrets/{uid}` and is called only from the `lookupBarcode` Cloud Function. Without a saved key the lookup stops after Open Food Facts.
 - A successful lookup stores a product snapshot on the item and in the per-list product catalog, so suggestions work offline and survive API failures.
 - No lookup ever blocks adding an item. Failures degrade to a name field.
 

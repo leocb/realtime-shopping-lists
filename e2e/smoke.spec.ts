@@ -279,12 +279,18 @@ test('scans a barcode manually and saves integration keys', async ({ page }) => 
   expect(scannerBox!.y).toBeLessThan(120);
   await page.getByRole('button', { name: 'Type the code' }).click();
   await page.getByLabel('Barcode number').fill('3017620422003');
+  await page.route('**/lookupBarcode', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
   await page.getByRole('button', { name: 'Use code' }).click();
+  await expect(page.getByText('Looking for info...')).toBeVisible();
+  await expect(page.getByText('Looking for info...')).toHaveCount(0, { timeout: 15000 });
+  await page.unroute('**/lookupBarcode');
   await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Close' }).first().click();
   await page.goto('/settings');
-  await page.getByLabel('Barcode lookup').selectOption('barcodereport');
   await page.getByLabel('BarcodeReport API key').fill('test-key');
   await page.getByRole('button', { name: 'Save integrations' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();

@@ -1,17 +1,10 @@
 import { doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/db';
 
-export type BarcodeProvider = 'openfoodfacts' | 'barcodereport';
-
-export async function saveBarcodeSettings(
-  uid: string,
-  provider: BarcodeProvider,
-  apiKey?: string,
-): Promise<void> {
+export async function saveBarcodeSettings(uid: string, apiKey?: string): Promise<void> {
   const trimmed = apiKey?.trim();
 
   await updateDoc(doc(db, 'users', uid), {
-    barcodeProvider: provider,
     ...(trimmed ? { hasBarcodeReportKey: true } : {}),
     updatedAt: serverTimestamp(),
   });

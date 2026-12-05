@@ -16,7 +16,7 @@ Two people can shop the same list at the same time, scan a barcode to add a prod
 - Item quantity with units (ml, L, g, kg, unit, pack, dozen).
 - Fuzzy suggestions from products previously added or bought in that list, including data captured from barcode scans.
 - Buy button with buyer attribution. Purchases move to the History section, grouped per day and per one-hour session.
-- Barcode scanning with Open Food Facts (no key needed) and a user-configured BarcodeReport fallback (own key). Product details include Nutri-Score, NOVA, allergens, ingredients and nutrition.
+- Barcode scanning with Open Food Facts first and an optional BarcodeReport fallback (own key) when a product is not found. The camera has a torch and tap to focus where supported, with continuous autofocus otherwise. Product details include Nutri-Score, NOVA, allergens, ingredients and nutrition.
 - Session pricing: send receipt photos to `deepseek/deepseek-v4.1-flash-1017` through your own OpenRouter key and get an editable expense report per session.
 - Grouped push notifications when you are away or inactive for 10 minutes, with per-list unsubscribe.
 - Light and dark themes, English (US) and Brazilian Portuguese.

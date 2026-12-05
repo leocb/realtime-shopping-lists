@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type { BarcodeFormat } from 'barcode-detector/ponyfill';
 import { useTranslation } from 'react-i18next';
-import { Camera, ImagePlus, Keyboard, X } from 'lucide-react';
+import { Camera, Flashlight, FlashlightOff, Focus, ImagePlus, Keyboard, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { continuousFocusFallback } from './focus-mode';
+import { cameraFocusPoint } from './focus-point';
 
 type BarcodeScannerProps = {
   onDetected: (barcode: string) => void;
@@ -13,6 +21,16 @@ type Detector = {
   detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue: string }>>;
 };
 
+type CameraCapabilities = MediaTrackCapabilities & {
+  torch?: boolean;
+  focusMode?: string[];
+};
+
+type FocusPulse = {
+  x: number;
+  y: number;
+};
+
 const FORMATS: BarcodeFormat[] = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf'];
 
 export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
@@ -21,10 +39,16 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
   const stream = useRef<MediaStream | null>(null);
   const detector = useRef<Detector | null>(null);
   const stopped = useRef(false);
+  const focusTimer = useRef<number | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState('');
   const [manualMode, setManualMode] = useState(false);
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [focusSupported, setFocusSupported] = useState(false);
+  const [continuousFocusSupported, setContinuousFocusSupported] = useState(false);
+  const [focusPulse, setFocusPulse] = useState<FocusPulse | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +71,26 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
           return;
         }
         stream.current = media;
+        const track = media.getVideoTracks()[0];
+        const capabilities = track?.getCapabilities?.() as CameraCapabilities | undefined;
+        const focusModes = capabilities?.focusMode;
+        const canTapFocus = focusModes?.includes('single-shot') === true;
+        const canFocusContinuously = focusModes?.includes('continuous') === true;
+        setTorchSupported(capabilities?.torch === true);
+        setFocusSupported(canTapFocus);
+        setContinuousFocusSupported(canFocusContinuously);
+
+        const fallbackMode = continuousFocusFallback(focusModes);
+        if (track && fallbackMode) {
+          try {
+            // Focus modes are only exposed as advanced camera constraints.
+            await track.applyConstraints({
+              advanced: [{ focusMode: fallbackMode }],
+            } as unknown as MediaTrackConstraints);
+          } catch {
+            // The camera keeps whatever focus mode it started with.
+          }
+        }
         if (video.current) {
           video.current.srcObject = media;
           await video.current.play();
@@ -80,6 +124,63 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
     };
   }, [onDetected, t]);
 
+  useEffect(
+    () => () => {
+      if (focusTimer.current !== null) window.clearTimeout(focusTimer.current);
+    },
+    [],
+  );
+
+  const toggleTorch = async () => {
+    const track = stream.current?.getVideoTracks()[0];
+    if (!track) return;
+    const next = !(track.getSettings().torch ?? torchOn);
+    try {
+      // Chromium exposes torch on camera tracks but the DOM typings do not.
+      await track.applyConstraints({
+        advanced: [{ torch: next }],
+      } as unknown as MediaTrackConstraints);
+      setTorchOn(next);
+      setError(null);
+    } catch {
+      setError(t('scanner.torchFailed'));
+    }
+  };
+
+  const focusAt = async (event: ReactPointerEvent<HTMLVideoElement>) => {
+    if (!event.isPrimary || !focusSupported) return;
+    const track = stream.current?.getVideoTracks()[0];
+    const element = video.current;
+    if (!track || !element) return;
+
+    const rect = element.getBoundingClientRect();
+    const focus = cameraFocusPoint(
+      { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      { x: rect.width, y: rect.height },
+      { x: element.videoWidth || rect.width, y: element.videoHeight || rect.height },
+    );
+
+    try {
+      // Camera focus points are only available through advanced constraints.
+      await track.applyConstraints({
+        advanced: [{ focusMode: 'single-shot', points: [focus] }],
+      } as unknown as MediaTrackConstraints);
+      setFocusPulse({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+      if (focusTimer.current !== null) window.clearTimeout(focusTimer.current);
+      focusTimer.current = window.setTimeout(() => setFocusPulse(null), 650);
+    } catch {
+      if (continuousFocusSupported) {
+        try {
+          await track.applyConstraints({
+            advanced: [{ focusMode: 'continuous' }],
+          } as unknown as MediaTrackConstraints);
+        } catch {
+          // The camera keeps its current focus mode.
+        }
+      }
+    }
+  };
+
   const decodePhoto = async (file: File) => {
     try {
       const bitmap = await createImageBitmap(file);
@@ -110,18 +211,50 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
     <div className="fixed inset-0 z-[60] flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-4 py-3">
         <h2 className="text-base font-bold">{t('scanner.title')}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('actions.close')}
-          className="grid size-11 place-items-center rounded-2xl bg-white/10 hover:bg-white/20"
-        >
-          <X size={18} aria-hidden />
-        </button>
+        <div className="flex items-center gap-2">
+          {torchSupported ? (
+            <button
+              type="button"
+              onClick={() => void toggleTorch()}
+              aria-label={torchOn ? t('scanner.torchOn') : t('scanner.torchOff')}
+              aria-pressed={torchOn}
+              className={`grid size-11 place-items-center rounded-2xl transition-colors ${
+                torchOn ? 'bg-white text-black' : 'bg-white/10 hover:bg-white/20'
+              }`}
+            >
+              {torchOn ? (
+                <Flashlight size={18} aria-hidden />
+              ) : (
+                <FlashlightOff size={18} aria-hidden />
+              )}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('actions.close')}
+            className="grid size-11 place-items-center rounded-2xl bg-white/10 hover:bg-white/20"
+          >
+            <X size={18} aria-hidden />
+          </button>
+        </div>
       </div>
 
       <div className="relative flex-1 overflow-hidden">
-        <video ref={video} muted playsInline className="absolute inset-0 size-full object-cover" />
+        <video
+          ref={video}
+          muted
+          playsInline
+          onPointerUp={(event) => void focusAt(event)}
+          className="absolute inset-0 size-full touch-none object-cover"
+        />
+        {focusPulse ? (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute z-10 size-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/90 bg-white/10"
+            style={{ left: focusPulse.x, top: focusPulse.y }}
+          />
+        ) : null}
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="h-40 w-80 rounded-3xl border-2 border-white/70 shadow-[0_0_0_9999px_rgba(0,0,0,0.25)]" />
         </div>
@@ -175,10 +308,18 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
             </div>
           )}
 
-          <p className="flex items-center gap-2 text-xs text-white/70">
-            <Camera size={14} aria-hidden />
-            {t('scanner.hint')}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/70">
+            <p className="flex items-center gap-2">
+              <Camera size={14} aria-hidden />
+              {t('scanner.hint')}
+            </p>
+            {focusSupported ? (
+              <p className="flex items-center gap-2">
+                <Focus size={14} aria-hidden />
+                {t('scanner.focusHint')}
+              </p>
+            ) : null}
+          </div>
         </div>
       </div>
     </div>

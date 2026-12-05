@@ -6,6 +6,7 @@
 - The list is the product. Open a list and the items are already there, grouped, with the add bar waiting.
 - Hide complexity. A user never sees an ID, a sync state, an AI model name or a storage error.
 - Every action answers with motion. A tap that produces nothing is a bug.
+- The page never zooms on a two-finger pinch. The layout is already sized for one hand.
 - Calm surfaces, playful details. Emoji and color carry personality; the layout stays quiet.
 - Destructive actions are always two steps and never a surprise.
 
@@ -71,7 +72,7 @@ Isles collapse per viewing session and reset on reload. Items inside a section a
 
 ### Scan
 
-Camera preview with a scanning frame, torch where supported, manual GTIN entry, and photo upload as fallback. After a detection: short success pulse, product preview card with name, image, brand, quantity suggestion and isle, then Add. If lookup fails: item name empty, isle and quantity still available.
+Camera preview with a scanning frame, torch where supported, tap the preview to focus with continuous autofocus when tap to focus is unavailable, manual GTIN entry, and photo upload as fallback. After a detection: the scanner closes, the screen locks with "Looking for info..." while the lookup is in transit, then the product preview card with name, image, brand, quantity suggestion and isle, then Add. The same lock appears when scanning from the item sheet. If lookup fails: item name empty, isle and quantity still available.
 
 ### Buy and undo
 
@@ -99,7 +100,7 @@ Session total, spend per isle as a horizontal bar list, per item price history w
 
 ### Settings
 
-Profile (name, photo, Save next to the name field), Appearance (theme, language), Integrations (barcode provider and key, OpenRouter key, each with a masked saved state), Notifications (global push toggle, per list unsubscribe), Account (delete account). Every save acknowledges with a brief animation.
+Profile (name, photo, Save next to the name field), Appearance (theme, language), Integrations (optional BarcodeReport key used after Open Food Facts, OpenRouter key, each with a masked saved state), Notifications (global push toggle, per list unsubscribe), Account (delete account). Every save acknowledges with a brief animation.
 
 ### Archive
 

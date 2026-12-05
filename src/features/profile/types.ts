@@ -4,7 +4,6 @@ export type UserProfile = {
   photoPath: string | null;
   locale: string | null;
   theme: string | null;
-  barcodeProvider: 'openfoodfacts' | 'barcodereport';
   hasOpenRouterKey: boolean;
   hasBarcodeReportKey: boolean;
   notificationsEnabled: boolean;

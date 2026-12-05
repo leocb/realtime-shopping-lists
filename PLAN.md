@@ -7,7 +7,7 @@
 - M2 done: places, ordered isles, list creation, archive, restore, duplicate, clear, delete, unused place prompt.
 - M3 done: items with units, fuzzy suggestions, per-list catalog, buy and undo, buyer attribution, history grouped by day and one hour sessions.
 - M4 done: 7 day invite links, join preview and redirect, member list, owner removal with snapshot copy, member leave, revoke.
-- M5 done: lazy scanner with self-hosted wasm, manual and photo fallbacks, Open Food Facts product details, BarcodeReport provider with per-user key.
+- M5 done: lazy scanner with self-hosted wasm, manual and photo fallbacks, Open Food Facts product details, BarcodeReport fallback with per-user key.
 - M6 done: receipt photo upload, deepseek-v4.1-flash extraction through the user's OpenRouter key, editable review, shared expense reports and price history. A real paid receipt smoke test is still pending, and Firebase Storage must be enabled in the console before photo upload works in production.
 - M7 done: presence heartbeat, grouped digests, item write trigger, minute sweep, per-list mute, global toggle, FCM registration, custom service worker and notificationclick deep links. Push stays disabled until a VAPID key is added.
 - M8 done: offline banner, install prompt, contrast fixes, robots and meta description, installable PWA, 11 Playwright critical paths, Lighthouse 100 accessibility, 100 best practices, 100 SEO on the production origin.

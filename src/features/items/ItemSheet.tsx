@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LoaderCircle, ScanBarcode, Trash2, X } from 'lucide-react';
+import { ScanBarcode, Trash2, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
 import type { Place } from '../places/types';
 import { lookupBarcodeRemote } from './barcode-service';
+import { LookupOverlay } from './LookupOverlay';
 import { ProductCard } from './ProductCard';
 import { QuantityStepper } from './QuantityStepper';
 import { stepForUnit } from './quantity';
@@ -66,12 +67,8 @@ export function ItemSheet({
       setProduct(nextProduct);
       if (nextProduct?.name) setName(nextProduct.name);
       if (!nextProduct) setNotice(t('scanner.notFound'));
-    } catch (lookupError) {
-      setNotice(
-        toAppError(lookupError).code === 'missing_key'
-          ? t('scanner.missingKey')
-          : t('scanner.lookupFailed'),
-      );
+    } catch {
+      setNotice(t('scanner.lookupFailed'));
     } finally {
       setLookingUp(false);
     }
@@ -111,6 +108,7 @@ export function ItemSheet({
     >
       <form
         onSubmit={(event) => void handleSubmit(event)}
+        inert={lookingUp}
         className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[1.5rem] border border-line bg-surface p-5 shadow-2xl shadow-black/20 sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
@@ -149,11 +147,7 @@ export function ItemSheet({
                 aria-label={t('scanner.title')}
                 className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink"
               >
-                {lookingUp ? (
-                  <LoaderCircle size={18} className="animate-spin" aria-hidden />
-                ) : (
-                  <ScanBarcode size={20} aria-hidden />
-                )}
+                <ScanBarcode size={20} aria-hidden />
               </button>
             </div>
             {notice ? <p className="mt-1.5 text-xs text-muted">{notice}</p> : null}
@@ -235,6 +229,8 @@ export function ItemSheet({
           </div>
         </div>
       </form>
+
+      {lookingUp ? <LookupOverlay /> : null}
 
       {ScannerComponent ? (
         <ScannerComponent

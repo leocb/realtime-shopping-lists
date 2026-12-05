@@ -9,7 +9,6 @@ import {
   removeOpenRouterKey,
   saveBarcodeSettings,
   saveOpenRouterKey,
-  type BarcodeProvider,
 } from './integration-service';
 
 export function IntegrationsSection() {
@@ -17,9 +16,6 @@ export function IntegrationsSection() {
   const { user, profile } = useAuth();
   const toast = useToast();
 
-  const [provider, setProvider] = useState<BarcodeProvider>(
-    profile?.barcodeProvider === 'barcodereport' ? 'barcodereport' : 'openfoodfacts',
-  );
   const [apiKey, setApiKey] = useState('');
   const [openRouterKey, setOpenRouterKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,7 +26,7 @@ export function IntegrationsSection() {
   const save = async () => {
     setBusy(true);
     try {
-      await saveBarcodeSettings(user.uid, provider, apiKey || undefined);
+      await saveBarcodeSettings(user.uid, apiKey || undefined);
       setApiKey('');
       toast.show(t('settings.saved'));
     } catch {
@@ -84,54 +80,33 @@ export function IntegrationsSection() {
         {t('settings.integrationsTitle')}
       </h2>
 
-      <label htmlFor="barcode-provider" className="mt-4 block text-sm font-semibold">
-        {t('settings.barcodeProvider')}
+      <label htmlFor="barcode-key" className="mt-4 flex items-center gap-2 text-sm font-semibold">
+        <KeyRound size={14} aria-hidden />
+        {t('settings.barcodeKey')}
       </label>
-      <select
-        id="barcode-provider"
-        value={provider}
-        onChange={(event) => setProvider(event.target.value as BarcodeProvider)}
-        className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-3 text-sm font-semibold outline-none focus:border-accent"
-      >
-        <option value="openfoodfacts">{t('settings.providerOpenFoodFacts')}</option>
-        <option value="barcodereport">{t('settings.providerBarcodeReport')}</option>
-      </select>
-      <p className="mt-1 text-xs text-muted">
-        {provider === 'openfoodfacts'
-          ? t('settings.providerOpenFoodFactsHelp')
-          : t('settings.providerBarcodeReportHelp')}
-      </p>
-
-      {provider === 'barcodereport' ? (
-        <div className="mt-4">
-          <label htmlFor="barcode-key" className="flex items-center gap-2 text-sm font-semibold">
-            <KeyRound size={14} aria-hidden />
-            {t('settings.barcodeKey')}
-          </label>
-          <input
-            id="barcode-key"
-            type="password"
-            autoComplete="off"
-            placeholder={t('settings.barcodeKeyPlaceholder')}
-            value={apiKey}
-            onChange={(event) => setApiKey(event.target.value)}
-            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none focus:border-accent"
-          />
-          {profile?.hasBarcodeReportKey ? (
-            <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">
-              <span>{t('settings.keyPresent')}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                className="min-h-9 px-2 text-tomato-strong"
-                onClick={() => void removeKey()}
-                disabled={busy}
-              >
-                <Trash2 size={14} aria-hidden />
-                {t('settings.clearKey')}
-              </Button>
-            </div>
-          ) : null}
+      <p className="mt-1 text-xs text-muted">{t('settings.barcodeHelp')}</p>
+      <input
+        id="barcode-key"
+        type="password"
+        autoComplete="off"
+        placeholder={t('settings.barcodeKeyPlaceholder')}
+        value={apiKey}
+        onChange={(event) => setApiKey(event.target.value)}
+        className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none focus:border-accent"
+      />
+      {profile?.hasBarcodeReportKey ? (
+        <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">
+          <span>{t('settings.keyPresent')}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-9 px-2 text-tomato-strong"
+            onClick={() => void removeKey()}
+            disabled={busy}
+          >
+            <Trash2 size={14} aria-hidden />
+            {t('settings.clearKey')}
+          </Button>
         </div>
       ) : null}
 

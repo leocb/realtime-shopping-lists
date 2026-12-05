@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Fuse from 'fuse.js';
-import { LoaderCircle, Plus, ScanBarcode } from 'lucide-react';
+import { Plus, ScanBarcode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/toast/toast-context';
 import type { Place } from '../places/types';
 import { lookupBarcodeRemote } from './barcode-service';
+import { LookupOverlay } from './LookupOverlay';
 import { formatQuantity } from './normalize';
 import type { CatalogEntry, ProductInfo } from './types';
 
@@ -64,7 +65,7 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
 
   return (
     <div className="pwa-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/80 px-4 pt-3 backdrop-blur-2xl">
-      <div className="relative mx-auto w-full max-w-3xl">
+      <div className="relative mx-auto w-full max-w-3xl" inert={lookingUp}>
         {results.length > 0 ? (
           <ul
             aria-label={t('items.suggestions')}
@@ -122,11 +123,7 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
             aria-label={t('scanner.title')}
             className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-50"
           >
-            {lookingUp ? (
-              <LoaderCircle size={18} className="animate-spin" aria-hidden />
-            ) : (
-              <ScanBarcode size={20} aria-hidden />
-            )}
+            <ScanBarcode size={20} aria-hidden />
           </button>
           <button
             type="submit"
@@ -137,6 +134,8 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
           </button>
         </form>
       </div>
+
+      {lookingUp ? <LookupOverlay /> : null}
 
       {ScannerComponent
         ? createPortal(

@@ -6,18 +6,17 @@ Firestore is the source of truth. Timestamps are `Timestamp`. Units are `ml | l 
 
 ### `users/{uid}`
 
-| Field                    | Type                               | Notes                                                                                        |
-| ------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| `displayName`            | string                             | Max 60 characters.                                                                           |
-| `photoPath`              | string \| null                     | Storage path `avatars/{uid}/...`; URL resolved at runtime and denormalized into memberships. |
-| `photoUrl`               | string \| null                     | Last resolved URL, refreshed on profile save.                                                |
-| `locale`                 | `en-US` \| `pt-BR` \| null         | Null means follow the browser.                                                               |
-| `theme`                  | `system` \| `light` \| `dark`      |                                                                                              |
-| `barcodeProvider`        | `openfoodfacts` \| `barcodereport` | Default `openfoodfacts`.                                                                     |
-| `hasOpenRouterKey`       | boolean                            | Mirror only, never the key.                                                                  |
-| `hasBarcodeReportKey`    | boolean                            | Mirror only, never the key.                                                                  |
-| `notificationsEnabled`   | boolean                            | Global push preference, default true.                                                        |
-| `createdAt`, `updatedAt` | Timestamp                          |                                                                                              |
+| Field                    | Type                          | Notes                                                                                        |
+| ------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `displayName`            | string                        | Max 60 characters.                                                                           |
+| `photoPath`              | string \| null                | Storage path `avatars/{uid}/...`; URL resolved at runtime and denormalized into memberships. |
+| `photoUrl`               | string \| null                | Last resolved URL, refreshed on profile save.                                                |
+| `locale`                 | `en-US` \| `pt-BR` \| null    | Null means follow the browser.                                                               |
+| `theme`                  | `system` \| `light` \| `dark` |                                                                                              |
+| `hasOpenRouterKey`       | boolean                       | Mirror only, never the key.                                                                  |
+| `hasBarcodeReportKey`    | boolean                       | Mirror only, never the key.                                                                  |
+| `notificationsEnabled`   | boolean                       | Global push preference, default true.                                                        |
+| `createdAt`, `updatedAt` | Timestamp                     |                                                                                              |
 
 ### `userSecrets/{uid}`
 

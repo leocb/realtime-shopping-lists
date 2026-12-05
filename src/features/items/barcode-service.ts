@@ -8,7 +8,7 @@ export async function lookupBarcodeRemote(
 ): Promise<ProductInfo | null> {
   const response = await httpsCallable<
     { barcode: string; locale: string },
-    { product: ProductInfo | null; provider: string }
+    { product: ProductInfo | null }
   >(
     functions,
     'lookupBarcode',
