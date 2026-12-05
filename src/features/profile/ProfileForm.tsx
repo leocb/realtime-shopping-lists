@@ -19,7 +19,7 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
   const { t } = useTranslation();
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const [name, setName] = useState(profile?.displayName ?? '');
+  const [name, setName] = useState(profile?.displayName || user.displayName || '');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);

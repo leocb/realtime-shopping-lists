@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Fingerprint, KeyRound } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { Button } from '../../components/ui/Button';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
 import { safeRedirect } from '../../lib/redirect';
 import { useAuth } from './auth-context';
 import { signInWithGoogle } from './auth-actions';
+import { passkeysSupported, registerWithPasskey, signInWithPasskey } from './passkey';
 
 function GoogleIcon() {
   return (
@@ -20,6 +21,8 @@ function GoogleIcon() {
   );
 }
 
+type Mode = 'signIn' | 'register';
+
 export function WelcomePage() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
@@ -27,9 +30,11 @@ export function WelcomePage() {
   const [params] = useSearchParams();
   const redirect = safeRedirect(params.get('redirect'));
 
+  const [mode, setMode] = useState<Mode>('signIn');
+  const [displayName, setDisplayName] = useState('');
   const [errorCode, setErrorCode] = useState<AppErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches;
+  const supported = passkeysSupported();
 
   if (loading) return <FullPageLoader />;
   if (user) return <Navigate to={redirect} replace />;
@@ -47,6 +52,30 @@ export function WelcomePage() {
     }
   };
 
+  const handlePasskey = async () => {
+    setErrorCode(null);
+
+    if (mode === 'register' && displayName.trim().length === 0) {
+      setErrorCode('name_required');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (mode === 'register') {
+        await registerWithPasskey(displayName.trim());
+        navigate(redirect === '/' ? '/onboarding' : redirect);
+      } else {
+        await signInWithPasskey();
+        navigate(redirect);
+      }
+    } catch (error) {
+      setErrorCode(toAppError(error).code);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <section className="flex flex-1 items-center justify-center py-6">
       <div className="w-full max-w-md rounded-[2rem] border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
@@ -56,33 +85,89 @@ export function WelcomePage() {
           <p className="mt-1 text-sm text-muted">{t('app.tagline')}</p>
         </div>
 
-        <Button
-          type="button"
-          variant="secondary"
-          className="mt-8 w-full"
-          onClick={() => void handleGoogle()}
-          disabled={busy}
-        >
-          <GoogleIcon />
-          {t('auth.google')}
-        </Button>
+        {mode === 'register' ? (
+          <div className="mt-8">
+            <label htmlFor="passkey-name" className="text-sm font-semibold">
+              {t('auth.passkeyName')}
+            </label>
+            <input
+              id="passkey-name"
+              type="text"
+              autoFocus
+              maxLength={60}
+              placeholder={t('auth.passkeyNamePlaceholder')}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+            />
+            <Button
+              type="button"
+              loading={busy}
+              disabled={!supported}
+              className="mt-4 w-full"
+              onClick={() => void handlePasskey()}
+            >
+              <KeyRound size={18} aria-hidden />
+              {t('auth.passkeyCreateSubmit')}
+            </Button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signIn');
+                setErrorCode(null);
+              }}
+              className="mt-4 w-full text-sm font-semibold text-accent-strong underline-offset-4 hover:underline"
+            >
+              {t('auth.passkeySwitchSignIn')}
+            </button>
+          </div>
+        ) : (
+          <>
+            <Button
+              type="button"
+              className="mt-8 w-full"
+              loading={busy}
+              disabled={!supported}
+              onClick={() => void handlePasskey()}
+            >
+              <Fingerprint size={18} aria-hidden />
+              {t('auth.passkeySignIn')}
+            </Button>
 
-        <div className="my-6 h-px bg-line" aria-hidden />
+            <div className="my-5 flex items-center gap-3 text-xs font-semibold text-muted">
+              <span className="h-px flex-1 bg-line" aria-hidden />
+              {t('auth.passkeyOr')}
+              <span className="h-px flex-1 bg-line" aria-hidden />
+            </div>
 
-        <Link
-          to={
-            redirect === '/'
-              ? '/email-link'
-              : `/email-link?redirect=${encodeURIComponent(redirect)}`
-          }
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent shadow-sm shadow-accent/25 transition-transform duration-150 active:scale-[0.98] hover:bg-accent-strong"
-        >
-          <Mail size={18} aria-hidden />
-          {t('emailLink.useLink')}
-        </Link>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() => void handleGoogle()}
+              disabled={busy}
+            >
+              <GoogleIcon />
+              {t('auth.google')}
+            </Button>
 
-        {standalone ? (
-          <p className="mt-2 text-xs text-muted">{t('auth.linkStandaloneHint')}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setErrorCode(null);
+              }}
+              className="mt-6 w-full text-sm font-semibold text-accent-strong underline-offset-4 hover:underline"
+            >
+              {t('auth.passkeySwitchRegister')}
+            </button>
+          </>
+        )}
+
+        {!supported ? (
+          <p className="mt-4 rounded-2xl bg-sun/10 px-4 py-3 text-sm font-semibold">
+            {t('auth.passkeyUnsupported')}
+          </p>
         ) : null}
 
         {errorCode ? (

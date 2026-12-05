@@ -45,9 +45,9 @@ flowchart TD
 
 ### Welcome and auth
 
-Full height, logo, two choices: Continue with Google and Email me a sign-in link. There are no passwords, no sign up form and no password reset. Language and theme toggles sit in the header.
+Full height, logo, two choices: Continue with Google and Sign in with a passkey. A "New here? Create a passkey" link switches to registration, which asks for a name and creates the passkey. There are no passwords, no email login, no sign up form and no password reset. Language and theme toggles sit in the header.
 
-Passwordless sign in: "Email me a sign-in link" opens `/email-link`, sends the email, and keeps the address on this device. Opening the link returns to `/email-link` and finishes the sign in automatically. If the link opens on another device, the page asks for the address before continuing. A new account is created on the first successful link.
+Passkeys use the platform authenticator (Touch ID, Face ID, Windows Hello or a security key). Registration creates the account and goes straight to profile setup. Sign in asks the platform to choose a passkey and completes entirely inside the installed PWA, so it does not depend on email links or Safari handoff.
 
 ### Lists home
 
@@ -83,7 +83,7 @@ Member rows with role. Owner sees Remove (snapshot copy explained in a single ca
 
 ### Join
 
-The preview shows the list name, place and member count immediately. Signed-out visitors see Sign in to join; the invite route is preserved through Google or email link sign in and comes back to the same list. Already a member: joining is idempotent and opens the list. Expired: explain and offer to go home.
+The preview shows the list name, place and member count immediately. Signed-out visitors see Sign in to join; the invite route is preserved through Google or passkey sign in and comes back to the same list. Already a member: joining is idempotent and opens the list. Expired: explain and offer to go home.
 
 ### Place settings
 

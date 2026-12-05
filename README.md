@@ -6,7 +6,7 @@ Two people can shop the same list at the same time, scan a barcode to add a prod
 
 ## Features
 
-- Sign in with Google or a passwordless email link. No passwords are stored.
+- Sign in with Google or a WebAuthn passkey. No passwords and no email login.
 - Profile with display name and photo.
 - Multiple lists, sorted by your own last use.
 - Optional sharing through invite links valid for 7 days, multi use, revocable.
@@ -54,6 +54,8 @@ The app runs against the Firebase Emulator Suite by default in development, usin
 Production values are never committed. Put them in a local ignored `.env.production.local` for a production build, or in the Cloudflare Pages environment for builds there. `npm run check:secrets` fails if any environment file or credential is tracked.
 
 Firebase project `realtime-shopping-lists` lives in São Paulo (`southamerica-east1`). Blaze billing is still required once, in the Firebase console, to provision Auth and Cloud Storage.
+
+Passkey sign in uses the `passkeyAuth` callable. Its runtime service account needs `roles/iam.serviceAccountTokenCreator` on itself, and the `iamcredentials.googleapis.com` API must be enabled, otherwise `createCustomToken` fails with `iam.serviceAccounts.signBlob` denied. Defaults in code are RP ID `leobottaro.com` and origin `https://listas.leobottaro.com`; see `functions/.env.example`.
 
 ```bash
 npm run emulators   # Firebase Auth, Firestore, Storage and UI on :4000

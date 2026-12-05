@@ -7,6 +7,7 @@
     "accountTitle": "Conta",
     "emailLabel": "E-mail",
     "signedInAs": "Conectado como {{email}}",
+    "passkeyAccount": "Conta com passkey",
     "deleteTitle": "Excluir conta",
     "deleteBody": "Isso remove seu perfil, suas listas e seu acesso às listas compartilhadas. Não pode ser desfeito.",
     "deleteAction": "Excluir conta",

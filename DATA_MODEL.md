@@ -23,7 +23,7 @@ Firestore is the source of truth. Timestamps are `Timestamp`. Units are `ml | l 
 
 Server-only. Client may write, never read. Holds `openRouterKey` and `barcodeReportKey` as strings. Functions only.
 
-Auth users live in Identity Platform. Provisioning Auth on a fresh project requires Blaze billing, but sign-ins themselves stay inside the free quota.
+Auth users live in Identity Platform. Passkey accounts use a generated `passkey_<uuid>` uid and have no email or password. Sign-ins stay inside the free quota. Passkey credentials are bound to the RP ID `leobottaro.com`.
 
 ### `places/{placeId}`
 
@@ -128,6 +128,14 @@ Reports are readable by members, writable only by Functions.
 
 `{ listId, ownerId, expiresAt, createdAt }`. No client read or write. Functions resolve and validate tokens, and scheduled cleanup deletes expired documents. Tokens are 32 random bytes, base64url encoded, valid exactly 7 days, one active token per list.
 
+### `webauthn_credentials/{credentialId}`
+
+Server-only. `{ credentialId, uid, publicKey (base64url), counter, transports, credentialDeviceType, credentialBackedUp, createdAt, lastUsedAt }`. Written and read only by Functions. Deleted with the account.
+
+### `webauthn_challenges/{challengeId}`
+
+Server-only, TTL 5 minutes. `{ challenge, uid?, displayName?, kind: register | login, expiresAt, expireAt }`. Deleted on verification and by the account cascade.
+
 ### `presence/{uid}`
 
 `{ state: active | away, updatedAt }`. Owner read/write only. Function sweep reads for notifications.
@@ -142,19 +150,20 @@ Reports are readable by members, writable only by Functions.
 
 ## Access rules
 
-| Collection                       | Read                 | Write                                         |
-| -------------------------------- | -------------------- | --------------------------------------------- |
-| `users`                          | self                 | self, validated fields                        |
-| `userSecrets`                    | never                | self                                          |
-| `places`                         | authenticated        | owner                                         |
-| `lists`                          | members              | owner via callables, membership via callables |
-| `memberships`                    | self or list members | Functions only                                |
-| `items`                          | list members         | list members                                  |
-| `listProducts`                   | list members         | list members                                  |
-| `reports`                        | list members         | Functions only                                |
-| `invites`                        | never                | Functions only                                |
-| `presence`, `digests`, `devices` | self                 | self, Functions may write digests             |
-| everything else                  | never                | never                                         |
+| Collection                                    | Read                 | Write                                         |
+| --------------------------------------------- | -------------------- | --------------------------------------------- |
+| `users`                                       | self                 | self, validated fields                        |
+| `userSecrets`                                 | never                | self                                          |
+| `places`                                      | authenticated        | owner                                         |
+| `lists`                                       | members              | owner via callables, membership via callables |
+| `memberships`                                 | self or list members | Functions only                                |
+| `items`                                       | list members         | list members                                  |
+| `listProducts`                                | list members         | list members                                  |
+| `reports`                                     | list members         | Functions only                                |
+| `invites`                                     | never                | Functions only                                |
+| `webauthn_credentials`, `webauthn_challenges` | never                | Functions only                                |
+| `presence`, `digests`, `devices`              | self                 | self, Functions may write digests             |
+| everything else                               | never                | never                                         |
 
 Membership checks in rules use `exists()` on the member document. Callables run with the Admin SDK and re-check authorization themselves.
 

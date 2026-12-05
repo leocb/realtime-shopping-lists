@@ -58,12 +58,7 @@ export const router = createBrowserRouter([
         path: 'join/:token',
         lazy: async () => ({ Component: (await import('../features/members/JoinPage')).JoinPage }),
       },
-      {
-        path: 'email-link',
-        lazy: async () => ({
-          Component: (await import('../features/auth/EmailLinkPage')).EmailLinkPage,
-        }),
-      },
+
       {
         path: '*',
         lazy: async () => ({ Component: (await import('./NotFoundPage')).NotFoundPage }),

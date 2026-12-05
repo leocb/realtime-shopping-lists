@@ -1,40 +1,32 @@
-import { expect, type Page, type APIRequestContext, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
-function uniqueEmail(): string {
-  return `shopper-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+async function installVirtualAuthenticator(page: Page) {
+  const client = await page.context().newCDPSession(page);
+  await client.send('WebAuthn.enable');
+  await client.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+  return client;
 }
 
-async function signUpWithEmailLink(
-  page: Page,
-  request: APIRequestContext,
-  name = 'Ana',
-): Promise<string> {
-  const email = uniqueEmail();
+async function signUpWithPasskey(page: Page, name = 'Ana'): Promise<void> {
+  await installVirtualAuthenticator(page);
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'New here? Create a passkey' }).click();
+  await page.getByLabel('Your name').fill(name);
+  await page.getByRole('button', { name: 'Create passkey' }).click();
 
-  await page.goto('/email-link');
-  await page.getByLabel('Email').fill(email);
-  await page.getByRole('button', { name: 'Send link' }).click();
-  await expect(page.getByText('Check your email and open the link on this device.')).toBeVisible();
-
-  const response = await request.get(
-    'http://127.0.0.1:9099/emulator/v1/projects/demo-listas/oobCodes',
-  );
-  const payload = (await response.json()) as {
-    oobCodes: Array<{ email: string; requestType: string; oobCode: string }>;
-  };
-  const code = payload.oobCodes.find(
-    (entry) => entry.email === email && entry.requestType === 'EMAIL_SIGNIN',
-  )?.oobCode;
-  expect(code).toBeTruthy();
-
-  await page.goto(`/email-link?mode=signIn&oobCode=${code}&apiKey=demo-key&lang=en`);
   await expect(page).toHaveURL(/\/onboarding$/);
-
   await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page).toHaveURL(/\/$/);
-
-  return email;
 }
 
 async function createList(
@@ -73,16 +65,19 @@ test('landing renders and switches language', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Listas de Compras' })).toBeVisible();
 });
 
-test('sends a passwordless sign in link', async ({ page }) => {
-  await page.goto('/email-link');
-  await page.getByLabel('Email').fill(uniqueEmail());
-  await page.getByRole('button', { name: 'Send link' }).click();
+test('signs in with the registered passkey', async ({ page }) => {
+  await signUpWithPasskey(page, 'Ana');
 
-  await expect(page.getByText('Check your email and open the link on this device.')).toBeVisible();
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/welcome$/);
+
+  await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
+  await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
 });
 
-test('creates a place and a list, then deletes the account', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('creates a place and a list, then deletes the account', async ({ page }) => {
+  await signUpWithPasskey(page);
 
   await createList(page, {
     listName: 'Weekly groceries',
@@ -104,8 +99,8 @@ test('creates a place and a list, then deletes the account', async ({ page, requ
   await expect(page.getByRole('heading', { name: 'Shopping Lists' })).toBeVisible();
 });
 
-test('archives, restores and duplicates a list', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('archives, restores and duplicates a list', async ({ page }) => {
+  await signUpWithPasskey(page);
   await createList(page, { listName: 'Costco run', placeName: 'Costco', isles: [] });
 
   await page.getByLabel('Back to lists').click();
@@ -135,8 +130,8 @@ test('archives, restores and duplicates a list', async ({ page, request }) => {
   await expect(listCard(page, 'Costco run')).toHaveCount(2);
 });
 
-test('reorders isles and keeps the order after a reload', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('reorders isles and keeps the order after a reload', async ({ page }) => {
+  await signUpWithPasskey(page);
   await createList(page, {
     listName: 'Fresh run',
     placeName: 'Fresh market',
@@ -158,8 +153,8 @@ test('reorders isles and keeps the order after a reload', async ({ page, request
   await expect(page.getByPlaceholder('Produce').nth(1)).toHaveValue('Produce');
 });
 
-test('adds, suggests, buys, undoes, edits and deletes items', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) => {
+  await signUpWithPasskey(page);
   await createList(page, {
     listName: 'Weekly shop',
     placeName: 'Market',
@@ -216,10 +211,9 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page, req
 
 test('shares a list, joins from an invite and keeps a snapshot after removal', async ({
   page,
-  request,
   browser,
 }) => {
-  await signUpWithEmailLink(page, request);
+  await signUpWithPasskey(page);
   await createList(page, { listName: 'Shared shop', placeName: 'Market', isles: ['Produce'] });
 
   const addInput = page.getByLabel('Add item');
@@ -237,7 +231,7 @@ test('shares a list, joins from an invite and keeps a snapshot after removal', a
 
   const otherContext = await browser.newContext();
   const otherPage = await otherContext.newPage();
-  await signUpWithEmailLink(otherPage, request, 'Bia');
+  await signUpWithPasskey(otherPage, 'Bia');
 
   await otherPage.goto(link);
   await expect(otherPage.getByRole('heading', { name: 'Shared shop' })).toBeVisible();
@@ -259,8 +253,8 @@ test('shares a list, joins from an invite and keeps a snapshot after removal', a
   await otherContext.close();
 });
 
-test('scans a barcode manually and saves integration keys', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('scans a barcode manually and saves integration keys', async ({ page }) => {
+  await signUpWithPasskey(page);
   await createList(page, { listName: 'Scan shop', placeName: 'Market', isles: [] });
 
   const addInput = page.getByLabel('Add item');
@@ -285,8 +279,8 @@ test('scans a barcode manually and saves integration keys', async ({ page, reque
   await expect(page.getByText('Key removed.')).toBeVisible();
 });
 
-test('opens session pricing and handles a missing AI key', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('opens session pricing and handles a missing AI key', async ({ page }) => {
+  await signUpWithPasskey(page);
   await createList(page, { listName: 'Receipt shop', placeName: 'Market', isles: [] });
   const listId = page.url().split('/').pop();
 
@@ -312,7 +306,7 @@ test('opens session pricing and handles a missing AI key', async ({ page, reques
 });
 
 test('tracks presence, shows notification settings and mutes a list', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+  await signUpWithPasskey(page);
   await createList(page, { listName: 'Quiet shop', placeName: 'Market', isles: [] });
 
   const presence = await request.get(
@@ -334,8 +328,8 @@ test('tracks presence, shows notification settings and mutes a list', async ({ p
   await expect(page.getByText('Push is not configured for this build.')).toBeVisible();
 });
 
-test('clears and deletes a list, then removes the unused place', async ({ page, request }) => {
-  await signUpWithEmailLink(page, request);
+test('clears and deletes a list, then removes the unused place', async ({ page }) => {
+  await signUpWithPasskey(page);
   await createList(page, { listName: 'Corner shop', placeName: 'Corner', isles: ['Produce'] });
 
   await openListMenu(page);

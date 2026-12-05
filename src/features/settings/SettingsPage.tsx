@@ -39,7 +39,7 @@ export function SettingsPage() {
           {t('settings.profileTitle')}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          {t('settings.signedInAs', { email: user.email ?? '' })}
+          {t('settings.signedInAs', { email: user.email ?? t('settings.passkeyAccount') })}
         </p>
         <div className="mt-6">
           <ProfileForm user={user} profile={profile} />

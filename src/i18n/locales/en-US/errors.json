@@ -16,6 +16,10 @@
       "name_too_long": "Keep your name under 60 characters.",
       "quantity_invalid": "Add a quantity greater than zero.",
       "missing_key": "Add your API key in settings.",
+      "passkey_unsupported": "This browser does not support passkeys.",
+      "passkey_cancelled": "Passkey sign in was cancelled.",
+      "passkey_failed": "We could not sign you in with that passkey. Try again.",
+      "passkey_register_failed": "We could not create your passkey. Try again.",
       "photo_too_large": "That photo is too large. Try a smaller one.",
       "upload_failed": "We could not save your photo. Try again.",
       "delete_failed": "We could not delete your account. Try again."

@@ -17,6 +17,8 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 if (getApps().length === 0) initializeApp();
 
+export { passkeyAuth } from './passkey';
+
 const REGION = 'southamerica-east1';
 const CALL_OPTIONS = {
   region: REGION,
@@ -183,6 +185,9 @@ export async function deleteAccountData(uid: string): Promise<void> {
 
   const devices = await db.collection('users').doc(uid).collection('devices').get();
   await Promise.all(devices.docs.map((document) => document.ref.delete()));
+
+  await deleteQuery(db.collection('webauthn_credentials').where('uid', '==', uid));
+  await deleteQuery(db.collection('webauthn_challenges').where('uid', '==', uid));
 
   await Promise.all([
     db.collection('users').doc(uid).delete(),

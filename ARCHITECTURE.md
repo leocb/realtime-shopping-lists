@@ -66,10 +66,11 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 ## Authentication
 
-- Google popup and passwordless email links. These are the only sign in methods; passwords are not used anywhere in the product. Both share the same route guards and onboarding flow.
-- Email links use `sendSignInLinkToEmail` with `handleCodeInApp: true` and continue to `/email-link`. The address is stored only in the sending device's `localStorage`; if it is missing (link opened elsewhere), the page asks for the address again before `signInWithEmailLink`. The address is cleared after a successful sign in.
-- Both `listas.leobottaro.com` and `localhost` are authorized domains. Any new preview domain must be added in the Firebase console before links work there.
-- The sign-in email uses Firebase's default template, localized by `auth.languageCode`. There is no verification or password reset mail because the link itself verifies the address.
+- Google popup and **WebAuthn passkeys**. These are the only sign in methods; passwords and email login do not exist. Both share the same route guards and onboarding flow.
+- Passkeys use `@simplewebauthn/server` inside the `passkeyAuth` callable. Registration creates a `passkey_<uuid>` account, verifies the attestation, stores the credential server-side and returns a Firebase custom token. Login verifies the assertion against the stored credential and counter, then returns a custom token.
+- RP ID defaults to `leobottaro.com`, so one passkey works on `listas.leobottaro.com` and future subdomains. Localhost is allowed in development. Origins are `https://listas.leobottaro.com`, `http://localhost:5173` and `http://127.0.0.1:5173`.
+- Credentials and challenges are server-only collections. They are deleted with the account. There is no email, password, recovery email, or verification mail.
+- Both `listas.leobottaro.com` and `localhost` remain authorized Firebase domains for Google sign in.
 
 ## Data access
 
@@ -103,8 +104,8 @@ Region `southamerica-east1`, Node 22, gen2.
 | `saveExpenseReport`  | callable                | Stores the reviewed report after the user confirms the lines.                                       |
 | `sweepNotifications` | scheduled, every minute | Flushes grouped push digests when the recipient is away or inactive.                                |
 | `sweepInvites`       | scheduled, hourly       | Deletes expired invite documents.                                                                   |
-
-| `health` | HTTP | Readiness probe used by Playwright and uptime checks. |
+| `health`             | HTTP                    | Readiness probe used by Playwright and uptime checks.                                               |
+| `passkeyAuth`        | callable                | WebAuthn registration/login options and verification, minting Firebase custom tokens.               |
 
 ## Presence and notifications
 

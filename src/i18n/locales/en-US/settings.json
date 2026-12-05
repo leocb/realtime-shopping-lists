@@ -7,6 +7,7 @@
     "accountTitle": "Account",
     "emailLabel": "Email",
     "signedInAs": "Signed in as {{email}}",
+    "passkeyAccount": "Passkey account",
     "deleteTitle": "Delete account",
     "deleteBody": "This removes your profile, your lists and your access to shared lists. It cannot be undone.",
     "deleteAction": "Delete account",

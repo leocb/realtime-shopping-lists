@@ -3,7 +3,6 @@ import { initReactI18next } from 'react-i18next';
 import { auth } from '../lib/firebase';
 import enUSAuth from './locales/en-US/auth.json';
 import enUSCommon from './locales/en-US/common.json';
-import enUSEmailLink from './locales/en-US/email-link.json';
 import enUSErrors from './locales/en-US/errors.json';
 import enUSExpenses from './locales/en-US/expenses.json';
 import enUSHome from './locales/en-US/home.json';
@@ -16,7 +15,6 @@ import enUSScanner from './locales/en-US/scanner.json';
 import enUSSettings from './locales/en-US/settings.json';
 import ptBRAuth from './locales/pt-BR/auth.json';
 import ptBRCommon from './locales/pt-BR/common.json';
-import ptBREmailLink from './locales/pt-BR/email-link.json';
 import ptBRErrors from './locales/pt-BR/errors.json';
 import ptBRExpenses from './locales/pt-BR/expenses.json';
 import ptBRHome from './locales/pt-BR/home.json';
@@ -37,7 +35,6 @@ export const LOCALE_STORAGE_KEY = 'shopping-lists.locale';
 const enUS = {
   ...enUSCommon,
   ...enUSAuth,
-  ...enUSEmailLink,
   ...enUSSettings,
   ...enUSHome,
   ...enUSItems,
@@ -52,7 +49,6 @@ const enUS = {
 const ptBR = {
   ...ptBRCommon,
   ...ptBRAuth,
-  ...ptBREmailLink,
   ...ptBRSettings,
   ...ptBRHome,
   ...ptBRItems,
