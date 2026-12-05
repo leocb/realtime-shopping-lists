@@ -7,28 +7,22 @@
   </defs>
   <rect width="512" height="512" rx="116" fill="url(#bg)" />
   <circle cx="424" cy="88" r="104" fill="#FFFFFF" opacity="0.08" />
-  <path
-    d="M196 194v-36c0-36 27-64 60-64s60 28 60 64v36"
-    fill="none"
-    stroke="#FFFDF6"
-    stroke-width="26"
-    stroke-linecap="round"
-  />
-  <path
-    d="M140 192h232v204c0 31-25 56-56 56H196c-31 0-56-25-56-56z"
-    fill="#FFFDF6"
-  />
-  <g stroke="#1F7A33" stroke-width="20" stroke-linecap="round">
-    <path d="M184 274h122" />
-    <path d="M184 324h100" />
-    <path d="M184 374h64" />
+  <g fill="none" stroke="#FFFDF6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M124 196h252l-28 142H152z" stroke-width="28" />
+    <path d="M376 196l28-42" stroke-width="26" />
+    <path d="M188 338v64" stroke-width="24" />
+    <path d="M330 338v64" stroke-width="24" />
   </g>
-  <circle cx="338" cy="348" r="62" fill="#EF4E55" />
+  <circle cx="188" cy="416" r="34" fill="#FFFDF6" />
+  <circle cx="330" cy="416" r="34" fill="#FFFDF6" />
+  <circle cx="188" cy="416" r="11" fill="#1F7A33" />
+  <circle cx="330" cy="416" r="11" fill="#1F7A33" />
+  <circle cx="350" cy="304" r="58" fill="#EF4E55" />
   <path
-    d="M308 348l22 22 42-46"
+    d="M321 304l21 21 40-44"
     fill="none"
     stroke="#FFFFFF"
-    stroke-width="20"
+    stroke-width="19"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
