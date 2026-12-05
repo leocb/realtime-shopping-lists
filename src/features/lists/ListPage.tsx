@@ -13,6 +13,8 @@ import {
   Users,
   ReceiptText,
   ChartColumn,
+  Bell,
+  BellOff,
 } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -26,6 +28,7 @@ import {
   duplicateListRemote,
   fetchListCard,
   setMembershipArchived,
+  setMembershipMuted,
   touchMembership,
 } from './list-service';
 import type { ListCard, UnusedPlace } from './types';
@@ -158,6 +161,19 @@ export function ListPage() {
     }
   };
 
+  const toggleMute = async () => {
+    closeMenu();
+    if (!user) return;
+    const muted = !membership.muted;
+    try {
+      await setMembershipMuted(user.uid, list.id, muted);
+      setCard({ ...card, membership: { ...membership, muted } });
+      toast.show(muted ? t('notifications.muted') : t('notifications.unmuted'));
+    } catch {
+      toast.show(t('notifications.muteFailed'));
+    }
+  };
+
   const removePlace = async () => {
     if (!unusedPlace) return;
     setBusy('place-delete');
@@ -253,6 +269,18 @@ export function ListPage() {
             >
               <Copy size={16} aria-hidden />
               {t('lists.duplicate')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void toggleMute()}
+              className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold transition-colors hover:bg-surface-2"
+            >
+              {membership.muted ? (
+                <BellOff size={16} aria-hidden />
+              ) : (
+                <Bell size={16} aria-hidden />
+              )}
+              {membership.muted ? t('notifications.unmute') : t('notifications.mute')}
             </button>
             <button
               type="button"

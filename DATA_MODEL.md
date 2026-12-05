@@ -16,6 +16,7 @@ Firestore is the source of truth. Timestamps are `Timestamp`. Units are `ml | l 
 | `barcodeProvider`        | `openfoodfacts` \| `barcodereport` | Default `openfoodfacts`.                                                                     |
 | `hasOpenRouterKey`       | boolean                            | Mirror only, never the key.                                                                  |
 | `hasBarcodeReportKey`    | boolean                            | Mirror only, never the key.                                                                  |
+| `notificationsEnabled`   | boolean                            | Global push preference, default true.                                                        |
 | `createdAt`, `updatedAt` | Timestamp                          |                                                                                              |
 
 ### `userSecrets/{uid}`

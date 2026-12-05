@@ -1,0 +1,20 @@
+{
+  "notifications": {
+    "title": "Notificações",
+    "body": "Receba uma notificação agrupada por lista quando estiver fora ou inativo.",
+    "enable": "Ativar notificações",
+    "disable": "Desativar notificações",
+    "enabled": "As notificações estão ativas.",
+    "disabled": "As notificações estão desativadas.",
+    "unconfigured": "As notificações não estão configuradas nesta versão.",
+    "unsupported": "Este navegador não suporta notificações aqui.",
+    "denied": "Permita notificações nas configurações do navegador.",
+    "error": "Não conseguimos ativar as notificações. Tente de novo.",
+    "installedHint": "No iPhone, adicione o app à Tela de Início primeiro.",
+    "mute": "Silenciar esta lista",
+    "unmute": "Reativar esta lista",
+    "muted": "Notificações silenciadas.",
+    "unmuted": "Notificações ativadas.",
+    "muteFailed": "Não conseguimos alterar as notificações. Tente de novo."
+  }
+}

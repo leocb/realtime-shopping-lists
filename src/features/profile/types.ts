@@ -7,6 +7,7 @@ export type UserProfile = {
   barcodeProvider: 'openfoodfacts' | 'barcodereport';
   hasOpenRouterKey: boolean;
   hasBarcodeReportKey: boolean;
+  notificationsEnabled: boolean;
 };
 
 export function hasCompletedProfile(profile: UserProfile | null): boolean {

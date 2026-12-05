@@ -12,5 +12,6 @@ export function mapProfile(data: DocumentData): UserProfile {
     barcodeProvider: provider === 'barcodereport' ? 'barcodereport' : 'openfoodfacts',
     hasOpenRouterKey: data.hasOpenRouterKey === true,
     hasBarcodeReportKey: data.hasBarcodeReportKey === true,
+    notificationsEnabled: data.notificationsEnabled !== false,
   };
 }

@@ -311,6 +311,29 @@ test('opens session pricing and handles a missing AI key', async ({ page, reques
   await expect(page.getByText('No reports yet')).toBeVisible();
 });
 
+test('tracks presence, shows notification settings and mutes a list', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, { listName: 'Quiet shop', placeName: 'Market', isles: [] });
+
+  const presence = await request.get(
+    'http://127.0.0.1:8080/v1/projects/demo-listas/databases/(default)/documents/presence',
+    { headers: { Authorization: 'Bearer owner' } },
+  );
+  expect(await presence.text()).toContain('"state":');
+
+  await openListMenu(page);
+  await page.getByRole('button', { name: 'Mute this list' }).click();
+  await expect(page.getByText('Notifications muted.')).toBeVisible();
+
+  await openListMenu(page);
+  await page.getByRole('button', { name: 'Unmute this list' }).click();
+  await expect(page.getByText('Notifications on.')).toBeVisible();
+
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { name: 'Notifications' })).toBeVisible();
+  await expect(page.getByText('Push is not configured for this build.')).toBeVisible();
+});
+
 test('clears and deletes a list, then removes the unused place', async ({ page, request }) => {
   await signUpWithEmailLink(page, request);
   await createList(page, { listName: 'Corner shop', placeName: 'Corner', isles: ['Produce'] });

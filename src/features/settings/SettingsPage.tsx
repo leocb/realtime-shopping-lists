@@ -10,6 +10,7 @@ import { signOutUser } from '../auth/auth-actions';
 import { ProfileForm } from '../profile/ProfileForm';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { IntegrationsSection } from './IntegrationsSection';
+import { NotificationsSection } from './NotificationsSection';
 
 const THEME_OPTIONS: Theme[] = ['system', 'light', 'dark'];
 
@@ -75,6 +76,8 @@ export function SettingsPage() {
           </Link>
         </div>
       </div>
+
+      <NotificationsSection />
 
       <IntegrationsSection />
 

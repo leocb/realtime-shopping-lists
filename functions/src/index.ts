@@ -8,9 +8,12 @@ import {
   type Firestore,
   type Query,
 } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
 import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 if (getApps().length === 0) initializeApp();
 
@@ -784,6 +787,184 @@ export const saveExpenseReport = onCall(CALL_OPTIONS, async (request) => {
   const reference = await db.collection('reports').add(report);
   return { reportId: reference.id };
 });
+
+export const recordItemChange = onDocumentWritten(
+  { document: 'items/{itemId}', region: REGION },
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    const data = after ?? before;
+    if (!data) return;
+
+    const listId = data.listId as string;
+    const list = await db.collection('lists').doc(listId).get();
+    if (!list.exists) return;
+
+    const memberUids = (list.data()?.memberUids as string[] | undefined) ?? [];
+    const actorUid =
+      (after?.boughtBy as string | undefined) ??
+      (after?.createdBy as string | undefined) ??
+      (before?.boughtBy as string | undefined) ??
+      (before?.createdBy as string | undefined) ??
+      '';
+
+    const action = !before
+      ? 'added'
+      : !after
+        ? 'removed'
+        : before.status !== after.status && after.status === 'bought'
+          ? 'bought'
+          : 'updated';
+    const itemName = (after?.name ?? before?.name ?? '') as string;
+    const actor = actorUid ? await profileSnapshot(actorUid) : { displayName: '', photoUrl: null };
+    const now = Timestamp.now();
+
+    await Promise.all(
+      memberUids
+        .filter((memberUid) => memberUid !== actorUid)
+        .map(async (memberUid) => {
+          const reference = db.collection('digests').doc(`${memberUid}_${listId}`);
+          const existing = await reference.get();
+          const existingEvents = Array.isArray(existing.data()?.events)
+            ? (existing.data()?.events as Array<Record<string, unknown>>)
+            : [];
+          const events = [
+            ...existingEvents,
+            {
+              action,
+              itemName,
+              actorName: actor.displayName,
+              at: now,
+            },
+          ].slice(-20);
+
+          await reference.set({
+            uid: memberUid,
+            listId,
+            events,
+            firstAt: existing.data()?.firstAt ?? now,
+            updatedAt: now,
+          });
+        }),
+    );
+  },
+);
+
+const DIGEST_COPY = {
+  'en-US': {
+    title: (count: number, listName: string) => `${count} changes in ${listName}`,
+    added: (name: string) => `added ${name}`,
+    bought: (name: string) => `bought ${name}`,
+    updated: (name: string) => `updated ${name}`,
+    removed: (name: string) => `removed ${name}`,
+  },
+  'pt-BR': {
+    title: (count: number, listName: string) => `${count} mudanças em ${listName}`,
+    added: (name: string) => `adicionou ${name}`,
+    bought: (name: string) => `comprou ${name}`,
+    updated: (name: string) => `atualizou ${name}`,
+    removed: (name: string) => `removou ${name}`,
+  },
+};
+
+export const sweepNotifications = onSchedule(
+  { schedule: 'every minute', region: REGION, timeZone: 'UTC' },
+  async () => {
+    const digests = await db.collection('digests').limit(100).get();
+    const now = Date.now();
+
+    for (const digest of digests.docs) {
+      const { uid, listId, firstAt } = digest.data() as {
+        uid: string;
+        listId: string;
+        firstAt: Timestamp;
+      };
+
+      const [presence, user, membership, list] = await Promise.all([
+        db.collection('presence').doc(uid).get(),
+        db.collection('users').doc(uid).get(),
+        db.collection('memberships').doc(`${uid}_${listId}`).get(),
+        db.collection('lists').doc(listId).get(),
+      ]);
+
+      if (!membership.exists || membership.data()?.archivedAt || !list.exists) {
+        await digest.ref.delete();
+        continue;
+      }
+
+      const presenceData = presence.data();
+      const updatedAt = presenceData?.updatedAt as Timestamp | undefined;
+      const away =
+        !presenceData ||
+        presenceData.state === 'away' ||
+        !updatedAt ||
+        now - updatedAt.toMillis() > 60_000;
+      const aged = firstAt ? now - firstAt.toMillis() >= 10 * 60 * 1000 : true;
+
+      if (!away && !aged) continue;
+
+      if (user.data()?.notificationsEnabled === false) {
+        await digest.ref.delete();
+        continue;
+      }
+      if (membership.data()?.muted) {
+        await digest.ref.delete();
+        continue;
+      }
+
+      const devices = await db.collection('users').doc(uid).collection('devices').get();
+      const tokens = devices.docs
+        .map((device) => device.data().fcmToken as string | undefined)
+        .filter((token): token is string => typeof token === 'string' && token.length > 0);
+
+      const events =
+        (digest.data().events as Array<{
+          action: string;
+          itemName: string;
+          actorName: string;
+        }>) ?? [];
+      const locale = user.data()?.locale === 'pt-BR' ? 'pt-BR' : 'en-US';
+      const copy = DIGEST_COPY[locale];
+      const title = copy.title(events.length, list.data()?.name ?? '');
+      const actionCopy = {
+        added: copy.added,
+        bought: copy.bought,
+        updated: copy.updated,
+        removed: copy.removed,
+      };
+      const body = events
+        .slice(-4)
+        .map((change) => {
+          const action = actionCopy[change.action as keyof typeof actionCopy] ?? actionCopy.updated;
+          const text = action(change.itemName);
+          return change.actorName ? `${change.actorName} ${text}` : text;
+        })
+        .join(', ');
+
+      if (tokens.length > 0) {
+        try {
+          await getMessaging().sendEachForMulticast({
+            tokens,
+            notification: { title, body },
+            data: { url: `/lists/${listId}` },
+          });
+        } catch (error) {
+          logger.warn('Push send failed', { uid, error });
+        }
+      }
+
+      await digest.ref.delete();
+    }
+  },
+);
+
+export const sweepInvites = onSchedule(
+  { schedule: 'every hour', region: REGION, timeZone: 'UTC' },
+  async () => {
+    const expired = await db.collection('invites').where('expiresAt', '<', Timestamp.now()).get();
+    await Promise.all(expired.docs.map((document) => document.ref.delete()));
+  },
+);
 
 export const createInvite = onCall(CALL_OPTIONS, async (request) => {
   const uid = request.auth?.uid;

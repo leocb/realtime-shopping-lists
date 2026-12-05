@@ -149,6 +149,14 @@ export async function setMembershipArchived(
   });
 }
 
+export async function setMembershipMuted(
+  uid: string,
+  listId: string,
+  muted: boolean,
+): Promise<void> {
+  await updateDoc(doc(db, 'memberships', `${uid}_${listId}`), { muted });
+}
+
 export async function touchMembership(uid: string, listId: string): Promise<void> {
   await updateDoc(doc(db, 'memberships', `${uid}_${listId}`), {
     lastUsedAt: serverTimestamp(),

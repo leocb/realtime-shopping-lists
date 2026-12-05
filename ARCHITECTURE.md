@@ -103,8 +103,8 @@ Region `southamerica-east1`, Node 22, gen2.
 | `saveExpenseReport`  | callable                | Stores the reviewed report after the user confirms the lines.                                       |
 | `sweepNotifications` | scheduled, every minute | Flushes grouped push digests when the recipient is away or inactive.                                |
 | `sweepInvites`       | scheduled, hourly       | Deletes expired invite documents.                                                                   |
-| `sweepReceipts`      | scheduled, daily        | Deletes orphaned receipt photos older than one hour.                                                |
-| `health`             | HTTP                    | Readiness probe used by Playwright and uptime checks.                                               |
+
+| `health` | HTTP | Readiness probe used by Playwright and uptime checks. |
 
 ## Presence and notifications
 
@@ -136,6 +136,7 @@ sequenceDiagram
   - the oldest pending event is 10 minutes old.
 - A digest is skipped when the recipient muted that list. After sending, the digest is cleared and the FCM tokens of all the recipient's devices receive one message with a deep link to the list.
 - Push permission is requested only after a user tap. On iOS the app must be installed to the home screen; if not installed the settings screen explains it instead of requesting permission. In-app updates remain realtime and never wait for the digest.
+- FCM needs the VAPID public key in `VITE_VAPID_PUBLIC_KEY` and a Web Push certificate in the Firebase console. Without it Settings explains that push is not configured; everything else keeps working.
 - FCM tokens are stored per device under `users/{uid}/devices`. Dead tokens are removed when FCM reports them invalid.
 
 ## Barcode and product lookup

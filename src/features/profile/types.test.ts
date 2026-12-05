@@ -10,6 +10,7 @@ const base: UserProfile = {
   barcodeProvider: 'openfoodfacts',
   hasOpenRouterKey: false,
   hasBarcodeReportKey: false,
+  notificationsEnabled: true,
 };
 
 describe('hasCompletedProfile', () => {

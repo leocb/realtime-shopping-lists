@@ -8,6 +8,7 @@ import enUSHome from './locales/en-US/home.json';
 import enUSItems from './locales/en-US/items.json';
 import enUSLists from './locales/en-US/lists.json';
 import enUSMembers from './locales/en-US/members.json';
+import enUSNotifications from './locales/en-US/notifications.json';
 import enUSPlaces from './locales/en-US/places.json';
 import enUSScanner from './locales/en-US/scanner.json';
 import enUSSettings from './locales/en-US/settings.json';
@@ -20,6 +21,7 @@ import ptBRHome from './locales/pt-BR/home.json';
 import ptBRItems from './locales/pt-BR/items.json';
 import ptBRLists from './locales/pt-BR/lists.json';
 import ptBRMembers from './locales/pt-BR/members.json';
+import ptBRNotifications from './locales/pt-BR/notifications.json';
 import ptBRPlaces from './locales/pt-BR/places.json';
 import ptBRScanner from './locales/pt-BR/scanner.json';
 import ptBRSettings from './locales/pt-BR/settings.json';
@@ -50,6 +52,7 @@ const files = [
   ['items', flatten(enUSItems), flatten(ptBRItems)],
   ['lists', flatten(enUSLists), flatten(ptBRLists)],
   ['members', flatten(enUSMembers), flatten(ptBRMembers)],
+  ['notifications', flatten(enUSNotifications), flatten(ptBRNotifications)],
   ['places', flatten(enUSPlaces), flatten(ptBRPlaces)],
   ['scanner', flatten(enUSScanner), flatten(ptBRScanner)],
   ['expenses', flatten(enUSExpenses), flatten(ptBRExpenses)],

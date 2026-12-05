@@ -1,0 +1,20 @@
+{
+  "notifications": {
+    "title": "Notifications",
+    "body": "Get one grouped notification per list when you are away or inactive.",
+    "enable": "Turn on notifications",
+    "disable": "Turn off notifications",
+    "enabled": "Notifications are on.",
+    "disabled": "Notifications are off.",
+    "unconfigured": "Push is not configured for this build.",
+    "unsupported": "This browser does not support push notifications here.",
+    "denied": "Allow notifications in your browser settings.",
+    "error": "We could not turn on notifications. Try again.",
+    "installedHint": "On iPhone, add the app to your Home Screen first.",
+    "mute": "Mute this list",
+    "unmute": "Unmute this list",
+    "muted": "Notifications muted.",
+    "unmuted": "Notifications on.",
+    "muteFailed": "We could not change notifications. Try again."
+  }
+}
