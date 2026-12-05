@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Shopping Lists">
+  <rect width="512" height="512" rx="112" fill="#2F9E44" />
+  <path
+    d="M168 208h176v168a24 24 0 0 1-24 24H192a24 24 0 0 1-24-24z"
+    fill="#FBF8F2"
+  />
+  <path
+    d="M208 208v-32a48 48 0 0 0 96 0v32"
+    fill="none"
+    stroke="#FBF8F2"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+  <path
+    d="M210 292l34 34 64-70"
+    fill="none"
+    stroke="#E5484D"
+    stroke-width="28"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

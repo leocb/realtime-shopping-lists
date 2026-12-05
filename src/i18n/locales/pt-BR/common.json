@@ -1,0 +1,40 @@
+{
+  "app": {
+    "name": "Listas de Compras",
+    "tagline": "Planejem juntos. Comprem juntos.",
+    "description": "Listas de compras colaborativas em tempo real."
+  },
+  "nav": {
+    "home": "Início",
+    "settings": "Configurações",
+    "archive": "Arquivo"
+  },
+  "actions": {
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "retry": "Tentar de novo"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "toggle": "Mudar tema"
+  },
+  "language": {
+    "label": "Idioma",
+    "change": "Mudar idioma"
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente de novo.",
+    "offline": "Você está sem conexão. As mudanças vão sincronizar quando voltar."
+  },
+  "status": {
+    "loading": "Carregando"
+  },
+  "notFound": {
+    "title": "Esta página não existe.",
+    "action": "Ir para o início"
+  }
+}

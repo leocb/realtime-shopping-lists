@@ -1,0 +1,40 @@
+{
+  "app": {
+    "name": "Shopping Lists",
+    "tagline": "Plan together. Shop together.",
+    "description": "Realtime collaborative shopping lists."
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Settings",
+    "archive": "Archive"
+  },
+  "actions": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Try again"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Change theme"
+  },
+  "language": {
+    "label": "Language",
+    "change": "Change language"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "offline": "You are offline. Changes will sync when you are back."
+  },
+  "status": {
+    "loading": "Loading"
+  },
+  "notFound": {
+    "title": "This page does not exist.",
+    "action": "Go home"
+  }
+}
