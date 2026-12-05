@@ -211,10 +211,12 @@ export function MembersPage() {
               </div>
             </>
           ) : (
-            <Button type="button" className="mt-4" loading={busy} onClick={() => void createLink()}>
-              <UserPlus size={16} aria-hidden />
-              {t('members.createLink')}
-            </Button>
+            <div className="mt-4 flex justify-end">
+              <Button type="button" loading={busy} onClick={() => void createLink()}>
+                <UserPlus size={16} aria-hidden />
+                {t('members.createLink')}
+              </Button>
+            </div>
           )}
         </div>
       ) : null}

@@ -135,9 +135,11 @@ export function IntegrationsSection() {
         </div>
       ) : null}
 
-      <Button type="button" className="mt-4" loading={busy} onClick={() => void save()}>
-        {t('settings.saveKey')}
-      </Button>
+      <div className="mt-4 flex justify-end">
+        <Button type="button" loading={busy} onClick={() => void save()}>
+          {t('settings.saveKey')}
+        </Button>
+      </div>
 
       <div className="mt-8 border-t border-line pt-6">
         <h3 className="flex items-center gap-2 text-base font-bold">
@@ -174,15 +176,16 @@ export function IntegrationsSection() {
           </div>
         ) : null}
 
-        <Button
-          type="button"
-          className="mt-4"
-          loading={aiBusy}
-          disabled={openRouterKey.trim().length === 0}
-          onClick={() => void saveAi()}
-        >
-          {t('settings.saveAiKey')}
-        </Button>
+        <div className="mt-4 flex justify-end">
+          <Button
+            type="button"
+            loading={aiBusy}
+            disabled={openRouterKey.trim().length === 0}
+            onClick={() => void saveAi()}
+          >
+            {t('settings.saveAiKey')}
+          </Button>
+        </div>
       </div>
     </div>
   );

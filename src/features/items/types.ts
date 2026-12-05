@@ -37,7 +37,6 @@ export type Item = {
   boughtByName: string | null;
   createdBy: string;
   createdByName: string;
-  createdByPhotoUrl: string | null;
   product: ProductInfo | null;
   createdAt: Timestamp | null;
   updatedAt: Timestamp | null;

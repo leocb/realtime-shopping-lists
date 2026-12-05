@@ -257,9 +257,11 @@ export function NewListPage() {
           </p>
         ) : null}
 
-        <Button type="submit" loading={busy} className="w-full">
-          {busy ? t('lists.creating') : t('lists.create')}
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" loading={busy}>
+            {busy ? t('lists.creating') : t('lists.create')}
+          </Button>
+        </div>
       </form>
     </section>
   );

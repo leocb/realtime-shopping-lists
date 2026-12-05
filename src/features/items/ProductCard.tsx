@@ -69,14 +69,21 @@ export function ProductCard({ product }: { product: ProductInfo }) {
         </div>
 
         <div className="min-w-0 space-y-3 p-4">
-          {product.brand ? <p className="text-sm font-extrabold">{product.brand}</p> : null}
-          {product.quantityLabel ? (
-            <p className="text-xs font-semibold text-muted">{product.quantityLabel}</p>
+          {product.brand ? (
+            <div>
+              <span className="block text-[0.6rem] font-bold uppercase tracking-wider text-muted">
+                {t('scanner.brand')}
+              </span>
+              <p className="text-sm font-extrabold">{product.brand}</p>
+            </div>
           ) : null}
-          {product.barcode ? (
-            <p className="text-[0.7rem] font-medium tracking-wide text-muted">
-              {t('scanner.barcode')} {product.barcode}
-            </p>
+          {product.quantityLabel ? (
+            <div>
+              <span className="block text-[0.6rem] font-bold uppercase tracking-wider text-muted">
+                {t('scanner.size')}
+              </span>
+              <p className="text-xs font-semibold">{product.quantityLabel}</p>
+            </div>
           ) : null}
 
           {grade in NUTRI_SCORE_TONES ? (

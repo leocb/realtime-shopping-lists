@@ -36,10 +36,12 @@ export function InstallSection() {
         {t('settings.installTitle')}
       </h2>
       <p className="mt-1 text-sm text-muted">{t('settings.installBody')}</p>
-      <Button type="button" className="mt-4" onClick={() => void install()}>
-        <Download size={16} aria-hidden />
-        {t('settings.installAction')}
-      </Button>
+      <div className="mt-4 flex justify-end">
+        <Button type="button" onClick={() => void install()}>
+          <Download size={16} aria-hidden />
+          {t('settings.installAction')}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -16,7 +16,6 @@ function item(id: string, name: string, isleId: string | null): Item {
     boughtByName: 'Ana',
     createdBy: 'uid',
     createdByName: 'Ana',
-    createdByPhotoUrl: null,
     product: null,
     createdAt: null,
     updatedAt: null,

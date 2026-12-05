@@ -19,7 +19,6 @@ function purchase(id: string, date: Date): Item {
     boughtByName: 'Ana',
     createdBy: 'uid',
     createdByName: 'Ana',
-    createdByPhotoUrl: null,
     product: null,
     createdAt: null,
     updatedAt: null,

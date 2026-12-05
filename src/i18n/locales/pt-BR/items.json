@@ -31,6 +31,7 @@
     "historyTitle": "Histórico",
     "historyEmpty": "Nada comprado ainda.",
     "boughtBy": "Comprado por {{name}}",
+    "addedBy": "Adicionado por {{name}}",
     "undo": "Desfazer",
     "session": "{{start}} até {{end}}",
     "suggestions": "Sugestões",

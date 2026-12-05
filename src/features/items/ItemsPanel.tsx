@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown, ClipboardList, History, Undo2 } from 'lucide-react';
+import { ChevronDown, ClipboardList, History, Undo2 } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/toast/toast-context';
 import { useAuth } from '../auth/auth-context';
-import { subscribeMembers } from '../members/member-service';
 import type { Place } from '../places/types';
 import { AddItemBar } from './AddItemBar';
 import { groupPurchaseHistory } from './history';
 import { ItemRow } from './ItemRow';
 import { ItemSheet } from './ItemSheet';
+import { ItemThumb } from './ItemThumb';
 import {
   addItem,
   buyItem,
@@ -36,7 +36,6 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
   const { items, loading } = useListItems(listId);
   const catalog = useListCatalog(listId);
 
-  const [memberPhotos, setMemberPhotos] = useState<Map<string, string | null>>(new Map());
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
@@ -45,15 +44,11 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
 
   const actorName = profile?.displayName || user?.displayName || user?.email || '';
 
-  useEffect(() => {
-    return subscribeMembers(listId, (members) => {
-      setMemberPhotos(new Map(members.map((member) => [member.uid, member.photoUrl])));
-    });
-  }, [listId]);
-
   const isles = place?.isles ?? [];
   const knownIsleIds = new Set(isles.map((isle) => isle.id));
   const active = items.filter((item) => item.status === 'active');
+
+  const isleEmojiFor = (item: Item) => isles.find((isle) => isle.id === item.isleId)?.emoji ?? '🛒';
 
   const sections = isles
     .map((isle) => {
@@ -160,7 +155,6 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
     await addItem(listId, draft, {
       uid: user.uid,
       displayName: actorName,
-      photoUrl: profile?.photoUrl ?? null,
     });
     await upsertCatalogEntry(listId, draft, normalizeName(draft.name), catalogEntry?.useCount ?? 0);
     toast.show(t('items.added'));
@@ -276,7 +270,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
                       <ItemRow
                         key={item.id}
                         item={item}
-                        creatorPhotoUrl={memberPhotos.get(item.createdBy) ?? item.createdByPhotoUrl}
+                        isleEmoji={section.emoji}
                         busy={buyingId === item.id}
                         onBuy={() => void handleBuy(item)}
                         onEdit={() => setSheet({ item, draft: toDraft(item) })}
@@ -315,9 +309,11 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
                   <div className="mt-1 space-y-1">
                     {group.items.map((item) => (
                       <div key={item.id} className="flex items-center gap-2 rounded-xl px-2 py-2">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-strong">
-                          <Check size={14} aria-hidden />
-                        </span>
+                        <ItemThumb
+                          photoUrl={item.product?.imageUrl ?? null}
+                          emoji={isleEmojiFor(item)}
+                          checked
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-muted">
                             {item.name}

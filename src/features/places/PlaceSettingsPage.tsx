@@ -293,16 +293,16 @@ export function PlaceSettingsPage() {
         ) : null}
 
         {!readOnly ? (
-          <div className="flex items-center gap-3">
-            <Button type="button" loading={saving} onClick={handleSave}>
-              {saving ? t('places.saving') : t('places.save')}
-            </Button>
+          <div className="flex items-center justify-end gap-3">
             {saved ? (
               <span className="flex items-center gap-1 text-sm font-semibold text-accent-strong">
                 <Check size={16} aria-hidden />
                 {t('places.saved')}
               </span>
             ) : null}
+            <Button type="button" loading={saving} onClick={handleSave}>
+              {saving ? t('places.saving') : t('places.save')}
+            </Button>
           </div>
         ) : null}
       </div>

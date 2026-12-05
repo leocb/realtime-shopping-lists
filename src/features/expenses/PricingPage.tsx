@@ -240,15 +240,16 @@ export function PricingPage() {
               {t('expenses.keepPhotos')}
             </label>
 
-            <Button
-              type="button"
-              className="mt-5"
-              loading={busy}
-              disabled={files.length === 0}
-              onClick={() => void analyze()}
-            >
-              {busy ? t('expenses.analyzing') : t('expenses.analyze')}
-            </Button>
+            <div className="mt-5 flex justify-end">
+              <Button
+                type="button"
+                loading={busy}
+                disabled={files.length === 0}
+                onClick={() => void analyze()}
+              >
+                {busy ? t('expenses.analyzing') : t('expenses.analyze')}
+              </Button>
+            </div>
             {profile?.hasOpenRouterKey === false ? (
               <p className="mt-2 text-xs text-muted">{t('expenses.missingKey')}</p>
             ) : null}
@@ -328,9 +329,11 @@ export function PricingPage() {
                 </div>
               ) : null}
 
-              <Button type="button" className="mt-5" loading={saving} onClick={() => void save()}>
-                {saving ? t('expenses.saving') : t('expenses.save')}
-              </Button>
+              <div className="mt-5 flex justify-end">
+                <Button type="button" loading={saving} onClick={() => void save()}>
+                  {saving ? t('expenses.saving') : t('expenses.save')}
+                </Button>
+              </div>
             </div>
           ) : null}
         </>

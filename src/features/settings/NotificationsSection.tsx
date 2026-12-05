@@ -59,16 +59,17 @@ export function NotificationsSection() {
         <p className="mt-4 text-sm font-semibold text-muted">{t('notifications.unconfigured')}</p>
       ) : null}
 
-      <Button
-        type="button"
-        className="mt-4"
-        variant={enabled ? 'secondary' : 'primary'}
-        loading={busy}
-        disabled={!pushConfigured}
-        onClick={() => void toggle()}
-      >
-        {enabled ? t('notifications.disable') : t('notifications.enable')}
-      </Button>
+      <div className="mt-4 flex justify-end">
+        <Button
+          type="button"
+          variant={enabled ? 'secondary' : 'primary'}
+          loading={busy}
+          disabled={!pushConfigured}
+          onClick={() => void toggle()}
+        >
+          {enabled ? t('notifications.disable') : t('notifications.enable')}
+        </Button>
+      </div>
     </div>
   );
 }

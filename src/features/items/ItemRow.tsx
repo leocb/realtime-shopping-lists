@@ -1,18 +1,18 @@
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Avatar } from '../../components/Avatar';
 import { formatQuantity } from './normalize';
+import { ItemThumb } from './ItemThumb';
 import type { Item } from './types';
 
 type ItemRowProps = {
   item: Item;
-  creatorPhotoUrl: string | null;
+  isleEmoji: string;
   busy: boolean;
   onBuy: () => void;
   onEdit: () => void;
 };
 
-export function ItemRow({ item, creatorPhotoUrl, busy, onBuy, onEdit }: ItemRowProps) {
+export function ItemRow({ item, isleEmoji, busy, onBuy, onEdit }: ItemRowProps) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -22,15 +22,16 @@ export function ItemRow({ item, creatorPhotoUrl, busy, onBuy, onEdit }: ItemRowP
         onClick={onEdit}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface-2"
       >
-        <Avatar name={item.createdByName} photoUrl={creatorPhotoUrl} />
+        <ItemThumb photoUrl={item.product?.imageUrl ?? null} emoji={isleEmoji} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{item.name}</span>
-          <span className="block text-xs text-muted">
+          <span className="block truncate text-xs text-muted">
             {formatQuantity(
               item.quantity.value,
               t(`items.units.${item.quantity.unit}`),
               i18n.language,
             )}
+            {` · ${t('items.addedBy', { name: item.createdByName || t('members.unknown') })}`}
           </span>
         </span>
       </button>

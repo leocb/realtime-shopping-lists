@@ -84,7 +84,6 @@ The home screen orders memberships by `lastUsedAt` descending (`where uid == me`
 | `boughtBy`                   | string \| null                  | UID.                                                                                                                    |
 | `boughtByName`               | string \| null                  | Display snapshot; cleared on account deletion.                                                                          |
 | `createdBy`, `createdByName` | string                          |                                                                                                                         |
-| `createdByPhotoUrl`          | string \| null                  | Snapshot of the creator photo for the row avatar.                                                                       |
 | `product`                    | object \| null                  | Snapshot `{ barcode, name, brand, imageUrl, nutriScore, novaGroup, allergens, ingredients, quantityLabel, nutrition }`. |
 | `createdAt`, `updatedAt`     | Timestamp                       |                                                                                                                         |
 
