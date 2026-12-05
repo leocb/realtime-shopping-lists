@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, ClipboardList, History, Undo2 } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/toast/toast-context';
 import { useAuth } from '../auth/auth-context';
+import { subscribeMembers } from '../members/member-service';
 import type { Place } from '../places/types';
 import { AddItemBar } from './AddItemBar';
 import { groupPurchaseHistory } from './history';
@@ -35,6 +36,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
   const { items, loading } = useListItems(listId);
   const catalog = useListCatalog(listId);
 
+  const [memberPhotos, setMemberPhotos] = useState<Map<string, string | null>>(new Map());
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [deleting, setDeleting] = useState<Item | null>(null);
@@ -42,6 +44,12 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
   const [buyingId, setBuyingId] = useState<string | null>(null);
 
   const actorName = profile?.displayName || user?.displayName || user?.email || '';
+
+  useEffect(() => {
+    return subscribeMembers(listId, (members) => {
+      setMemberPhotos(new Map(members.map((member) => [member.uid, member.photoUrl])));
+    });
+  }, [listId]);
 
   const isles = place?.isles ?? [];
   const knownIsleIds = new Set(isles.map((isle) => isle.id));
@@ -268,6 +276,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
                       <ItemRow
                         key={item.id}
                         item={item}
+                        creatorPhotoUrl={memberPhotos.get(item.createdBy) ?? item.createdByPhotoUrl}
                         busy={buyingId === item.id}
                         onBuy={() => void handleBuy(item)}
                         onEdit={() => setSheet({ item, draft: toDraft(item) })}

@@ -6,12 +6,13 @@ import type { Item } from './types';
 
 type ItemRowProps = {
   item: Item;
+  creatorPhotoUrl: string | null;
   busy: boolean;
   onBuy: () => void;
   onEdit: () => void;
 };
 
-export function ItemRow({ item, busy, onBuy, onEdit }: ItemRowProps) {
+export function ItemRow({ item, creatorPhotoUrl, busy, onBuy, onEdit }: ItemRowProps) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -21,7 +22,7 @@ export function ItemRow({ item, busy, onBuy, onEdit }: ItemRowProps) {
         onClick={onEdit}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface-2"
       >
-        <Avatar name={item.createdByName} photoUrl={item.createdByPhotoUrl} />
+        <Avatar name={item.createdByName} photoUrl={creatorPhotoUrl} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold">{item.name}</span>
           <span className="block text-xs text-muted">
