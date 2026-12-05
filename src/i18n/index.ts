@@ -6,12 +6,16 @@ import enUSCommon from './locales/en-US/common.json';
 import enUSEmailLink from './locales/en-US/email-link.json';
 import enUSErrors from './locales/en-US/errors.json';
 import enUSHome from './locales/en-US/home.json';
+import enUSLists from './locales/en-US/lists.json';
+import enUSPlaces from './locales/en-US/places.json';
 import enUSSettings from './locales/en-US/settings.json';
 import ptBRAuth from './locales/pt-BR/auth.json';
 import ptBRCommon from './locales/pt-BR/common.json';
 import ptBREmailLink from './locales/pt-BR/email-link.json';
 import ptBRErrors from './locales/pt-BR/errors.json';
 import ptBRHome from './locales/pt-BR/home.json';
+import ptBRLists from './locales/pt-BR/lists.json';
+import ptBRPlaces from './locales/pt-BR/places.json';
 import ptBRSettings from './locales/pt-BR/settings.json';
 
 export const SUPPORTED_LOCALES = ['en-US', 'pt-BR'] as const;
@@ -26,6 +30,8 @@ const enUS = {
   ...enUSEmailLink,
   ...enUSSettings,
   ...enUSHome,
+  ...enUSLists,
+  ...enUSPlaces,
   ...enUSErrors,
 };
 const ptBR = {
@@ -34,6 +40,8 @@ const ptBR = {
   ...ptBREmailLink,
   ...ptBRSettings,
   ...ptBRHome,
+  ...ptBRLists,
+  ...ptBRPlaces,
   ...ptBRErrors,
 };
 

@@ -38,16 +38,19 @@ Places are readable by any authenticated user because lists can reference a plac
 
 ### `lists/{listId}`
 
-| Field                    | Type      | Notes                                                           |
-| ------------------------ | --------- | --------------------------------------------------------------- |
-| `ownerId`                | string    |                                                                 |
-| `name`                   | string    | Max 80 characters.                                              |
-| `placeId`                | string    | Required. Every list belongs to a place.                        |
-| `currency`               | string    | Set at creation from the creator locale, editable by the owner. |
-| `lastActivityAt`         | Timestamp | Any item or membership change.                                  |
-| `createdAt`, `updatedAt` | Timestamp |                                                                 |
+| Field                    | Type      | Notes                                                                           |
+| ------------------------ | --------- | ------------------------------------------------------------------------------- |
+| `ownerId`                | string    |                                                                                 |
+| `name`                   | string    | Max 80 characters.                                                              |
+| `placeId`                | string    | Required. Every list belongs to a place.                                        |
+| `currency`               | string    | Set at creation from the creator locale, editable by the owner.                 |
+| `memberUids`             | string[]  | UIDs allowed to read the list and its children. Source of truth for list reads. |
+| `lastActivityAt`         | Timestamp | Any item or membership change.                                                  |
+| `createdAt`, `updatedAt` | Timestamp |                                                                                 |
 
 There is no archive field on the list. Archiving is personal and lives on membership.
+
+`memberUids` is maintained by Functions on create, duplicate, join, leave, removal and account deletion. It lets rules authorize list reads without an extra lookup and keeps home queries cheap.
 
 ### `memberships/{uid}_{listId}`
 
@@ -64,7 +67,7 @@ Top level so the home screen can query every list of a user without knowing list
 | `archivedAt`              | Timestamp \| null   | Personal archive.                          |
 | `muted`                   | boolean             | Unsubscribed from push for this list.      |
 
-The home screen orders memberships by `lastUsedAt` descending (`where uid == me`). The members screen queries `where listId == id`. Archived lists live in a separate tab and send no notifications.
+The home screen orders memberships by `lastUsedAt` descending (`where uid == me`). The members screen queries `where listId == id`. Archived lists live in a separate tab and send no notifications. A member may update only `archivedAt`, `lastUsedAt`, `muted`, `displayName` and `photoUrl` on their own membership; role and IDs are immutable.
 
 ### `items/{itemId}`
 
@@ -196,7 +199,7 @@ sequenceDiagram
 
 Two flows create a new list owned by another user, always with `placeId` reused and no invite:
 
-- **Duplicate** (any member): copies active items and the per-list product catalog. No purchased history, no reports.
+- **Duplicate** (any member): copies active items and the per-list product catalog, sets `memberUids` to the new owner. No purchased history, no reports.
 - **Removal snapshot** (owner removes a member): copies active and bought items plus reports, as the list was at that moment, so the removed member keeps what they saw.
 
 The new list name is the original name. The UI marks it as a copy.
@@ -225,7 +228,7 @@ Runs in `deleteAccount` as one server operation, in order:
 
 1. Revoke invites owned by the user.
 2. For every list the user owns: for each remaining member, create a full snapshot copy (same as removal snapshot), then delete the list and all its children.
-3. For every list the user is only a member of: remove the membership.
+3. For every list the user is only a member of: remove the membership and remove the uid from `memberUids`.
 4. Across all remaining lists: clear `createdBy`/`boughtBy` attribution for the deleted uid, keeping the records but replacing the name with a neutral former-member value at render time.
 5. Delete the per-list products the user created? No: catalogs belong to lists and stay.
 6. Delete `users/{uid}`, `userSecrets/{uid}`, `presence/{uid}`, `digests/{uid}_*`, `devices`, avatar objects and the Auth user.

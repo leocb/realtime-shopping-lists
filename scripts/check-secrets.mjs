@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const ALLOWED_ENV_FILES = new Set(['.env.example', '.env.development']);
 const TRACKED = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
@@ -24,6 +24,7 @@ for (const file of TRACKED) {
     continue;
   }
 
+  if (!existsSync(file)) continue;
   if (statSync(file).size > 2 * 1024 * 1024) continue;
   let content;
   try {

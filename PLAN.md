@@ -4,6 +4,7 @@
 
 - M0 done.
 - M1 done and verified against the emulators.
+- M2 done: places, ordered isles, list creation, archive, restore, duplicate, clear, delete, unused place prompt.
 - Production is live at `https://realtime-shopping-lists.pages.dev`, with passwordless email sign in, Functions and Firestore rules deployed.
 - Pending console work: the `listas` CNAME, the Firebase Storage bucket (Get Started) and the Google provider.
 - A production env file was accidentally committed once. It was purged from Git history, `.env*` is now ignored, a CI secret guard was added, and the leaked Firebase web API key was rotated and deleted.

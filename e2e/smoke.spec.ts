@@ -4,7 +4,9 @@ function uniqueEmail(): string {
   return `shopper-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 }
 
-async function startEmailLinkSignIn(page: Page, request: APIRequestContext, email: string) {
+async function signUpWithEmailLink(page: Page, request: APIRequestContext): Promise<string> {
+  const email = uniqueEmail();
+
   await page.goto('/email-link');
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Send link' }).click();
@@ -22,6 +24,41 @@ async function startEmailLinkSignIn(page: Page, request: APIRequestContext, emai
   expect(code).toBeTruthy();
 
   await page.goto(`/email-link?mode=signIn&oobCode=${code}&apiKey=demo-key&lang=en`);
+  await expect(page).toHaveURL(/\/onboarding$/);
+
+  await page.getByLabel('Name').fill('Ana');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  return email;
+}
+
+async function createList(
+  page: Page,
+  options: { listName: string; placeName: string; isles: string[] },
+) {
+  await page.getByRole('link', { name: 'New list' }).first().click();
+  await expect(page).toHaveURL(/\/lists\/new$/);
+
+  await page.getByLabel('List name').fill(options.listName);
+  await page.getByLabel('Place name').fill(options.placeName);
+
+  for (const [index, isle] of options.isles.entries()) {
+    await page.getByRole('button', { name: 'Add isle' }).first().click();
+    await page.getByPlaceholder('Produce').nth(index).fill(isle);
+  }
+
+  await page.getByRole('button', { name: 'Create list' }).click();
+  await expect(page).toHaveURL(/\/lists\/[A-Za-z0-9]+$/);
+  await expect(page.getByRole('heading', { name: options.listName })).toBeVisible();
+}
+
+function listCard(page: Page, name: string) {
+  return page.locator('a[href^="/lists/"]').filter({ hasText: name });
+}
+
+async function openListMenu(page: Page) {
+  await page.getByLabel('List menu').click();
 }
 
 test('landing renders and switches language', async ({ page }) => {
@@ -40,20 +77,19 @@ test('sends a passwordless sign in link', async ({ page }) => {
   await expect(page.getByText('Check your email and open the link on this device.')).toBeVisible();
 });
 
-test('signs up with an email link, saves profile and deletes the account', async ({
-  page,
-  request,
-}) => {
-  const email = uniqueEmail();
+test('creates a place and a list, then deletes the account', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
 
-  await startEmailLinkSignIn(page, request, email);
-  await expect(page).toHaveURL(/\/onboarding$/);
+  await createList(page, {
+    listName: 'Weekly groceries',
+    placeName: 'Market',
+    isles: ['Produce'],
+  });
 
-  await page.getByLabel('Name').fill('Ana');
-  await page.getByRole('button', { name: 'Save' }).click();
-
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: 'Hello, Ana' })).toBeVisible();
+  await expect(page.getByText('Produce')).toBeVisible();
+  await page.getByLabel('Back to lists').click();
+  await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
+  await expect(listCard(page, 'Weekly groceries')).toBeVisible();
 
   await page.goto('/settings');
   await page.getByRole('button', { name: 'Delete account' }).click();
@@ -62,4 +98,78 @@ test('signs up with an email link, saves profile and deletes the account', async
 
   await expect(page).toHaveURL(/\/welcome$/);
   await expect(page.getByRole('heading', { name: 'Shopping Lists' })).toBeVisible();
+});
+
+test('archives, restores and duplicates a list', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, { listName: 'Costco run', placeName: 'Costco', isles: [] });
+
+  await page.getByLabel('Back to lists').click();
+  await listCard(page, 'Costco run').click();
+
+  await openListMenu(page);
+  await page.getByRole('button', { name: 'Archive' }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole('link', { name: 'Archive' }).click();
+  await expect(page.getByRole('heading', { name: 'Archive' })).toBeVisible();
+  await expect(listCard(page, 'Costco run')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Restore' }).click();
+  await page.getByLabel('Back to lists').click();
+  await expect(listCard(page, 'Costco run')).toBeVisible();
+
+  await listCard(page, 'Costco run').click();
+  const originalUrl = page.url();
+  await openListMenu(page);
+  await page.getByRole('button', { name: 'Duplicate' }).click();
+  await expect(page).toHaveURL(
+    (url) => url.href !== originalUrl && /\/lists\/[A-Za-z0-9]+$/.test(url.pathname),
+  );
+
+  await page.getByLabel('Back to lists').click();
+  await expect(listCard(page, 'Costco run')).toHaveCount(2);
+});
+
+test('reorders isles and keeps the order after a reload', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, {
+    listName: 'Fresh run',
+    placeName: 'Fresh market',
+    isles: ['Produce', 'Bakery'],
+  });
+
+  await openListMenu(page);
+  await page.getByRole('link', { name: 'Place settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Place settings' })).toBeVisible();
+
+  await expect(page.getByPlaceholder('Produce').nth(0)).toHaveValue('Produce');
+  await expect(page.getByPlaceholder('Produce').nth(1)).toHaveValue('Bakery');
+
+  await page.getByRole('button', { name: 'Move up' }).nth(1).click();
+  await expect(page.getByText('Saved')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByPlaceholder('Produce').nth(0)).toHaveValue('Bakery');
+  await expect(page.getByPlaceholder('Produce').nth(1)).toHaveValue('Produce');
+});
+
+test('clears and deletes a list, then removes the unused place', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, { listName: 'Corner shop', placeName: 'Corner', isles: ['Produce'] });
+
+  await openListMenu(page);
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.getByRole('button', { name: 'Clear list' }).click();
+  await expect(page.getByText('List cleared.')).toBeVisible();
+
+  await openListMenu(page);
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete list' }).click();
+  await expect(page.getByText('Delete the place too?')).toBeVisible();
+  await page.getByRole('button', { name: 'Delete place' }).click();
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
+  await expect(page.getByText('No lists yet')).toBeVisible();
 });

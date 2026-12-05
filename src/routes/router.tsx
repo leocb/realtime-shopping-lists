@@ -27,6 +27,22 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('./SettingsRoute')).SettingsRoute }),
       },
       {
+        path: 'archive',
+        lazy: async () => ({ Component: (await import('./ArchiveRoute')).ArchiveRoute }),
+      },
+      {
+        path: 'lists/new',
+        lazy: async () => ({ Component: (await import('./NewListRoute')).NewListRoute }),
+      },
+      {
+        path: 'lists/:listId',
+        lazy: async () => ({ Component: (await import('./ListRoute')).ListRoute }),
+      },
+      {
+        path: 'places/:placeId',
+        lazy: async () => ({ Component: (await import('./PlaceRoute')).PlaceRoute }),
+      },
+      {
         path: 'email-link',
         lazy: async () => ({
           Component: (await import('../features/auth/EmailLinkPage')).EmailLinkPage,

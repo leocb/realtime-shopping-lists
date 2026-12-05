@@ -10,16 +10,108 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isListMember(listId) {
+      return signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
+    }
+
+    function isPlaceOwner(placeId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/places/$(placeId)).data.ownerId == request.auth.uid;
+    }
+
+    function validPlaceFields() {
+      return request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.emoji is string
+        && request.resource.data.emoji.size() <= 16
+        && request.resource.data.isles is list
+        && request.resource.data.isles.size() <= 100;
+    }
+
     match /users/{uid} {
       allow read: if isSelf(uid);
       allow create, update: if isSelf(uid);
       allow delete: if false;
     }
 
+    match /users/{uid}/devices/{deviceId} {
+      allow read, create, update, delete: if isSelf(uid);
+    }
+
     match /userSecrets/{uid} {
       allow read: if false;
       allow create, update: if isSelf(uid);
       allow delete: if false;
+    }
+
+    match /places/{placeId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validPlaceFields();
+      allow update: if isPlaceOwner(placeId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validPlaceFields();
+      allow delete: if false;
+    }
+
+    match /lists/{listId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow write: if false;
+    }
+
+    match /memberships/{membershipId} {
+      allow read: if isSelf(resource.data.uid);
+      allow read: if isListMember(resource.data.listId);
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.listId == resource.data.listId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['archivedAt', 'lastUsedAt', 'muted', 'displayName', 'photoUrl']);
+      allow create, delete: if false;
+    }
+
+    match /items/{itemId} {
+      allow read: if isListMember(resource.data.listId);
+      allow create: if isListMember(request.resource.data.listId)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.quantity is map;
+      allow update: if isListMember(resource.data.listId)
+        && request.resource.data.listId == resource.data.listId;
+      allow delete: if isListMember(resource.data.listId);
+    }
+
+    match /listProducts/{productId} {
+      allow read: if isListMember(resource.data.listId);
+      allow create: if isListMember(request.resource.data.listId);
+      allow update: if isListMember(resource.data.listId)
+        && request.resource.data.listId == resource.data.listId;
+      allow delete: if isListMember(resource.data.listId);
+    }
+
+    match /reports/{reportId} {
+      allow read: if isListMember(resource.data.listId);
+      allow write: if false;
+    }
+
+    match /invites/{token} {
+      allow read, write: if false;
+    }
+
+    match /presence/{uid} {
+      allow read, create, update: if isSelf(uid);
+      allow delete: if false;
+    }
+
+    match /digests/{digestId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
     }
 
     match /{document=**} {

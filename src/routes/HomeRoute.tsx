@@ -1,6 +1,6 @@
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { RequireProfile } from '../features/auth/RequireProfile';
-import { HomePage } from './HomePage';
+import { HomePage } from '../features/lists/HomePage';
 
 export function HomeRoute() {
   return (

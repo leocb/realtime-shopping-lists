@@ -59,7 +59,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
   - drag and drop (`@dnd-kit`) inside place settings.
   - particles (`canvas-confetti`) after the first interaction, never on the login screen.
 - Firestore is initialized with a persistent local cache and multi-tab support, which gives offline reads and queued writes. The UI shows an offline state and reconciles when the connection returns.
-- Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata, list screen subscribes to items, members and the place.
+- Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata and hydrates each list and place snapshot. The list screen loads its list, membership and place, and from M3 subscribes to items.
 - i18next loads both locale bundles lazily. Number and date formatting use `Intl` with the active locale. See I18N.md.
 - The theme follows the system by default with a manual override stored in the user document and mirrored in `localStorage` for first paint.
 
@@ -90,6 +90,7 @@ Region `southamerica-east1`, Node 22, gen2.
 | `duplicateList`      | callable                | Copies active items into a new private list owned by the caller, reuses the place.                  |
 | `clearList`          | callable                | Deletes active items, keeps purchases and reports.                                                  |
 | `deleteList`         | callable                | Deletes list, memberships, items, products, reports and invites. Offers place deletion when unused. |
+| `deletePlace`        | callable                | Deletes an owned place only when no list references it.                                             |
 | `createInvite`       | callable                | Creates or rotates the 7 day invite token.                                                          |
 | `revokeInvite`       | callable                | Revokes the active token.                                                                           |
 | `joinList`           | callable                | Resolves a token, validates expiry, adds membership.                                                |
