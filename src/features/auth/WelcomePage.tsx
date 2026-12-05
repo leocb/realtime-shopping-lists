@@ -29,6 +29,7 @@ export function WelcomePage() {
 
   const [errorCode, setErrorCode] = useState<AppErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches;
 
   if (loading) return <FullPageLoader />;
   if (user) return <Navigate to={redirect} replace />;
@@ -79,6 +80,10 @@ export function WelcomePage() {
           <Mail size={18} aria-hidden />
           {t('emailLink.useLink')}
         </Link>
+
+        {standalone ? (
+          <p className="mt-2 text-xs text-muted">{t('auth.linkStandaloneHint')}</p>
+        ) : null}
 
         {errorCode ? (
           <p
