@@ -10,6 +10,7 @@
       "network": "Check your connection and try again.",
       "popup_closed": "Sign in was cancelled.",
       "operation_not_allowed": "This sign in method is off right now.",
+      "unauthorized_domain": "This site cannot send sign in links yet.",
       "requires_recent_login": "Sign in again to continue.",
       "expired_action": "That link has expired. Ask for a new one.",
       "invalid_action": "That link is not valid anymore.",

@@ -1,0 +1,12 @@
+{
+  "emailLink": {
+    "title": "Sign in with a link",
+    "useLink": "Email me a sign-in link",
+    "instructions": "We will email you a link. Open it on this device to sign in.",
+    "send": "Send link",
+    "sent": "Check your email and open the link on this device.",
+    "again": "Send another link",
+    "confirm": "Confirm the email that received the link.",
+    "confirmAction": "Continue"
+  }
+}

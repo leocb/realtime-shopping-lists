@@ -1,12 +1,12 @@
 # Shopping Lists
 
-Realtime collaborative shopping lists PWA. Built with React and Firebase, hosted on Cloudflare Pages at [listas.leobottaro.com](https://listas.leobottaro.com).
+Realtime collaborative shopping lists PWA. Built with React and Firebase, hosted on Cloudflare Pages at [realtime-shopping-lists.pages.dev](https://realtime-shopping-lists.pages.dev), with the custom domain [listas.leobottaro.com](https://listas.leobottaro.com).
 
 Two people can shop the same list at the same time, scan a barcode to add a product, mark items as bought, and price a shopping session from photos of the receipt.
 
 ## Features
 
-- Sign in with Google or email and password (verification and password reset included).
+- Sign in with Google, email and password, or a passwordless email link (verification and password reset included).
 - Profile with display name and photo.
 - Multiple lists, sorted by your own last use.
 - Optional sharing through invite links valid for 7 days, multi use, revocable.

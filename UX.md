@@ -47,6 +47,8 @@ flowchart TD
 
 Full height, logo, two primary choices: Continue with Google, Continue with email. Email expands inline (no new screen) into sign in or create account. Verification and reset screens share the same layout. Language and theme toggles sit in a small footer.
 
+Passwordless sign in: "Email me a sign-in link" opens `/email-link`, sends the email, and keeps the address on this device. Opening the link returns to `/email-link` and finishes the sign in automatically. If the link opens on another device, the page asks for the address before continuing.
+
 ### Lists home
 
 Cards ordered by the current user's last use. A card shows list name, place name, a compact progress ring (bought vs total), the isles' emojis and member avatars. Archived lists live behind the Archive tab. Floating "New list" action bottom right. Pull to refresh is not needed; data is realtime.

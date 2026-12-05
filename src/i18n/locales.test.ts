@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import enUSAuth from './locales/en-US/auth.json';
 import enUSCommon from './locales/en-US/common.json';
+import enUSEmailLink from './locales/en-US/email-link.json';
 import enUSErrors from './locales/en-US/errors.json';
 import enUSHome from './locales/en-US/home.json';
 import enUSSettings from './locales/en-US/settings.json';
 import ptBRAuth from './locales/pt-BR/auth.json';
 import ptBRCommon from './locales/pt-BR/common.json';
+import ptBREmailLink from './locales/pt-BR/email-link.json';
 import ptBRErrors from './locales/pt-BR/errors.json';
 import ptBRHome from './locales/pt-BR/home.json';
 import ptBRSettings from './locales/pt-BR/settings.json';
@@ -30,6 +32,7 @@ function flatten(value: unknown, prefix = ''): Map<string, string> {
 const files = [
   ['common', flatten(enUSCommon), flatten(ptBRCommon)],
   ['auth', flatten(enUSAuth), flatten(ptBRAuth)],
+  ['email-link', flatten(enUSEmailLink), flatten(ptBREmailLink)],
   ['settings', flatten(enUSSettings), flatten(ptBRSettings)],
   ['home', flatten(enUSHome), flatten(ptBRHome)],
   ['errors', flatten(enUSErrors), flatten(ptBRErrors)],

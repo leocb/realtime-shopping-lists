@@ -12,6 +12,41 @@ test('landing renders and switches language', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Listas de Compras' })).toBeVisible();
 });
 
+test('sends a passwordless sign in link', async ({ page }) => {
+  const email = uniqueEmail();
+
+  await page.goto('/email-link');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send link' }).click();
+
+  await expect(page.getByText('Check your email and open the link on this device.')).toBeVisible();
+});
+
+test('completes a passwordless sign in', async ({ page, request }) => {
+  const email = uniqueEmail();
+
+  await page.goto('/email-link');
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Send link' }).click();
+  await expect(page.getByText('Check your email and open the link on this device.')).toBeVisible();
+
+  const response = await request.get(
+    'http://127.0.0.1:9099/emulator/v1/projects/demo-listas/oobCodes',
+  );
+  const payload = (await response.json()) as {
+    oobCodes: Array<{ email: string; requestType: string; oobCode: string }>;
+  };
+  const code = payload.oobCodes.find(
+    (entry) => entry.email === email && entry.requestType === 'EMAIL_SIGNIN',
+  )?.oobCode;
+  expect(code).toBeTruthy();
+
+  await page.goto(`/email-link?mode=signIn&oobCode=${code}&apiKey=demo-key&lang=en`);
+
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page.getByRole('heading', { name: 'Your profile' })).toBeVisible();
+});
+
 test('email sign up, profile setup, settings and account deletion', async ({ page }) => {
   const email = uniqueEmail();
   const password = 'shopping123';

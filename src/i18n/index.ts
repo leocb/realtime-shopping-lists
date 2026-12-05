@@ -3,11 +3,13 @@ import { initReactI18next } from 'react-i18next';
 import { auth } from '../lib/firebase';
 import enUSAuth from './locales/en-US/auth.json';
 import enUSCommon from './locales/en-US/common.json';
+import enUSEmailLink from './locales/en-US/email-link.json';
 import enUSErrors from './locales/en-US/errors.json';
 import enUSHome from './locales/en-US/home.json';
 import enUSSettings from './locales/en-US/settings.json';
 import ptBRAuth from './locales/pt-BR/auth.json';
 import ptBRCommon from './locales/pt-BR/common.json';
+import ptBREmailLink from './locales/pt-BR/email-link.json';
 import ptBRErrors from './locales/pt-BR/errors.json';
 import ptBRHome from './locales/pt-BR/home.json';
 import ptBRSettings from './locales/pt-BR/settings.json';
@@ -18,8 +20,22 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en-US';
 export const LOCALE_STORAGE_KEY = 'shopping-lists.locale';
 
-const enUS = { ...enUSCommon, ...enUSAuth, ...enUSSettings, ...enUSHome, ...enUSErrors };
-const ptBR = { ...ptBRCommon, ...ptBRAuth, ...ptBRSettings, ...ptBRHome, ...ptBRErrors };
+const enUS = {
+  ...enUSCommon,
+  ...enUSAuth,
+  ...enUSEmailLink,
+  ...enUSSettings,
+  ...enUSHome,
+  ...enUSErrors,
+};
+const ptBR = {
+  ...ptBRCommon,
+  ...ptBRAuth,
+  ...ptBREmailLink,
+  ...ptBRSettings,
+  ...ptBRHome,
+  ...ptBRErrors,
+};
 
 export function isLocale(value: string | null | undefined): value is Locale {
   return value === 'en-US' || value === 'pt-BR';

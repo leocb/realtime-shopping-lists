@@ -7,6 +7,7 @@ export type AppErrorCode =
   | 'network'
   | 'popup_closed'
   | 'operation_not_allowed'
+  | 'unauthorized_domain'
   | 'requires_recent_login'
   | 'expired_action'
   | 'invalid_action'
@@ -39,6 +40,9 @@ const FIREBASE_CODE_MAP: Record<string, AppErrorCode> = {
   'auth/popup-closed-by-user': 'popup_closed',
   'auth/cancelled-popup-request': 'popup_closed',
   'auth/operation-not-allowed': 'operation_not_allowed',
+  'auth/unauthorized-continue-uri': 'unauthorized_domain',
+  'auth/missing-email': 'invalid_email',
+  'auth/quota-exceeded': 'too_many_requests',
   'auth/requires-recent-login': 'requires_recent_login',
   'auth/expired-action-code': 'expired_action',
   'auth/invalid-action-code': 'invalid_action',

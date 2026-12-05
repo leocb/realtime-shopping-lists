@@ -39,7 +39,8 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 ## Hosting
 
 - Firebase project `realtime-shopping-lists`, Firestore and Cloud Functions in **São Paulo (`southamerica-east1`)**.
-- Cloudflare Pages, production branch `main`, build command `npm run build`, output `dist`.
+- Cloudflare Pages project `realtime-shopping-lists`, production branch `main`, build command `npm run build`, output `dist`.
+- Live at `https://realtime-shopping-lists.pages.dev`. Custom domain `listas.leobottaro.com` needs a DNS CNAME to `realtime-shopping-lists.pages.dev` (proxied).
 - Custom domain `listas.leobottaro.com` with automatic TLS.
 - `public/_redirects` contains `/* /index.html 200` for client-side routing.
 - `public/_headers` sets immutable caching for hashed assets and `no-cache` for `index.html`, `sw.js` and the manifest.
@@ -61,6 +62,13 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 - Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata, list screen subscribes to items, members and the place.
 - i18next loads both locale bundles lazily. Number and date formatting use `Intl` with the active locale. See I18N.md.
 - The theme follows the system by default with a manual override stored in the user document and mirrored in `localStorage` for first paint.
+
+## Authentication
+
+- Google popup, email and password, and passwordless email links. All three share the same route guards and onboarding flow.
+- Email links use `sendSignInLinkToEmail` with `handleCodeInApp: true` and continue to `/email-link`. The address is stored only in the sending device's `localStorage`; if it is missing (link opened elsewhere), the page asks for the address again before `signInWithEmailLink`. The address is cleared after a successful sign in.
+- Both `listas.leobottaro.com` and `localhost` are authorized domains. Any new preview domain must be added in the Firebase console before links work there.
+- Email verification, password reset and sign-in emails use Firebase's default templates, localized by `auth.languageCode`.
 
 ## Data access
 

@@ -1,0 +1,12 @@
+{
+  "emailLink": {
+    "title": "Entrar com um link",
+    "useLink": "Receber um link de acesso",
+    "instructions": "Vamos enviar um link por e-mail. Abra o link neste dispositivo para entrar.",
+    "send": "Enviar link",
+    "sent": "Confira seu e-mail e abra o link neste dispositivo.",
+    "again": "Enviar outro link",
+    "confirm": "Confirme o e-mail que recebeu o link.",
+    "confirmAction": "Continuar"
+  }
+}

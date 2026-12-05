@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { Button } from '../../components/ui/Button';
@@ -222,13 +222,21 @@ export function WelcomePage() {
                 </button>
               ) : null}
               {mode === 'signIn' ? (
-                <button
-                  type="button"
-                  onClick={() => changeMode('reset')}
-                  className="text-muted underline-offset-4 hover:underline"
-                >
-                  {t('auth.forgot')}
-                </button>
+                <>
+                  <Link
+                    to="/email-link"
+                    className="font-semibold text-accent-strong underline-offset-4 hover:underline"
+                  >
+                    {t('emailLink.useLink')}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => changeMode('reset')}
+                    className="text-muted underline-offset-4 hover:underline"
+                  >
+                    {t('auth.forgot')}
+                  </button>
+                </>
               ) : null}
               {mode === 'reset' ? (
                 <button
