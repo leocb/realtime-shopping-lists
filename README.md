@@ -71,10 +71,19 @@ npm run build
 
 The web app is live on Cloudflare Pages at `https://realtime-shopping-lists.pages.dev`, with the custom domain `listas.leobottaro.com` attached. Firebase serves the backend only.
 
+Deployments are always manual. The Pages project has no Git provider connected, so pushing to `main` only runs CI and does not publish the app.
+
+```bash
+npm run deploy:web        # build and upload dist to Cloudflare Pages
+npm run deploy:functions  # deploy Cloud Functions to Firebase
+```
+
+Wrangler uses the browser login from `npx wrangler login` unless `CLOUDFLARE_API_TOKEN` is set. The underlying commands are:
+
 ```bash
 npm run build
 npx wrangler pages deploy dist --project-name realtime-shopping-lists --branch main
-firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project realtime-shopping-lists
+firebase deploy --only functions --project realtime-shopping-lists
 ```
 
 One-time DNS record for the custom domain (Cloudflare zone `leobottaro.com`):

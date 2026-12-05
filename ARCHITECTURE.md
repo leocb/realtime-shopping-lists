@@ -49,7 +49,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 - Environment variables live in Cloudflare Pages project settings for production and in `.env.local` locally. No secrets are committed.
 - Firebase Auth authorized domains must include `listas.leobottaro.com`, `localhost` and the Pages preview domain `*.pages.dev`.
 - **Blaze billing is required** to provision Identity Platform (Auth) and Cloud Storage on a new project. Auth and Firestore stay inside the free quota afterwards. Until billing is enabled, local development uses the emulators only.
-- CI builds every push; deploy happens through Cloudflare Pages Git integration with the `VITE_*` variables set in the Pages project.
+- CI runs quality and end-to-end checks on every push. Deploys are always manual: `npm run deploy:web` builds and uploads the Pages bundle, `npm run deploy:functions` updates Cloud Functions. The Pages project has no Git provider connected, so a push never publishes the app.
 - Cloud Functions only accept browser calls from `https://listas.leobottaro.com` and `http://localhost:5173` (CORS allowlist in `functions/src/index.ts`).
 
 ## Frontend
