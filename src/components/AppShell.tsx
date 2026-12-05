@@ -45,7 +45,7 @@ export function AppShell() {
           to="/"
           className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-opacity hover:opacity-80"
         >
-          <img src="/logo.svg" alt="" width={36} height={36} className="rounded-xl" />
+          <img src="/logo.svg?v=2" alt="" width={36} height={36} className="rounded-xl" />
           <span className="text-sm font-bold tracking-tight">{t('app.name')}</span>
         </Link>
         <div className="flex items-center gap-2">
