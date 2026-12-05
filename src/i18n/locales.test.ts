@@ -3,6 +3,7 @@ import enUSAuth from './locales/en-US/auth.json';
 import enUSCommon from './locales/en-US/common.json';
 import enUSEmailLink from './locales/en-US/email-link.json';
 import enUSErrors from './locales/en-US/errors.json';
+import enUSExpenses from './locales/en-US/expenses.json';
 import enUSHome from './locales/en-US/home.json';
 import enUSItems from './locales/en-US/items.json';
 import enUSLists from './locales/en-US/lists.json';
@@ -14,6 +15,7 @@ import ptBRAuth from './locales/pt-BR/auth.json';
 import ptBRCommon from './locales/pt-BR/common.json';
 import ptBREmailLink from './locales/pt-BR/email-link.json';
 import ptBRErrors from './locales/pt-BR/errors.json';
+import ptBRExpenses from './locales/pt-BR/expenses.json';
 import ptBRHome from './locales/pt-BR/home.json';
 import ptBRItems from './locales/pt-BR/items.json';
 import ptBRLists from './locales/pt-BR/lists.json';
@@ -50,6 +52,7 @@ const files = [
   ['members', flatten(enUSMembers), flatten(ptBRMembers)],
   ['places', flatten(enUSPlaces), flatten(ptBRPlaces)],
   ['scanner', flatten(enUSScanner), flatten(ptBRScanner)],
+  ['expenses', flatten(enUSExpenses), flatten(ptBRExpenses)],
   ['errors', flatten(enUSErrors), flatten(ptBRErrors)],
 ] as const;
 

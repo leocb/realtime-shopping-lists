@@ -30,6 +30,12 @@
     "saveKey": "Save integrations",
     "saved": "Saved.",
     "saveFailed": "We could not save these settings. Try again.",
-    "barcodeKeyCleared": "Key removed."
+    "barcodeKeyCleared": "Key removed.",
+    "aiTitle": "Receipt AI",
+    "aiBody": "Prices receipts through OpenRouter with deepseek-v4.1-flash. Uses your own key.",
+    "aiKey": "OpenRouter API key",
+    "aiKeyPlaceholder": "sk-or-v1-...",
+    "aiKeyCleared": "Key removed.",
+    "saveAiKey": "Save AI key"
   }
 }

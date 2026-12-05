@@ -11,6 +11,8 @@ import {
   Trash2,
   Archive,
   Users,
+  ReceiptText,
+  ChartColumn,
 } from 'lucide-react';
 import { FullPageLoader } from '../../components/FullPageLoader';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -219,6 +221,22 @@ export function ListPage() {
             >
               <Users size={16} aria-hidden />
               {t('members.title')}
+            </Link>
+            <Link
+              to={`/lists/${list.id}/pricing`}
+              className="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-2"
+              onClick={closeMenu}
+            >
+              <ReceiptText size={16} aria-hidden />
+              {t('expenses.priceSession')}
+            </Link>
+            <Link
+              to={`/lists/${list.id}/expenses`}
+              className="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-2"
+              onClick={closeMenu}
+            >
+              <ChartColumn size={16} aria-hidden />
+              {t('expenses.title')}
             </Link>
             <Link
               to={`/places/${list.placeId}`}

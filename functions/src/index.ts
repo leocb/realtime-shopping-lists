@@ -572,6 +572,219 @@ export const lookupBarcode = onCall(CALL_OPTIONS, async (request) => {
   };
 });
 
+type ReceiptLine = {
+  name: string;
+  quantity: number;
+  unit: string;
+  unitPrice: number;
+  lineTotal: number;
+};
+
+const RECEIPT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['currency', 'total', 'tax', 'tip', 'lines'],
+  properties: {
+    currency: { type: 'string' },
+    total: { type: 'number' },
+    tax: { type: 'number' },
+    tip: { type: 'number' },
+    lines: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'quantity', 'unit', 'unitPrice', 'lineTotal'],
+        properties: {
+          name: { type: 'string' },
+          quantity: { type: 'number' },
+          unit: { type: 'string' },
+          unitPrice: { type: 'number' },
+          lineTotal: { type: 'number' },
+        },
+      },
+    },
+  },
+};
+
+function finiteNumber(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function receiptLines(value: unknown): ReceiptLine[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((line): line is Record<string, unknown> => typeof line === 'object' && line !== null)
+    .map((line) => ({
+      name: typeof line.name === 'string' ? line.name.trim() : '',
+      quantity: Math.max(0.001, finiteNumber(line.quantity, 1)),
+      unit: typeof line.unit === 'string' ? line.unit : 'unit',
+      unitPrice: finiteNumber(line.unitPrice),
+      lineTotal: finiteNumber(line.lineTotal),
+    }))
+    .filter((line) => line.name.length > 0);
+}
+
+export const priceSession = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const data = request.data as {
+    listId?: unknown;
+    paths?: unknown;
+    keepPhotos?: unknown;
+  };
+  const listId = typeof data.listId === 'string' ? data.listId : '';
+  const paths = Array.isArray(data.paths)
+    ? data.paths.filter((path): path is string => typeof path === 'string')
+    : [];
+  if (!listId || paths.length === 0 || paths.length > 8) {
+    throw new HttpsError('invalid-argument', 'Invalid receipt photos');
+  }
+
+  const membership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!membership.exists) throw new HttpsError('permission-denied', 'Not a list member');
+
+  const secrets = await db.collection('userSecrets').doc(uid).get();
+  const apiKey = secrets.data()?.openRouterKey as string | undefined;
+  if (!apiKey) throw new HttpsError('failed-precondition', 'OpenRouter key missing');
+
+  const prefix = `receipts/${listId}/${uid}/`;
+  if (paths.some((path) => !path.startsWith(prefix))) {
+    throw new HttpsError('invalid-argument', 'Invalid receipt path');
+  }
+
+  const images = await Promise.all(
+    paths.map(async (path) => {
+      const [buffer] = await bucket.file(path).download();
+      return `data:image/jpeg;base64,${buffer.toString('base64')}`;
+    }),
+  );
+
+  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': 'https://listas.leobottaro.com',
+      'X-Title': 'Shopping Lists',
+    },
+    body: JSON.stringify({
+      model: 'deepseek/deepseek-v4.1-flash-1017',
+      temperature: 0,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Extract every purchased line from these receipt photos. Use the receipt currency. Quantities and unit prices must be numbers. Include discounts as negative priced lines only when the receipt shows them. Do not invent items.',
+        },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: 'Return the receipt total, tax, tip and line items.' },
+            ...images.map((url) => ({ type: 'image_url', image_url: { url } })),
+          ],
+        },
+      ],
+      response_format: {
+        type: 'json_schema',
+        json_schema: { name: 'receipt', strict: true, schema: RECEIPT_SCHEMA },
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    logger.error('OpenRouter request failed', { status: response.status, body });
+    throw new HttpsError(
+      response.status === 429 ? 'resource-exhausted' : 'internal',
+      'Receipt analysis failed',
+    );
+  }
+
+  const payload = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = payload.choices?.[0]?.message?.content;
+  if (!content) throw new HttpsError('internal', 'Empty AI response');
+
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(content) as Record<string, unknown>;
+  } catch {
+    throw new HttpsError('internal', 'Invalid AI response');
+  }
+
+  if (!data.keepPhotos) {
+    await Promise.all(
+      paths.map((path) =>
+        bucket
+          .file(path)
+          .delete()
+          .catch(() => undefined),
+      ),
+    );
+  }
+
+  return {
+    currency: typeof parsed.currency === 'string' ? parsed.currency.toUpperCase() : '',
+    total: finiteNumber(parsed.total),
+    tax: finiteNumber(parsed.tax),
+    tip: finiteNumber(parsed.tip),
+    lines: receiptLines(parsed.lines),
+    photosDeleted: !data.keepPhotos,
+  };
+});
+
+export const saveExpenseReport = onCall(CALL_OPTIONS, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');
+
+  const data = request.data as Record<string, unknown>;
+  const listId = typeof data.listId === 'string' ? data.listId : '';
+  if (!listId) throw new HttpsError('invalid-argument', 'Missing list');
+
+  const membership = await db.collection('memberships').doc(`${uid}_${listId}`).get();
+  if (!membership.exists) throw new HttpsError('permission-denied', 'Not a list member');
+
+  const profile = await profileSnapshot(uid);
+  const lines = (Array.isArray(data.lines) ? data.lines : [])
+    .filter((line): line is Record<string, unknown> => typeof line === 'object' && line !== null)
+    .map((line) => ({
+      name: typeof line.name === 'string' ? line.name.trim() : '',
+      quantity: Math.max(0.001, finiteNumber(line.quantity, 1)),
+      unit: typeof line.unit === 'string' ? line.unit : 'unit',
+      unitPrice: finiteNumber(line.unitPrice),
+      lineTotal: finiteNumber(line.lineTotal),
+      itemId: typeof line.itemId === 'string' ? line.itemId : null,
+      isleId: typeof line.isleId === 'string' ? line.isleId : null,
+      matched: line.matched === true,
+    }))
+    .filter((line) => line.name.length > 0);
+
+  const report = {
+    listId,
+    sessionStart: Timestamp.fromMillis(finiteNumber(data.sessionStart)),
+    sessionEnd: Timestamp.fromMillis(finiteNumber(data.sessionEnd)),
+    currency: typeof data.currency === 'string' ? data.currency : 'USD',
+    receiptTotal: finiteNumber(data.receiptTotal),
+    lineSum: lines.reduce((sum, line) => sum + line.lineTotal, 0),
+    tax: finiteNumber(data.tax),
+    tip: finiteNumber(data.tip),
+    mismatch: data.mismatch === true,
+    lines,
+    photosDeleted: data.photosDeleted !== false,
+    model: 'deepseek/deepseek-v4.1-flash-1017',
+    rawMetadata: null,
+    createdBy: uid,
+    createdByName: profile.displayName,
+    createdAt: Timestamp.now(),
+  };
+
+  const reference = await db.collection('reports').add(report);
+  return { reportId: reference.id };
+});
+
 export const createInvite = onCall(CALL_OPTIONS, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'Authentication required');

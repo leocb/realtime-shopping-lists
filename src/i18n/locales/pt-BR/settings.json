@@ -30,6 +30,12 @@
     "saveKey": "Salvar integrações",
     "saved": "Salvo.",
     "saveFailed": "Não conseguimos salvar essas configurações. Tente de novo.",
-    "barcodeKeyCleared": "Chave removida."
+    "barcodeKeyCleared": "Chave removida.",
+    "aiTitle": "IA de recibos",
+    "aiBody": "Lê recibos via OpenRouter com deepseek-v4.1-flash. Usa sua própria chave.",
+    "aiKey": "Chave de API do OpenRouter",
+    "aiKeyPlaceholder": "sk-or-v1-...",
+    "aiKeyCleared": "Chave removida.",
+    "saveAiKey": "Salvar chave de IA"
   }
 }

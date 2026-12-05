@@ -99,7 +99,8 @@ Region `southamerica-east1`, Node 22, gen2.
 | `leaveList`          | callable                | Removes own membership. Owner cannot leave.                                                         |
 | `removeMember`       | callable                | Creates a full snapshot copy for the removed member, then removes membership.                       |
 | `deleteAccount`      | callable                | Full cascade described in DATA_MODEL.md.                                                            |
-| `priceSession`       | callable                | Sends receipt photos to OpenRouter, validates and stores a report, deletes photos.                  |
+| `priceSession`       | callable                | Sends receipt photos to OpenRouter, validates the extraction and deletes photos.                    |
+| `saveExpenseReport`  | callable                | Stores the reviewed report after the user confirms the lines.                                       |
 | `sweepNotifications` | scheduled, every minute | Flushes grouped push digests when the recipient is away or inactive.                                |
 | `sweepInvites`       | scheduled, hourly       | Deletes expired invite documents.                                                                   |
 | `sweepReceipts`      | scheduled, daily        | Deletes orphaned receipt photos older than one hour.                                                |

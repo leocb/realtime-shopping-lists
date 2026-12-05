@@ -285,6 +285,32 @@ test('scans a barcode manually and saves integration keys', async ({ page, reque
   await expect(page.getByText('Key removed.')).toBeVisible();
 });
 
+test('opens session pricing and handles a missing AI key', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, { listName: 'Receipt shop', placeName: 'Market', isles: [] });
+  const listId = page.url().split('/').pop();
+
+  const addInput = page.getByLabel('Add item');
+  await addInput.fill('Milk');
+  await addInput.press('Enter');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('button', { name: 'Buy Milk' }).click();
+  await expect(page.getByText('Bought by Ana')).toBeVisible();
+
+  await openListMenu(page);
+  await page.getByRole('link', { name: 'Price last session' }).click();
+  await expect(page.getByRole('heading', { name: 'Price a session' })).toBeVisible();
+  await expect(page.getByLabel('Session')).toBeVisible();
+
+  await page.locator('input[type="file"]').setInputFiles('public/pwa-64x64.png');
+  await page.getByRole('button', { name: 'Read receipt' }).click();
+  await expect(page.getByText('Add your OpenRouter key in settings.')).toBeVisible();
+
+  await page.goto(`/lists/${listId}/expenses`);
+  await expect(page.getByRole('heading', { name: 'Expenses' })).toBeVisible();
+  await expect(page.getByText('No reports yet')).toBeVisible();
+});
+
 test('clears and deletes a list, then removes the unused place', async ({ page, request }) => {
   await signUpWithEmailLink(page, request);
   await createList(page, { listName: 'Corner shop', placeName: 'Corner', isles: ['Produce'] });

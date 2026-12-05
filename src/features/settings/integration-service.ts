@@ -25,6 +25,33 @@ export async function saveBarcodeSettings(
   }
 }
 
+export async function saveOpenRouterKey(uid: string, apiKey: string): Promise<void> {
+  const trimmed = apiKey.trim();
+  await updateDoc(doc(db, 'users', uid), {
+    hasOpenRouterKey: true,
+    updatedAt: serverTimestamp(),
+  });
+  await setDoc(
+    doc(db, 'userSecrets', uid),
+    { openRouterKey: trimmed, updatedAt: serverTimestamp() },
+    { merge: true },
+  );
+}
+
+export async function removeOpenRouterKey(uid: string): Promise<void> {
+  await Promise.all([
+    setDoc(
+      doc(db, 'userSecrets', uid),
+      { openRouterKey: null, updatedAt: serverTimestamp() },
+      { merge: true },
+    ),
+    updateDoc(doc(db, 'users', uid), {
+      hasOpenRouterKey: false,
+      updatedAt: serverTimestamp(),
+    }),
+  ]);
+}
+
 export async function removeBarcodeKey(uid: string): Promise<void> {
   await Promise.all([
     setDoc(

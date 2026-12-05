@@ -8,6 +8,7 @@
 - M3 done: items with units, fuzzy suggestions, per-list catalog, buy and undo, buyer attribution, history grouped by day and one hour sessions.
 - M4 done: 7 day invite links, join preview and redirect, member list, owner removal with snapshot copy, member leave, revoke.
 - M5 done: lazy scanner with self-hosted wasm, manual and photo fallbacks, Open Food Facts product details, BarcodeReport provider with per-user key.
+- M6 done: receipt photo upload, deepseek-v4.1-flash extraction through the user's OpenRouter key, editable review, shared expense reports and price history. A real paid receipt smoke test is still pending, and Firebase Storage must be enabled in the console before photo upload works in production.
 - Production is live at `https://realtime-shopping-lists.pages.dev`, with passwordless email sign in, Functions and Firestore rules deployed.
 - Pending console work: the `listas` CNAME, the Firebase Storage bucket (Get Started) and the Google provider.
 - A production env file was accidentally committed once. It was purged from Git history, `.env*` is now ignored, a CI secret guard was added, and the leaked Firebase web API key was rotated and deleted.

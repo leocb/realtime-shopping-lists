@@ -1,7 +1,11 @@
 const MAX_AVATAR_SIZE = 512;
 const JPEG_QUALITY = 0.85;
 
-export async function resizeImageToJpeg(file: File, maxSize = MAX_AVATAR_SIZE): Promise<Blob> {
+export async function resizeImageToJpeg(
+  file: File,
+  maxSize = MAX_AVATAR_SIZE,
+  quality = JPEG_QUALITY,
+): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -19,7 +23,7 @@ export async function resizeImageToJpeg(file: File, maxSize = MAX_AVATAR_SIZE): 
   bitmap.close();
 
   const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY);
+    canvas.toBlob(resolve, 'image/jpeg', quality);
   });
   if (!blob) throw new Error('Image encoding failed');
   return blob;
