@@ -41,6 +41,10 @@ These rules apply to every agent and human contributing to this repository. Read
 
 ## Security and data
 
+- **NEVER** commit a secret, API key, token, service account or production configuration. Not in source, tests, fixtures, screenshots, docs, commit messages or Git history. This is absolute.
+- Production configuration lives only in Cloudflare Pages environment variables and in a local ignored `.env.production.local`. The repository may contain `.env.example` and `.env.development` with fake demo values only.
+- If a secret ever reaches Git, rotate the credential immediately and purge the file from history. Deleting it in a later commit is not enough.
+- Run `npm run check:secrets` before every push. CI runs it too.
 - Firestore rules are the source of truth for authorization. Client-side role checks are cosmetic only.
 - User supplied secrets (OpenRouter key, BarcodeReport key) are write-only from the client and readable only by Cloud Functions. Never log them, never return them to a browser, never commit them.
 - No secrets in the repository. `.env.local`, service accounts and function environment variables stay untracked.
@@ -58,9 +62,10 @@ These rules apply to every agent and human contributing to this repository. Read
 ## Definition of done
 
 1. Behavior matches UX.md and DATA_MODEL.md.
-2. Docs updated.
-3. en-US and pt-BR strings added, no em dash, no literal strings.
-4. Unit and integration tests cover the happy path and the destructive paths.
-5. `lint`, `typecheck`, `test`, `build` pass.
-6. Motion and reduced motion checked.
-7. No new heavy import in the initial bundle.
+2. No secret or production configuration in the diff or in Git history.
+3. Docs updated.
+4. en-US and pt-BR strings added, no em dash, no literal strings.
+5. Unit and integration tests cover the happy path and the destructive paths.
+6. `lint`, `typecheck`, `test`, `build` pass.
+7. Motion and reduced motion checked.
+8. No new heavy import in the initial bundle.

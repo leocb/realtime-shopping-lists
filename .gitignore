@@ -4,9 +4,11 @@ dev-dist
 coverage
 playwright-report
 test-results
+# Secrets and production configuration must NEVER be tracked.
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.development
 .firebase
 .firebaserc
 .emulator-data
