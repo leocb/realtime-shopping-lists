@@ -14,6 +14,7 @@
       "invalid_action": "That link is not valid anymore.",
       "name_required": "Add your name.",
       "name_too_long": "Keep your name under 60 characters.",
+      "quantity_invalid": "Add a quantity greater than zero.",
       "photo_too_large": "That photo is too large. Try a smaller one.",
       "upload_failed": "We could not save your photo. Try again.",
       "delete_failed": "We could not delete your account. Try again."

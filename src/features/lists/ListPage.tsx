@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  ClipboardList,
   Copy,
   Eraser,
   MoreVertical,
@@ -16,6 +15,7 @@ import { FullPageLoader } from '../../components/FullPageLoader';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/toast/toast-context';
 import { useAuth } from '../auth/auth-context';
+import { ItemsPanel } from '../items/ItemsPanel';
 import { deletePlaceRemote } from '../places/place-service';
 import {
   clearListRemote,
@@ -265,27 +265,7 @@ export function ListPage() {
         </details>
       </header>
 
-      {place && place.isles.length > 0 ? (
-        <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-muted">{t('lists.islesTitle')}</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {place.isles.map((isle) => (
-              <span
-                key={isle.id}
-                className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface-2 px-3 text-sm font-semibold"
-              >
-                <span aria-hidden>{isle.emoji}</span>
-                {isle.name}
-              </span>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="rounded-[var(--radius-card)] border border-line bg-surface p-10 text-center shadow-sm">
-        <ClipboardList size={36} className="mx-auto text-accent" aria-hidden />
-        <p className="mt-4 text-lg font-bold">{t('lists.itemsEmpty')}</p>
-      </div>
+      <ItemsPanel listId={list.id} place={place} />
 
       {clearOpen ? (
         <ConfirmDialog

@@ -63,9 +63,11 @@ Name field focused, place selector below showing recent places as large rows, th
 
 Sticky header: list name, place, member avatars, menu. Body: one separator per isle in the place's manual order, each collapsible with a count and emoji. Items show emoji, name, quantity and a large Buy button. Unsorted items appear last under a virtual separator, only when they exist. History sits below the active items, collapsible, grouped by day and one hour sessions with buyer names and times. The add bar is fixed at the bottom: text field, scan icon, submit.
 
-The add bar suggests products while typing: fuzzy matches from this list's catalog, active items and history, with last quantity and isle pre-filled. Selecting a suggestion that is already active increments quantity instead of duplicating.
+The add bar suggests products while typing: fuzzy matches from this list's catalog, active items and history, with last quantity and isle pre-filled. Selecting a suggestion opens the item sheet with those values. Adding a product that is already active, with the same unit, increments its quantity instead of duplicating.
 
-Item sheet: product image and details when known (Nutri-Score, NOVA, allergens, ingredients, nutrition), name, quantity with unit dropdown, isle picker, save and delete. Deleting asks for confirmation.
+Item sheet: name, isle picker (or Unsorted), quantity with unit dropdown, save and delete. From M5 it also shows product image and OFF details. Deleting asks for confirmation.
+
+Isles collapse per viewing session and reset on reload. Items inside a section are ordered by name. History groups are separated by day and by one hour purchase sessions, with buyer names and an Undo action.
 
 ### Scan
 

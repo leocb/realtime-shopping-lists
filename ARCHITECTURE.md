@@ -59,7 +59,8 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
   - drag and drop (`@dnd-kit`) inside place settings.
   - particles (`canvas-confetti`) after the first interaction, never on the login screen.
 - Firestore is initialized with a persistent local cache and multi-tab support, which gives offline reads and queued writes. The UI shows an offline state and reconciles when the connection returns.
-- Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata and hydrates each list and place snapshot. The list screen loads its list, membership and place, and from M3 subscribes to items.
+- Item suggestions use Fuse.js over the list catalog. Buying a product or editing an item updates the catalog with its last isle, quantity and usage count.
+- Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata and hydrates each list and place snapshot. The list screen subscribes to items and the per-list product catalog, so two devices see adds and purchases immediately.
 - i18next loads both locale bundles lazily. Number and date formatting use `Intl` with the active locale. See I18N.md.
 - The theme follows the system by default with a manual override stored in the user document and mirrored in `localStorage` for first paint.
 

@@ -86,7 +86,7 @@ test('creates a place and a list, then deletes the account', async ({ page, requ
     isles: ['Produce'],
   });
 
-  await expect(page.getByText('Produce')).toBeVisible();
+  await expect(page.getByText('No items yet.')).toBeVisible();
   await page.getByLabel('Back to lists').click();
   await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
   await expect(listCard(page, 'Weekly groceries')).toBeVisible();
@@ -152,6 +152,62 @@ test('reorders isles and keeps the order after a reload', async ({ page, request
   await page.reload();
   await expect(page.getByPlaceholder('Produce').nth(0)).toHaveValue('Bakery');
   await expect(page.getByPlaceholder('Produce').nth(1)).toHaveValue('Produce');
+});
+
+test('adds, suggests, buys, undoes, edits and deletes items', async ({ page, request }) => {
+  await signUpWithEmailLink(page, request);
+  await createList(page, {
+    listName: 'Weekly shop',
+    placeName: 'Market',
+    isles: ['Produce', 'Dairy'],
+  });
+
+  const addInput = page.getByLabel('Add item');
+  await addInput.fill('Milk');
+  await addInput.press('Enter');
+
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('heading', { name: 'Add item' })).toBeVisible();
+  await sheet.getByLabel('Isle').selectOption({ index: 2 });
+  await sheet.getByLabel('Quantity').fill('2');
+  await sheet.getByLabel('Unit').selectOption('l');
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click();
+
+  await expect(page.getByText('Item added.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Buy Milk' })).toBeVisible();
+  await expect(page.getByText('2 L')).toBeVisible();
+
+  await addInput.fill('Mil');
+  const suggestions = page.getByRole('list', { name: 'Suggestions' });
+  await expect(suggestions).toBeVisible();
+  await suggestions.getByRole('button').first().click();
+
+  await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('Quantity updated.')).toBeVisible();
+  await expect(page.getByText('4 L')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Buy Milk' }).click();
+  await expect(page.getByRole('button', { name: 'Buy Milk' })).toHaveCount(0);
+  await expect(page.getByText('Bought by Ana')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Buy Milk' })).toBeVisible();
+
+  await page.getByRole('button', { name: /Milk/ }).filter({ hasText: '4 L' }).click();
+  await page.getByLabel('Product').fill('Oat milk');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Item updated.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Buy Oat milk' })).toBeVisible();
+
+  await page
+    .getByRole('button', { name: /Oat milk/ })
+    .filter({ hasText: '4 L' })
+    .click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete item' }).click();
+  await expect(page.getByText('Item deleted.')).toBeVisible();
+  await expect(page.getByText('No items yet.')).toBeVisible();
 });
 
 test('clears and deletes a list, then removes the unused place', async ({ page, request }) => {

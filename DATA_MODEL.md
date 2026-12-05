@@ -90,7 +90,7 @@ Buying sets status, `boughtAt`, buyer and moves the item to History. Undo restor
 
 ### `listProducts/{productId}`
 
-Per list catalog that powers fuzzy suggestions. Keyed by `{listId}:{identity}` where identity is the barcode when present, otherwise the normalized name.
+Per list catalog that powers fuzzy suggestions. Keyed by a deterministic id built from the list id, a sanitized identity and a short hash, so typed and scanned products dedupe without extra reads. Identity is the barcode when present, otherwise the normalized name.
 
 | Field                              | Type              | Notes                                  |
 | ---------------------------------- | ----------------- | -------------------------------------- |

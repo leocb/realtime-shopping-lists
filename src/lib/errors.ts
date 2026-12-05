@@ -11,6 +11,7 @@ export type AppErrorCode =
   | 'invalid_action'
   | 'name_required'
   | 'name_too_long'
+  | 'quantity_invalid'
   | 'photo_too_large'
   | 'upload_failed'
   | 'delete_failed'
