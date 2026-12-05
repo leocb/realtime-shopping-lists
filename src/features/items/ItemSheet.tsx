@@ -141,13 +141,13 @@ export function ItemSheet({
                 placeholder={t('items.namePlaceholder')}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+                className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
               />
               <button
                 type="button"
                 onClick={() => void openScanner()}
                 aria-label={t('scanner.title')}
-                className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface-2 text-muted transition-colors hover:text-ink"
+                className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink"
               >
                 {lookingUp ? (
                   <LoaderCircle size={18} className="animate-spin" aria-hidden />

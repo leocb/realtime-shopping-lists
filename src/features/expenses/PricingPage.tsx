@@ -185,7 +185,7 @@ export function PricingPage() {
                 setExtraction(null);
                 setReviewLines([]);
               }}
-              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-sm font-semibold outline-none focus:border-accent"
+              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-3 text-sm font-semibold outline-none focus:border-accent"
             >
               {sessions.map((group, index) => (
                 <option key={group.key} value={index}>
@@ -214,7 +214,7 @@ export function PricingPage() {
                   </button>
                 </div>
               ))}
-              <label className="grid size-24 cursor-pointer place-items-center rounded-2xl border border-dashed border-line bg-surface-2 text-sm font-semibold text-muted">
+              <label className="grid size-24 cursor-pointer place-items-center rounded-2xl border border-dashed border-line bg-surface text-sm font-semibold text-muted">
                 + {t('expenses.addPhotos')}
                 <input
                   type="file"
@@ -270,7 +270,7 @@ export function PricingPage() {
                       aria-label={t('expenses.name')}
                       value={line.name}
                       onChange={(event) => updateLine(index, { name: event.target.value })}
-                      className="h-11 rounded-xl bg-surface-2 px-3 text-sm outline-none"
+                      className="h-11 rounded-xl bg-surface px-3 text-sm outline-none"
                     />
                     <input
                       aria-label={t('expenses.price')}
@@ -284,13 +284,13 @@ export function PricingPage() {
                           unitPrice: lineTotal / Math.max(line.quantity, 0.001),
                         });
                       }}
-                      className="h-11 rounded-xl bg-surface-2 px-3 text-sm outline-none"
+                      className="h-11 rounded-xl bg-surface px-3 text-sm outline-none"
                     />
                     <select
                       aria-label={t('expenses.match')}
                       value={line.itemId ?? ''}
                       onChange={(event) => changeMatch(index, event.target.value)}
-                      className="h-11 rounded-xl bg-surface-2 px-2 text-sm font-semibold outline-none"
+                      className="h-11 rounded-xl bg-surface px-2 text-sm font-semibold outline-none"
                     >
                       <option value="">{t('expenses.unmatched')}</option>
                       {session?.items.map((item) => (

@@ -40,7 +40,7 @@ function IsleRow({ isle, index, total, disabled, onChange, onMove, onDelete }: I
         value={isle.name}
         disabled={disabled}
         onChange={(event) => onChange({ ...isle, name: event.target.value })}
-        className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-3 text-sm outline-none transition-colors focus:border-accent disabled:opacity-60"
+        className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-sm outline-none transition-colors focus:border-accent disabled:opacity-60"
       />
 
       <button
@@ -224,7 +224,7 @@ export function PlaceSettingsPage() {
               value={name}
               disabled={readOnly}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent disabled:opacity-60"
+              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent disabled:opacity-60"
             />
           </div>
           <EmojiField

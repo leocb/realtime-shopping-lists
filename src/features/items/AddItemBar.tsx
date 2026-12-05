@@ -112,14 +112,14 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('items.addPlaceholder')}
             aria-label={t('items.addPlaceholder')}
-            className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+            className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
           />
           <button
             type="button"
             onClick={() => void openScanner()}
             disabled={lookingUp}
             aria-label={t('scanner.title')}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface-2 text-muted transition-colors hover:text-ink disabled:opacity-50"
+            className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:opacity-50"
           >
             {lookingUp ? (
               <LoaderCircle size={18} className="animate-spin" aria-hidden />

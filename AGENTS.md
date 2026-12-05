@@ -59,6 +59,14 @@ These rules apply to every agent and human contributing to this repository. Read
 - No dead code, no commented out blocks, no TODO without an owner and a milestone in PLAN.md.
 - Commits are scoped to a milestone and pass CI.
 
+## Versioning
+
+- The app uses SemVer and `package.json` is the source of truth.
+- Major: changes that rewrite or remove a major part of the app, or break compatibility with existing data, clients or flows.
+- Minor: incremental new features that add behavior without breaking existing flows.
+- Patch: small changes, copy fixes and bug fixes.
+- Bump the version in the same commit as the change.
+
 ## Definition of done
 
 1. Behavior matches UX.md and DATA_MODEL.md.

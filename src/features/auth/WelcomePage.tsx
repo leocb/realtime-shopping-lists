@@ -99,7 +99,7 @@ export function WelcomePage() {
               placeholder={t('auth.passkeyNamePlaceholder')}
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
-              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
             />
             <Button
               type="button"

@@ -91,7 +91,7 @@ export function IntegrationsSection() {
         id="barcode-provider"
         value={provider}
         onChange={(event) => setProvider(event.target.value as BarcodeProvider)}
-        className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-sm font-semibold outline-none focus:border-accent"
+        className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-3 text-sm font-semibold outline-none focus:border-accent"
       >
         <option value="openfoodfacts">{t('settings.providerOpenFoodFacts')}</option>
         <option value="barcodereport">{t('settings.providerBarcodeReport')}</option>
@@ -115,7 +115,7 @@ export function IntegrationsSection() {
             placeholder={t('settings.barcodeKeyPlaceholder')}
             value={apiKey}
             onChange={(event) => setApiKey(event.target.value)}
-            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent"
+            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none focus:border-accent"
           />
           {profile?.hasBarcodeReportKey ? (
             <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">
@@ -158,7 +158,7 @@ export function IntegrationsSection() {
           placeholder={t('settings.aiKeyPlaceholder')}
           value={openRouterKey}
           onChange={(event) => setOpenRouterKey(event.target.value)}
-          className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent"
+          className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none focus:border-accent"
         />
         {profile?.hasOpenRouterKey ? (
           <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">

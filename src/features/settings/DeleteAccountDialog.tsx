@@ -77,7 +77,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
           autoComplete="off"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm uppercase tracking-widest outline-none transition-colors focus:border-tomato"
+          className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm uppercase tracking-widest outline-none transition-colors focus:border-tomato"
         />
 
         {failed ? (

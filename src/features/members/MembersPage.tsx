@@ -183,7 +183,7 @@ export function MembersPage() {
                   readOnly
                   value={`${window.location.origin}/join/${invite.token}`}
                   aria-label={t('members.inviteTitle')}
-                  className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-3 text-xs outline-none"
+                  className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-xs outline-none"
                 />
                 <Button type="button" variant="secondary" onClick={() => void copy()}>
                   <Copy size={16} aria-hidden />

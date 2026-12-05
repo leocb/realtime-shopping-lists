@@ -118,7 +118,7 @@ export function NewListPage() {
             placeholder={t('lists.namePlaceholder')}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
           />
         </div>
 
@@ -186,7 +186,7 @@ export function NewListPage() {
                     placeholder={t('lists.placeNamePlaceholder')}
                     value={placeName}
                     onChange={(event) => setPlaceName(event.target.value)}
-                    className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+                    className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
                   />
                 </div>
                 <div>
@@ -199,7 +199,7 @@ export function NewListPage() {
                     maxLength={16}
                     value={placeEmoji}
                     onChange={(event) => setPlaceEmoji(event.target.value)}
-                    className="mt-1.5 h-12 w-20 rounded-2xl border border-line bg-surface-2 px-4 text-center text-xl outline-none transition-colors focus:border-accent"
+                    className="mt-1.5 h-12 w-20 rounded-2xl border border-line bg-surface px-4 text-center text-xl outline-none transition-colors focus:border-accent"
                   />
                 </div>
               </div>
@@ -224,7 +224,7 @@ export function NewListPage() {
                             ),
                           )
                         }
-                        className="h-11 flex-1 rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none focus:border-accent"
+                        className="h-11 flex-1 rounded-2xl border border-line bg-surface px-4 text-sm outline-none focus:border-accent"
                       />
                       <button
                         type="button"

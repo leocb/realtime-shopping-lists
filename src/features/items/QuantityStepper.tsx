@@ -65,7 +65,7 @@ function RepeatButton({
         }
       }}
       onContextMenu={(event) => event.preventDefault()}
-      className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface-2 text-ink transition-all active:scale-90 hover:bg-surface disabled:opacity-40"
+      className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-ink transition-all active:scale-90 hover:bg-surface-2 disabled:opacity-40"
       style={{ touchAction: 'none', userSelect: 'none' }}
     >
       {dir < 0 ? <Minus size={24} aria-hidden /> : <Plus size={24} aria-hidden />}
@@ -131,7 +131,7 @@ export function QuantityStepper({
           }
         }}
         aria-label={t('items.quantityLabel')}
-        className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-3 text-center text-lg font-bold tabular-nums outline-none focus:border-accent"
+        className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-center text-lg font-bold tabular-nums outline-none focus:border-accent"
       />
       <RepeatButton dir={1} disabled={value >= max} label={t('items.increase')} onStep={handle} />
     </div>

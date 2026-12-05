@@ -41,7 +41,7 @@ export function ItemRow({ item, isleEmoji, busy, onBuy, onEdit }: ItemRowProps) 
         onClick={onBuy}
         disabled={busy}
         aria-label={t('items.buy', { name: item.name })}
-        className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface-2 text-muted transition-all active:scale-90 hover:border-ink/20 hover:bg-surface hover:text-ink disabled:opacity-50"
+        className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition-all active:scale-90 hover:border-ink/20 hover:bg-surface-2 hover:text-ink disabled:opacity-50"
       >
         <Check size={18} aria-hidden />
       </button>

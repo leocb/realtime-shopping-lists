@@ -95,7 +95,7 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
               }}
               aria-label={t('auth.removePhoto')}
               title={t('auth.removePhoto')}
-              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface-2 text-tomato-strong transition-colors hover:bg-surface"
+              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface text-tomato-strong transition-colors hover:bg-surface-2"
             >
               <Trash2 size={17} aria-hidden />
             </button>
@@ -116,7 +116,7 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
             placeholder={t('auth.namePlaceholder')}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
           />
         </div>
         <Button type="submit" loading={saving} className="h-12 shrink-0 px-4">

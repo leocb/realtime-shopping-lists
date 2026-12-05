@@ -1,4 +1,6 @@
-import { ImageOff } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ImageOff, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { dailyValuePercent } from './nutrition';
 import type { ProductInfo } from './types';
@@ -47,26 +49,43 @@ function QualityBadge({
 
 export function ProductCard({ product }: { product: ProductInfo }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
 
   const grade = product.nutriScore?.toLowerCase() ?? '';
   const novaGroup = product.novaGroup;
+  const hasGrade = grade in NUTRI_SCORE_TONES;
+  const hasNova = Boolean(novaGroup && novaGroup >= 1 && novaGroup <= 4);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="grid grid-cols-[9rem_1fr] sm:grid-cols-[11rem_1fr]">
-        <div className="relative min-h-44 border-r border-line bg-surface">
-          {product.imageUrl ? (
+        {product.imageUrl ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label={t('scanner.viewImage')}
+            className="relative min-h-44 w-full overflow-hidden border-r border-line bg-surface"
+          >
             <img
               src={product.imageUrl}
               alt=""
-              className="absolute inset-0 h-full w-full object-contain"
+              className="absolute inset-0 h-full w-full object-cover"
             />
-          ) : (
-            <span className="grid h-full place-items-center text-muted" aria-hidden>
-              <ImageOff size={28} />
-            </span>
-          )}
-        </div>
+          </button>
+        ) : (
+          <div className="relative grid min-h-44 w-full place-items-center border-r border-line bg-surface text-muted">
+            <ImageOff size={28} aria-hidden />
+          </div>
+        )}
 
         <div className="min-w-0 space-y-3 p-4">
           {product.brand ? (
@@ -86,22 +105,26 @@ export function ProductCard({ product }: { product: ProductInfo }) {
             </div>
           ) : null}
 
-          {grade in NUTRI_SCORE_TONES ? (
-            <QualityBadge
-              label={t('scanner.nutriScore')}
-              grade={grade.toUpperCase()}
-              description={t(`scanner.nutriScoreGrades.${grade}`)}
-              tone={NUTRI_SCORE_TONES[grade]}
-            />
-          ) : null}
+          {hasGrade || hasNova ? (
+            <div className="flex flex-wrap gap-4 pt-1">
+              {hasGrade ? (
+                <QualityBadge
+                  label={t('scanner.nutriScore')}
+                  grade={grade.toUpperCase()}
+                  description={t(`scanner.nutriScoreGrades.${grade}`)}
+                  tone={NUTRI_SCORE_TONES[grade]}
+                />
+              ) : null}
 
-          {novaGroup && novaGroup >= 1 && novaGroup <= 4 ? (
-            <QualityBadge
-              label={t('scanner.nova')}
-              grade={String(novaGroup)}
-              description={t(`scanner.novaGroups.${novaGroup}`)}
-              tone={NOVA_TONES[novaGroup - 1]}
-            />
+              {hasNova && novaGroup ? (
+                <QualityBadge
+                  label={t('scanner.nova')}
+                  grade={String(novaGroup)}
+                  description={t(`scanner.novaGroups.${novaGroup}`)}
+                  tone={NOVA_TONES[novaGroup - 1]}
+                />
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>
@@ -158,6 +181,33 @@ export function ProductCard({ product }: { product: ProductInfo }) {
           </div>
         </details>
       ) : null}
+
+      {open && product.imageUrl
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={product.name}
+              className="fixed inset-0 z-[80] grid place-items-center bg-black/90 p-4 backdrop-blur-md"
+              onClick={() => setOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={t('actions.close')}
+                className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <X size={20} aria-hidden />
+              </button>
+              <img
+                src={product.imageUrl}
+                alt={product.name}
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

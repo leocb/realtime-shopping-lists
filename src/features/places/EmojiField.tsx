@@ -46,7 +46,7 @@ export function EmojiField({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface-2 text-2xl transition-all active:scale-90 hover:bg-surface disabled:opacity-50"
+        className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-2xl transition-all active:scale-90 hover:bg-surface-2 disabled:opacity-50"
       >
         <span aria-hidden>{value}</span>
       </button>
@@ -107,7 +107,7 @@ export function EmojiField({
                     value={custom}
                     onChange={(event) => setCustom(event.target.value)}
                     placeholder={t('places.customEmojiPlaceholder')}
-                    className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface-2 px-3 text-xl outline-none focus:border-accent"
+                    className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-xl outline-none focus:border-accent"
                   />
                   <button
                     type="button"

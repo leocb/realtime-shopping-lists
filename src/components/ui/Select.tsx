@@ -48,7 +48,7 @@ export function Select({
         aria-controls={id}
         aria-label={ariaLabel}
         onClick={() => setOpen((current) => !current)}
-        className="flex h-12 w-full items-center gap-2 rounded-2xl border border-line bg-surface-2 px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface"
+        className="flex h-12 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-2"
       >
         {selected?.leading ? <span aria-hidden>{selected.leading}</span> : null}
         <span className="min-w-0 flex-1 truncate text-left">{selected?.label ?? ''}</span>

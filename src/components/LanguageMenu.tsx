@@ -18,7 +18,7 @@ export function LanguageMenu() {
       onChange={(event) => void changeLocale(event.target.value as Locale)}
       aria-label={t('language.change')}
       title={t('language.label')}
-      className="h-11 rounded-2xl border border-line bg-surface-2 px-3 text-sm font-semibold text-ink outline-none transition-colors hover:bg-surface"
+      className="h-11 rounded-2xl border border-line bg-surface px-3 text-sm font-semibold text-ink outline-none transition-colors hover:bg-surface"
     >
       {SUPPORTED_LOCALES.map((locale) => (
         <option key={locale} value={locale}>

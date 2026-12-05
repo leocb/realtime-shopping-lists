@@ -56,7 +56,7 @@ export function SettingsPage() {
               className={`min-h-11 rounded-2xl border px-4 text-sm font-semibold transition-colors ${
                 theme === option
                   ? 'border-accent bg-accent-soft text-accent-strong'
-                  : 'border-line bg-surface-2 text-muted hover:text-ink'
+                  : 'border-line bg-surface text-muted hover:text-ink'
               }`}
             >
               {t(`theme.${option}`)}
