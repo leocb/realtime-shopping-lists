@@ -271,13 +271,12 @@ test('scans a barcode manually and saves integration keys', async ({ page }) => 
   await signUpWithPasskey(page);
   await createList(page, { listName: 'Scan shop', placeName: 'Market', isles: [] });
 
-  const addInput = page.getByLabel('Add item');
-  await addInput.fill('Nutella');
-  await addInput.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
-
-  await page.getByRole('dialog').getByRole('button', { name: 'Scan barcode' }).click();
-  await expect(page.getByRole('heading', { name: 'Scan barcode' })).toBeVisible();
+  await page.getByRole('button', { name: 'Scan barcode' }).click();
+  const scannerTitle = page.getByRole('heading', { name: 'Scan barcode' });
+  await expect(scannerTitle).toBeVisible();
+  const scannerBox = await scannerTitle.boundingBox();
+  expect(scannerBox).not.toBeNull();
+  expect(scannerBox!.y).toBeLessThan(120);
   await page.getByRole('button', { name: 'Type the code' }).click();
   await page.getByLabel('Barcode number').fill('3017620422003');
   await page.getByRole('button', { name: 'Use code' }).click();

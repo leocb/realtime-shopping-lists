@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Fuse from 'fuse.js';
 import { LoaderCircle, Plus, ScanBarcode } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -137,12 +138,15 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
         </form>
       </div>
 
-      {ScannerComponent ? (
-        <ScannerComponent
-          onDetected={(code) => void handleDetected(code)}
-          onClose={() => setScannerComponent(null)}
-        />
-      ) : null}
+      {ScannerComponent
+        ? createPortal(
+            <ScannerComponent
+              onDetected={(code) => void handleDetected(code)}
+              onClose={() => setScannerComponent(null)}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
