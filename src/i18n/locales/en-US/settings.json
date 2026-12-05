@@ -36,6 +36,9 @@
     "aiKey": "OpenRouter API key",
     "aiKeyPlaceholder": "sk-or-v1-...",
     "aiKeyCleared": "Key removed.",
-    "saveAiKey": "Save AI key"
+    "saveAiKey": "Save AI key",
+    "installTitle": "Install the app",
+    "installBody": "Add Shopping Lists to your home screen and open it like any other app.",
+    "installAction": "Install"
   }
 }

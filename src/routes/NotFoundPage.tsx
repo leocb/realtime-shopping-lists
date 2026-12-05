@@ -9,7 +9,7 @@ export function NotFoundPage() {
       <p className="text-2xl font-bold">{t('notFound.title')}</p>
       <Link
         to="/"
-        className="rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-white transition-transform active:scale-95"
+        className="rounded-2xl bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-transform active:scale-95"
       >
         {t('notFound.action')}
       </Link>

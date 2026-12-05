@@ -208,7 +208,7 @@ export function PricingPage() {
                       setFiles((current) => current.filter((_, position) => position !== index))
                     }
                     aria-label={t('expenses.removePhoto')}
-                    className="absolute -right-1 -top-1 grid size-8 place-items-center rounded-full bg-tomato text-white"
+                    className="absolute -right-1 -top-1 grid size-8 place-items-center rounded-full bg-tomato text-on-accent"
                   >
                     <Trash2 size={14} aria-hidden />
                   </button>

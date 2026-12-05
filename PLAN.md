@@ -10,6 +10,14 @@
 - M5 done: lazy scanner with self-hosted wasm, manual and photo fallbacks, Open Food Facts product details, BarcodeReport provider with per-user key.
 - M6 done: receipt photo upload, deepseek-v4.1-flash extraction through the user's OpenRouter key, editable review, shared expense reports and price history. A real paid receipt smoke test is still pending, and Firebase Storage must be enabled in the console before photo upload works in production.
 - M7 done: presence heartbeat, grouped digests, item write trigger, minute sweep, per-list mute, global toggle, FCM registration, custom service worker and notificationclick deep links. Push stays disabled until a VAPID key is added.
+- M8 done: offline banner, install prompt, contrast fixes, robots and meta description, installable PWA, 11 Playwright critical paths, Lighthouse 100 accessibility, 100 best practices, 100 SEO on the production origin.
+
+## Remaining console blockers
+
+- Firebase Storage has not been initialized. Profile photos and receipt uploads fail in production until Get Started is clicked in the Storage console.
+- `VITE_VAPID_PUBLIC_KEY` is empty, so push is intentionally disabled until a Web Push certificate exists.
+- The Google provider is still disabled; only email link sign in works until it is enabled.
+- A paid OpenRouter key and a real receipt photo are still needed for one end-to-end pricing smoke test.
 - Production is live at `https://realtime-shopping-lists.pages.dev`, with passwordless email sign in, Functions and Firestore rules deployed.
 - Pending console work: the `listas` CNAME, the Firebase Storage bucket (Get Started) and the Google provider.
 - A production env file was accidentally committed once. It was purged from Git history, `.env*` is now ignored, a CI secret guard was added, and the leaked Firebase web API key was rotated and deleted.

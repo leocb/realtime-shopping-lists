@@ -42,7 +42,7 @@ export function JoinPage() {
         <p className="max-w-sm text-sm text-muted">{t('join.invalidBody')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('join.back')}
@@ -59,7 +59,7 @@ export function JoinPage() {
         <p className="max-w-sm text-sm text-muted">{t('join.expiredBody')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('join.back')}
@@ -108,7 +108,7 @@ export function JoinPage() {
           ) : (
             <Link
               to={`/welcome?redirect=${encodeURIComponent(`/join/${token}`)}`}
-              className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-accent px-5 text-sm font-semibold text-white"
+              className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
             >
               {t('join.signIn')}
             </Link>

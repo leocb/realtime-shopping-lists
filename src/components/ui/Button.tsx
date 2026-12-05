@@ -11,10 +11,10 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-accent text-white shadow-sm shadow-accent/25 hover:bg-accent-strong disabled:opacity-60',
+    'bg-accent text-on-accent shadow-sm shadow-accent/25 hover:bg-accent-strong disabled:opacity-60',
   secondary: 'border border-line bg-surface text-ink hover:bg-surface-2',
   ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
-  danger: 'bg-tomato text-white shadow-sm shadow-tomato/25 hover:opacity-90',
+  danger: 'bg-tomato text-on-accent shadow-sm shadow-tomato/25 hover:opacity-90',
 };
 
 export function Button({

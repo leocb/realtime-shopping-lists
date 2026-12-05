@@ -40,7 +40,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 - Firebase project `realtime-shopping-lists`, Firestore and Cloud Functions in **São Paulo (`southamerica-east1`)**.
 - Cloudflare Pages project `realtime-shopping-lists`, production branch `main`, build command `npm run build`, output `dist`.
-- Live at `https://realtime-shopping-lists.pages.dev`. Custom domain `listas.leobottaro.com` needs a DNS CNAME to `realtime-shopping-lists.pages.dev` (proxied).
+- Live at `https://listas.leobottaro.com` and `https://realtime-shopping-lists.pages.dev`. The custom domain is a proxied CNAME to the Pages project.
 - Custom domain `listas.leobottaro.com` with automatic TLS.
 - `public/_redirects` contains `/* /index.html 200` for client-side routing.
 - `public/_headers` sets immutable caching for hashed assets and `no-cache` for `index.html`, `sw.js` and the manifest.

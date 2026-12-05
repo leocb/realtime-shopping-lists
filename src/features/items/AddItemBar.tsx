@@ -85,7 +85,7 @@ export function AddItemBar({ catalog, place, onOpen }: AddItemBarProps) {
           <button
             type="submit"
             aria-label={t('items.add')}
-            className="grid size-12 place-items-center rounded-2xl bg-accent text-white shadow-sm shadow-accent/25 transition-transform active:scale-90 hover:bg-accent-strong"
+            className="grid size-12 place-items-center rounded-2xl bg-accent text-on-accent shadow-sm shadow-accent/25 transition-transform active:scale-90 hover:bg-accent-strong"
           >
             <Plus size={22} aria-hidden />
           </button>

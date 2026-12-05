@@ -9,6 +9,7 @@ import { useAuth } from '../auth/auth-context';
 import { signOutUser } from '../auth/auth-actions';
 import { ProfileForm } from '../profile/ProfileForm';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { InstallSection } from './InstallSection';
 import { IntegrationsSection } from './IntegrationsSection';
 import { NotificationsSection } from './NotificationsSection';
 
@@ -76,6 +77,8 @@ export function SettingsPage() {
           </Link>
         </div>
       </div>
+
+      <InstallSection />
 
       <NotificationsSection />
 

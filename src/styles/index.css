@@ -10,6 +10,7 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
   --color-tomato: var(--tomato);
   --color-sun: var(--sun);
   --radius-card: 1.75rem;
@@ -23,9 +24,10 @@
   --ink: #1b1f18;
   --muted: #636b60;
   --line: #e6dfd1;
-  --accent: #2f9e44;
-  --accent-strong: #1f7a33;
+  --accent: #1f7a33;
+  --accent-strong: #155c26;
   --accent-soft: #ddf2e1;
+  --on-accent: #ffffff;
   --tomato: #d93a42;
   --sun: #eaa900;
   color-scheme: light;
@@ -41,6 +43,7 @@
   --accent: #57c96f;
   --accent-strong: #7ee093;
   --accent-soft: #1e3523;
+  --on-accent: #0f1a10;
   --tomato: #ff6b70;
   --sun: #ffc94a;
   color-scheme: dark;

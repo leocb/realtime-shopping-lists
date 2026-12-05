@@ -26,7 +26,7 @@ export function HomePage() {
           </Link>
           <Link
             to="/lists/new"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-transform active:scale-[0.98] hover:bg-accent-strong"
+            className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-on-accent shadow-sm shadow-accent/25 transition-transform active:scale-[0.98] hover:bg-accent-strong"
           >
             <Plus size={16} aria-hidden />
             {t('lists.new')}
@@ -43,7 +43,7 @@ export function HomePage() {
           <p className="mt-2 text-sm text-muted">{t('lists.emptyBody')}</p>
           <Link
             to="/lists/new"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-white"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-on-accent"
           >
             <Plus size={16} aria-hidden />
             {t('lists.new')}

@@ -36,6 +36,9 @@
     "aiKey": "Chave de API do OpenRouter",
     "aiKeyPlaceholder": "sk-or-v1-...",
     "aiKeyCleared": "Chave removida.",
-    "saveAiKey": "Salvar chave de IA"
+    "saveAiKey": "Salvar chave de IA",
+    "installTitle": "Instalar o app",
+    "installBody": "Adicione Listas de Compras à tela de início e abra como qualquer app.",
+    "installAction": "Instalar"
   }
 }

@@ -88,7 +88,7 @@ export function ListPage() {
         <p className="text-xl font-bold">{t('lists.notFoundTitle')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('lists.backHome')}

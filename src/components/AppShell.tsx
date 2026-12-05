@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { WifiOff } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
+import { useOnline } from '../lib/use-online';
 import { useAuth } from '../features/auth/auth-context';
 import { usePresence } from '../features/notifications/presence';
 import { subscribeForegroundMessages } from '../features/notifications/push-service';
@@ -13,6 +15,7 @@ export function AppShell() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const toast = useToast();
+  const online = useOnline();
 
   usePresence(user?.uid);
 
@@ -51,6 +54,15 @@ export function AppShell() {
           <AccountMenu />
         </div>
       </header>
+
+      {!online ? (
+        <div role="status" className="mx-auto mb-2 w-full max-w-3xl px-4">
+          <p className="flex items-center gap-2 rounded-2xl border border-sun/50 bg-sun/10 px-4 py-2 text-sm font-semibold">
+            <WifiOff size={16} aria-hidden />
+            {t('errors.offline')}
+          </p>
+        </div>
+      ) : null}
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pb-24">
         <Outlet />

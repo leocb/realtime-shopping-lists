@@ -74,7 +74,7 @@ export function WelcomePage() {
               ? '/email-link'
               : `/email-link?redirect=${encodeURIComponent(redirect)}`
           }
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-transform duration-150 active:scale-[0.98] hover:bg-accent-strong"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent shadow-sm shadow-accent/25 transition-transform duration-150 active:scale-[0.98] hover:bg-accent-strong"
         >
           <Mail size={18} aria-hidden />
           {t('emailLink.useLink')}

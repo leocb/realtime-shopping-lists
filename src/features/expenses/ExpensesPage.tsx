@@ -93,7 +93,7 @@ export function ExpensesPage() {
         </h1>
         <Link
           to={`/lists/${card.list.id}/pricing`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-on-accent"
         >
           <ReceiptText size={16} aria-hidden />
           {t('expenses.newReport')}
