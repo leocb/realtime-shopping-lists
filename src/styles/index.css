@@ -18,7 +18,10 @@
   --color-tomato-strong: var(--tomato-strong);
   --color-on-danger: var(--on-danger);
   --color-sun: var(--sun);
-  --radius-card: 1.75rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
+  --radius-card: 1.25rem;
   --font-sans: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 

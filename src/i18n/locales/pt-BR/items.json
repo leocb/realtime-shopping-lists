@@ -9,6 +9,8 @@
     "unsorted": "Sem corredor",
     "quantityLabel": "Quantidade",
     "unitLabel": "Unidade",
+    "decrease": "Diminuir quantidade",
+    "increase": "Aumentar quantidade",
     "add": "Adicionar",
     "save": "Salvar",
     "saving": "Salvando",

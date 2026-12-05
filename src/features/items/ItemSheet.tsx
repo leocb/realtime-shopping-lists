@@ -8,6 +8,7 @@ import type { Place } from '../places/types';
 import { lookupBarcodeRemote } from './barcode-service';
 import { ProductCard } from './ProductCard';
 import { QuantityStepper } from './QuantityStepper';
+import { stepForUnit } from './quantity';
 import {
   UNITS,
   type Item,
@@ -110,7 +111,7 @@ export function ItemSheet({
     >
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-line bg-surface p-5 shadow-2xl shadow-black/20 sm:p-6"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[1.5rem] border border-line bg-surface p-5 shadow-2xl shadow-black/20 sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="item-sheet-title" className="text-xl font-extrabold tracking-tight">
@@ -184,6 +185,7 @@ export function ItemSheet({
               <div className="min-w-0 flex-1">
                 <QuantityStepper
                   value={quantity.value}
+                  step={stepForUnit(quantity.unit)}
                   onChange={(value) => setQuantity((current) => ({ ...current, value }))}
                 />
               </div>
@@ -191,6 +193,8 @@ export function ItemSheet({
                 className="w-28 shrink-0"
                 value={quantity.unit}
                 ariaLabel={t('items.unitLabel')}
+                menuPlacement="above"
+                menuAlign="right"
                 onChange={(unit) => setQuantity((current) => ({ ...current, unit: unit as Unit }))}
                 options={UNITS.map((unit) => ({
                   value: unit,

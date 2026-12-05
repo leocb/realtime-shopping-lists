@@ -83,7 +83,7 @@ export function JoinPage() {
 
   return (
     <section className="mx-auto w-full max-w-md py-12">
-      <div className="rounded-[2rem] border border-line bg-surface p-6 text-center shadow-xl shadow-black/5">
+      <div className="rounded-[1.5rem] border border-line bg-surface p-6 text-center shadow-xl shadow-black/5">
         <span
           className="mx-auto grid size-20 place-items-center rounded-3xl bg-accent-soft text-4xl"
           aria-hidden

@@ -13,9 +13,19 @@ type SelectProps = {
   onChange: (value: string) => void;
   ariaLabel: string;
   className?: string;
+  menuPlacement?: 'below' | 'above';
+  menuAlign?: 'left' | 'right';
 };
 
-export function Select({ value, options, onChange, ariaLabel, className = '' }: SelectProps) {
+export function Select({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  className = '',
+  menuPlacement = 'below',
+  menuAlign = 'left',
+}: SelectProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const selected = options.find((option) => option.value === value);
@@ -35,6 +45,7 @@ export function Select({ value, options, onChange, ariaLabel, className = '' }: 
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={id}
         aria-label={ariaLabel}
         onClick={() => setOpen((current) => !current)}
         className="flex h-12 w-full items-center gap-2 rounded-2xl border border-line bg-surface-2 px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface"
@@ -55,7 +66,9 @@ export function Select({ value, options, onChange, ariaLabel, className = '' }: 
             id={id}
             role="listbox"
             aria-label={ariaLabel}
-            className="absolute left-0 top-full z-[66] mt-2 max-h-64 w-full min-w-56 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-2xl shadow-black/20 backdrop-blur-2xl"
+            className={`absolute z-[66] max-h-64 w-full min-w-56 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 shadow-2xl shadow-black/20 backdrop-blur-2xl ${
+              menuPlacement === 'above' ? 'bottom-full mb-2' : 'top-full mt-2'
+            } ${menuAlign === 'right' ? 'right-0' : 'left-0'}`}
           >
             {options.map((option) => (
               <li key={option.value} role="option" aria-selected={option.value === value}>

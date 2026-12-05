@@ -61,7 +61,7 @@ export function EmojiField({
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('places.chooseEmoji')}
-                className="w-full max-w-sm rounded-[2rem] border border-line bg-surface p-5 shadow-2xl"
+                className="w-full max-w-sm rounded-[1.5rem] border border-line bg-surface p-5 shadow-2xl"
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className="flex items-center justify-between gap-3">

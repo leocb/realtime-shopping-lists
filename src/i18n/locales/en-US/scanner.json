@@ -17,6 +17,19 @@
     "dailyValue": "% daily value",
     "nutriScore": "Nutri-Score",
     "nova": "NOVA",
+    "nutriScoreGrades": {
+      "a": "Excellent",
+      "b": "Good",
+      "c": "Fair",
+      "d": "Poor",
+      "e": "Bad"
+    },
+    "novaGroups": {
+      "1": "Unprocessed",
+      "2": "Culinary ingredient",
+      "3": "Processed",
+      "4": "Ultra-processed"
+    },
     "allergens": "Allergens",
     "ingredients": "Ingredients",
     "nutrition": "Nutrition per 100 g",

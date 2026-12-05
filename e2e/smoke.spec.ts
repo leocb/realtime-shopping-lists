@@ -175,12 +175,15 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) =
     .getByRole('listbox', { name: 'Isle' })
     .getByRole('button', { name: /Produce/ })
     .click();
-  await sheet.getByLabel('Quantity').fill('2');
+  await sheet.getByRole('spinbutton', { name: 'Quantity' }).fill('2');
   await sheet.getByLabel('Unit').click();
   await sheet
     .getByRole('listbox', { name: 'Unit' })
     .getByRole('button', { name: 'L', exact: true })
     .click();
+  await sheet.getByRole('button', { name: 'Increase quantity' }).click();
+  await expect(sheet.getByRole('spinbutton', { name: 'Quantity' })).toHaveValue('2.1');
+  await sheet.getByRole('spinbutton', { name: 'Quantity' }).fill('2');
   await sheet.getByRole('button', { name: 'Add', exact: true }).click();
 
   await expect(page.getByText('Item added.')).toBeVisible();

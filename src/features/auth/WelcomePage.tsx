@@ -79,7 +79,7 @@ export function WelcomePage() {
 
   return (
     <section className="flex flex-1 items-center justify-center py-6">
-      <div className="w-full max-w-md rounded-[2rem] border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
+      <div className="w-full max-w-md rounded-[1.5rem] border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
         <div className="flex flex-col items-center text-center">
           <img src="/logo.svg?v=3" alt="" width={64} height={64} className="rounded-2xl" />
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight">{t('app.name')}</h1>

@@ -121,7 +121,7 @@ export function QuantityStepper({
         type="number"
         inputMode="decimal"
         min={0}
-        step="any"
+        step={step}
         value={value}
         onChange={(event) => {
           const next = Number(event.target.value);

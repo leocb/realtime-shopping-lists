@@ -3,43 +3,44 @@ import { useTranslation } from 'react-i18next';
 import { dailyValuePercent } from './nutrition';
 import type { ProductInfo } from './types';
 
-const NUTRI_SCORE_GRADES = ['a', 'b', 'c', 'd', 'e'];
-const NUTRI_SCORE_TONES = [
-  'bg-secondary',
-  'bg-[#7fc4b2]',
-  'bg-[#e0a72e]',
-  'bg-[#f27c38]',
-  'bg-tomato',
-];
+const NUTRI_SCORE_TONES: Record<string, string> = {
+  a: 'bg-secondary',
+  b: 'bg-[#7fc4b2]',
+  c: 'bg-[#e0a72e]',
+  d: 'bg-[#f27c38]',
+  e: 'bg-tomato',
+};
 const NOVA_TONES = ['bg-secondary', 'bg-[#7fc4b2]', 'bg-[#e0a72e]', 'bg-tomato'];
 
-function GradeBar({
+function QualityBadge({
   label,
-  value,
-  tones,
-  activeIndex,
+  grade,
+  description,
+  tone,
 }: {
   label: string;
-  value: string;
-  tones: string[];
-  activeIndex: number;
+  grade: string;
+  description: string;
+  tone: string;
 }) {
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs font-semibold text-muted">{label}</span>
-        <span className="text-xs font-extrabold">{value}</span>
-      </div>
-      <div role="img" aria-label={`${label}: ${value}`} className="mt-1.5 flex gap-1">
-        {tones.map((tone, index) => (
-          <span
-            key={tone + index}
-            className={`h-1.5 flex-1 rounded-full transition-colors ${
-              index <= activeIndex ? tone : 'bg-ink/10'
-            }`}
-          />
-        ))}
-      </div>
+    <div
+      role="group"
+      aria-label={`${label}: ${grade}, ${description}`}
+      className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-2 py-1.5"
+    >
+      <span
+        className={`grid size-7 shrink-0 place-items-center rounded-lg text-sm font-extrabold text-[#101719] ${tone}`}
+        aria-hidden
+      >
+        {grade}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[0.6rem] font-bold uppercase tracking-wider text-muted">
+          {label}
+        </span>
+        <span className="block truncate text-xs font-bold">{description}</span>
+      </span>
     </div>
   );
 }
@@ -48,18 +49,17 @@ export function ProductCard({ product }: { product: ProductInfo }) {
   const { t } = useTranslation();
 
   const grade = product.nutriScore?.toLowerCase() ?? '';
-  const gradeIndex = NUTRI_SCORE_GRADES.indexOf(grade);
-  const novaIndex = product.novaGroup ? Math.min(3, Math.max(0, product.novaGroup - 1)) : -1;
+  const novaGroup = product.novaGroup;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface-2">
-      <div className="grid grid-cols-[7.5rem_1fr] sm:grid-cols-[9.5rem_1fr]">
-        <div className="relative min-h-36 border-r border-line bg-surface">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="grid grid-cols-[9rem_1fr] sm:grid-cols-[11rem_1fr]">
+        <div className="relative min-h-44 border-r border-line bg-surface">
           {product.imageUrl ? (
             <img
               src={product.imageUrl}
               alt=""
-              className="absolute inset-0 h-full w-full object-contain p-2"
+              className="absolute inset-0 h-full w-full object-contain"
             />
           ) : (
             <span className="grid h-full place-items-center text-muted" aria-hidden>
@@ -79,21 +79,21 @@ export function ProductCard({ product }: { product: ProductInfo }) {
             </p>
           ) : null}
 
-          {gradeIndex >= 0 ? (
-            <GradeBar
+          {grade in NUTRI_SCORE_TONES ? (
+            <QualityBadge
               label={t('scanner.nutriScore')}
-              value={grade.toUpperCase()}
-              tones={NUTRI_SCORE_TONES}
-              activeIndex={gradeIndex}
+              grade={grade.toUpperCase()}
+              description={t(`scanner.nutriScoreGrades.${grade}`)}
+              tone={NUTRI_SCORE_TONES[grade]}
             />
           ) : null}
 
-          {novaIndex >= 0 ? (
-            <GradeBar
+          {novaGroup && novaGroup >= 1 && novaGroup <= 4 ? (
+            <QualityBadge
               label={t('scanner.nova')}
-              value={String(product.novaGroup)}
-              tones={NOVA_TONES}
-              activeIndex={novaIndex}
+              grade={String(novaGroup)}
+              description={t(`scanner.novaGroups.${novaGroup}`)}
+              tone={NOVA_TONES[novaGroup - 1]}
             />
           ) : null}
         </div>
