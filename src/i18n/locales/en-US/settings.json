@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "title": "Settings",
+    "profileTitle": "Profile",
+    "appearanceTitle": "Appearance",
+    "languageTitle": "Language",
+    "accountTitle": "Account",
+    "emailLabel": "Email",
+    "signedInAs": "Signed in as {{email}}",
+    "deleteTitle": "Delete account",
+    "deleteBody": "This removes your profile, your lists and your access to shared lists. It cannot be undone.",
+    "deleteAction": "Delete account",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmBody": "Everything you created will be deleted. Lists you shared will be copied for their members first.",
+    "deleteTypeLabel": "Type DELETE to confirm",
+    "deleteKeyword": "DELETE",
+    "deleteConfirmAction": "Delete forever",
+    "deleteFailed": "We could not delete your account. Try again."
+  }
+}

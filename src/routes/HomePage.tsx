@@ -1,19 +1,24 @@
+import { ClipboardList } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../features/auth/auth-context';
+import { useProfileName } from '../features/profile/use-profile-name';
 
 export function HomePage() {
   const { t } = useTranslation();
+  const { profile, user } = useAuth();
+  const name = useProfileName(profile, user);
 
   return (
-    <section className="flex flex-1 flex-col items-center justify-center py-16 text-center">
-      <img
-        src="/logo.svg"
-        alt=""
-        width={112}
-        height={112}
-        className="rounded-[2rem] shadow-lg shadow-accent/20"
-      />
-      <h1 className="mt-8 text-4xl font-extrabold tracking-tight sm:text-5xl">{t('app.name')}</h1>
-      <p className="mt-4 max-w-sm text-base text-muted">{t('app.tagline')}</p>
+    <section className="flex flex-col gap-6 py-8">
+      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+        {t('home.greeting', { name })}
+      </h1>
+
+      <div className="rounded-[var(--radius-card)] border border-line bg-surface p-10 text-center shadow-sm">
+        <ClipboardList size={40} className="mx-auto text-accent" aria-hidden />
+        <p className="mt-4 text-lg font-bold">{t('home.emptyTitle')}</p>
+        <p className="mt-2 text-sm text-muted">{t('home.emptyBody')}</p>
+      </div>
     </section>
   );
 }

@@ -1,0 +1,58 @@
+export type AppErrorCode =
+  | 'invalid_email'
+  | 'invalid_credential'
+  | 'email_in_use'
+  | 'weak_password'
+  | 'too_many_requests'
+  | 'network'
+  | 'popup_closed'
+  | 'operation_not_allowed'
+  | 'requires_recent_login'
+  | 'expired_action'
+  | 'invalid_action'
+  | 'name_required'
+  | 'name_too_long'
+  | 'photo_too_large'
+  | 'upload_failed'
+  | 'delete_failed'
+  | 'unknown';
+
+export class AppError extends Error {
+  readonly code: AppErrorCode;
+
+  constructor(code: AppErrorCode) {
+    super(code);
+    this.name = 'AppError';
+    this.code = code;
+  }
+}
+
+const FIREBASE_CODE_MAP: Record<string, AppErrorCode> = {
+  'auth/invalid-email': 'invalid_email',
+  'auth/invalid-credential': 'invalid_credential',
+  'auth/wrong-password': 'invalid_credential',
+  'auth/user-not-found': 'invalid_credential',
+  'auth/email-already-in-use': 'email_in_use',
+  'auth/weak-password': 'weak_password',
+  'auth/too-many-requests': 'too_many_requests',
+  'auth/network-request-failed': 'network',
+  'auth/popup-closed-by-user': 'popup_closed',
+  'auth/cancelled-popup-request': 'popup_closed',
+  'auth/operation-not-allowed': 'operation_not_allowed',
+  'auth/requires-recent-login': 'requires_recent_login',
+  'auth/expired-action-code': 'expired_action',
+  'auth/invalid-action-code': 'invalid_action',
+};
+
+export function toAppError(error: unknown): AppError {
+  if (error instanceof AppError) return error;
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
+  if (typeof code === 'string' && code in FIREBASE_CODE_MAP) {
+    return new AppError(FIREBASE_CODE_MAP[code] as AppErrorCode);
+  }
+  return new AppError('unknown');
+}
+
+export function errorMessageKey(code: AppErrorCode): string {
+  return code === 'unknown' ? 'errors.generic' : `errors.codes.${code}`;
+}

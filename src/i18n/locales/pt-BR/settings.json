@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "title": "Configurações",
+    "profileTitle": "Perfil",
+    "appearanceTitle": "Aparência",
+    "languageTitle": "Idioma",
+    "accountTitle": "Conta",
+    "emailLabel": "E-mail",
+    "signedInAs": "Conectado como {{email}}",
+    "deleteTitle": "Excluir conta",
+    "deleteBody": "Isso remove seu perfil, suas listas e seu acesso às listas compartilhadas. Não pode ser desfeito.",
+    "deleteAction": "Excluir conta",
+    "deleteConfirmTitle": "Excluir sua conta?",
+    "deleteConfirmBody": "Tudo o que você criou será excluído. As listas que você compartilhou serão copiadas para os membros antes.",
+    "deleteTypeLabel": "Digite DELETE para confirmar",
+    "deleteKeyword": "DELETE",
+    "deleteConfirmAction": "Excluir para sempre",
+    "deleteFailed": "Não conseguimos excluir sua conta. Tente de novo."
+  }
+}

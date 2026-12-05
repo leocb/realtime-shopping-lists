@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import enUS from './locales/en-US/common.json';
-import ptBR from './locales/pt-BR/common.json';
+import enUSAuth from './locales/en-US/auth.json';
+import enUSCommon from './locales/en-US/common.json';
+import enUSErrors from './locales/en-US/errors.json';
+import enUSHome from './locales/en-US/home.json';
+import enUSSettings from './locales/en-US/settings.json';
+import ptBRAuth from './locales/pt-BR/auth.json';
+import ptBRCommon from './locales/pt-BR/common.json';
+import ptBRErrors from './locales/pt-BR/errors.json';
+import ptBRHome from './locales/pt-BR/home.json';
+import ptBRSettings from './locales/pt-BR/settings.json';
 
 function flatten(value: unknown, prefix = ''): Map<string, string> {
   const result = new Map<string, string>();
@@ -19,23 +27,28 @@ function flatten(value: unknown, prefix = ''): Map<string, string> {
   return result;
 }
 
-const en = flatten(enUS);
-const pt = flatten(ptBR);
+const files = [
+  ['common', flatten(enUSCommon), flatten(ptBRCommon)],
+  ['auth', flatten(enUSAuth), flatten(ptBRAuth)],
+  ['settings', flatten(enUSSettings), flatten(ptBRSettings)],
+  ['home', flatten(enUSHome), flatten(ptBRHome)],
+  ['errors', flatten(enUSErrors), flatten(ptBRErrors)],
+] as const;
 
 describe('locale files', () => {
-  it('have identical keys', () => {
+  it.each(files)('%s has identical keys', (_name, en, pt) => {
     expect([...pt.keys()].sort()).toEqual([...en.keys()].sort());
   });
 
-  it('never use an em dash', () => {
+  it.each(files)('%s never uses an em dash', (_name, en, pt) => {
     for (const [key, value] of [...en, ...pt]) {
-      expect(value, key).not.toContain('\u2014');
+      expect(value, `${_name}.${key}`).not.toContain('\u2014');
     }
   });
 
-  it('never ship empty strings', () => {
+  it.each(files)('%s never ships empty strings', (_name, en, pt) => {
     for (const [key, value] of [...en, ...pt]) {
-      expect(value.trim(), key).not.toBe('');
+      expect(value.trim(), `${_name}.${key}`).not.toBe('');
     }
   });
 });

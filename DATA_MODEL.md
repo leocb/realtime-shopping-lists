@@ -22,6 +22,8 @@ Firestore is the source of truth. Timestamps are `Timestamp`. Units are `ml | l 
 
 Server-only. Client may write, never read. Holds `openRouterKey` and `barcodeReportKey` as strings. Functions only.
 
+Auth users live in Identity Platform. Provisioning Auth on a fresh project requires Blaze billing, but sign-ins themselves stay inside the free quota.
+
 ### `places/{placeId}`
 
 | Field                    | Type      | Notes                                                                                                       |
@@ -47,10 +49,14 @@ Places are readable by any authenticated user because lists can reference a plac
 
 There is no archive field on the list. Archiving is personal and lives on membership.
 
-### `lists/{listId}/members/{uid}`
+### `memberships/{uid}_{listId}`
+
+Top level so the home screen can query every list of a user without knowing list IDs.
 
 | Field                     | Type                | Notes                                      |
 | ------------------------- | ------------------- | ------------------------------------------ |
+| `uid`                     | string              |                                            |
+| `listId`                  | string              |                                            |
 | `role`                    | `owner` \| `member` | One owner per list.                        |
 | `displayName`, `photoUrl` | string              | Snapshot for the members screen.           |
 | `joinedAt`                | Timestamp           |                                            |
@@ -58,7 +64,7 @@ There is no archive field on the list. Archiving is personal and lives on member
 | `archivedAt`              | Timestamp \| null   | Personal archive.                          |
 | `muted`                   | boolean             | Unsubscribed from push for this list.      |
 
-The home screen orders lists by the caller's `lastUsedAt` descending. Archived lists live in a separate tab and send no notifications.
+The home screen orders memberships by `lastUsedAt` descending (`where uid == me`). The members screen queries `where listId == id`. Archived lists live in a separate tab and send no notifications.
 
 ### `items/{itemId}`
 
@@ -132,19 +138,19 @@ Reports are readable by members, writable only by Functions.
 
 ## Access rules
 
-| Collection                       | Read          | Write                                         |
-| -------------------------------- | ------------- | --------------------------------------------- |
-| `users`                          | self          | self, validated fields                        |
-| `userSecrets`                    | never         | self                                          |
-| `places`                         | authenticated | owner                                         |
-| `lists`                          | members       | owner via callables, membership via callables |
-| `members`                        | list members  | Functions only                                |
-| `items`                          | list members  | list members                                  |
-| `listProducts`                   | list members  | list members                                  |
-| `reports`                        | list members  | Functions only                                |
-| `invites`                        | never         | Functions only                                |
-| `presence`, `digests`, `devices` | self          | self, Functions may write digests             |
-| everything else                  | never         | never                                         |
+| Collection                       | Read                 | Write                                         |
+| -------------------------------- | -------------------- | --------------------------------------------- |
+| `users`                          | self                 | self, validated fields                        |
+| `userSecrets`                    | never                | self                                          |
+| `places`                         | authenticated        | owner                                         |
+| `lists`                          | members              | owner via callables, membership via callables |
+| `memberships`                    | self or list members | Functions only                                |
+| `items`                          | list members         | list members                                  |
+| `listProducts`                   | list members         | list members                                  |
+| `reports`                        | list members         | Functions only                                |
+| `invites`                        | never                | Functions only                                |
+| `presence`, `digests`, `devices` | self                 | self, Functions may write digests             |
+| everything else                  | never                | never                                         |
 
 Membership checks in rules use `exists()` on the member document. Callables run with the Admin SDK and re-check authorization themselves.
 
@@ -238,6 +244,7 @@ Deleting a list checks whether its place is referenced by any other list. If not
 - `listProducts`: `(listId, lastUsedAt desc)`.
 - `reports`: `(listId, createdAt desc)`.
 - `lists`: `(ownerId)`.
-- `members`: `(lastUsedAt desc)` for the home screen.
+- `memberships`: `(uid, lastUsedAt desc)` for the home screen, `(listId)` for the members screen.
+- `lists`: `(ownerId)`, `(placeId)` for the unused-place check.
 - `invites`: `(expiresAt)` for the cleanup sweep.
 - `items`: `(createdBy)` and `(boughtBy)` for the account deletion sweep.

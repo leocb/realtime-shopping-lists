@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { auth } from '../lib/firebase';
 import {
   readStoredTheme,
   systemTheme,
@@ -29,6 +30,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setTheme = (next: Theme) => {
     window.localStorage.setItem(THEME_STORAGE_KEY, next);
     setThemeState(next);
+    if (auth.currentUser) {
+      void import('../features/profile/preferences').then(({ persistPreference }) =>
+        persistPreference({ theme: next }),
+      );
+    }
   };
 
   const value = useMemo(() => ({ theme, resolved, setTheme }), [theme, resolved]);

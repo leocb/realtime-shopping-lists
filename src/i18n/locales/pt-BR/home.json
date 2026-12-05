@@ -1,0 +1,7 @@
+{
+  "home": {
+    "greeting": "Olá, {{name}}",
+    "emptyTitle": "Nenhuma lista ainda",
+    "emptyBody": "Quando você criar sua primeira lista, ela vai aparecer aqui."
+  }
+}

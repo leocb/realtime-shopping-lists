@@ -1,13 +1,25 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import enUS from './locales/en-US/common.json';
-import ptBR from './locales/pt-BR/common.json';
+import { auth } from '../lib/firebase';
+import enUSAuth from './locales/en-US/auth.json';
+import enUSCommon from './locales/en-US/common.json';
+import enUSErrors from './locales/en-US/errors.json';
+import enUSHome from './locales/en-US/home.json';
+import enUSSettings from './locales/en-US/settings.json';
+import ptBRAuth from './locales/pt-BR/auth.json';
+import ptBRCommon from './locales/pt-BR/common.json';
+import ptBRErrors from './locales/pt-BR/errors.json';
+import ptBRHome from './locales/pt-BR/home.json';
+import ptBRSettings from './locales/pt-BR/settings.json';
 
 export const SUPPORTED_LOCALES = ['en-US', 'pt-BR'] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en-US';
 export const LOCALE_STORAGE_KEY = 'shopping-lists.locale';
+
+const enUS = { ...enUSCommon, ...enUSAuth, ...enUSSettings, ...enUSHome, ...enUSErrors };
+const ptBR = { ...ptBRCommon, ...ptBRAuth, ...ptBRSettings, ...ptBRHome, ...ptBRErrors };
 
 export function isLocale(value: string | null | undefined): value is Locale {
   return value === 'en-US' || value === 'pt-BR';
@@ -43,6 +55,11 @@ export async function changeLocale(locale: Locale): Promise<void> {
   window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   document.documentElement.lang = locale;
   document.title = i18n.t('app.name');
+  if (auth.currentUser) {
+    void import('../features/profile/preferences').then(({ persistPreference }) =>
+      persistPreference({ locale }),
+    );
+  }
 }
 
 export default i18n;

@@ -1,5 +1,10 @@
 # Plan
 
+## Status
+
+- M0 done.
+- M1 done and verified against the emulators. Production provisioning is waiting on Blaze billing and the Google provider setup.
+
 Milestones are sequential. Each one lands with docs, tests, lint, typecheck and build green, and a commit that references it.
 
 ## M0 Foundation
@@ -103,7 +108,7 @@ Acceptance:
 
 ## Blockers and human steps
 
-- Firebase project creation and Blaze upgrade need the owner's Google login and billing.
+- Blaze billing must be enabled in the Firebase console. Without it, Identity Platform refuses to provision Auth and Cloud Storage cannot create a bucket. Everything else is built against the emulators.
 - OAuth consent screen and Google provider configuration in the Firebase console.
 - Cloudflare Pages project, custom domain and secrets.
 - A real OpenRouter key and receipt photos for a production smoke test of pricing.

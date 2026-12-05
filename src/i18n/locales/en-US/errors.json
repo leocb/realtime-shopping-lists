@@ -1,0 +1,23 @@
+{
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "codes": {
+      "invalid_email": "That email does not look right.",
+      "invalid_credential": "Email or password is incorrect.",
+      "email_in_use": "That email already has an account.",
+      "weak_password": "Use at least 8 characters.",
+      "too_many_requests": "Too many attempts. Wait a moment and try again.",
+      "network": "Check your connection and try again.",
+      "popup_closed": "Sign in was cancelled.",
+      "operation_not_allowed": "This sign in method is off right now.",
+      "requires_recent_login": "Sign in again to continue.",
+      "expired_action": "That link has expired. Ask for a new one.",
+      "invalid_action": "That link is not valid anymore.",
+      "name_required": "Add your name.",
+      "name_too_long": "Keep your name under 60 characters.",
+      "photo_too_large": "That photo is too large. Try a smaller one.",
+      "upload_failed": "We could not save your photo. Try again.",
+      "delete_failed": "We could not delete your account. Try again."
+    }
+  }
+}

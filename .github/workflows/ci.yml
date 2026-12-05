@@ -23,6 +23,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+      - run: npm run build:functions
       - run: npm run build
 
   e2e:
@@ -35,6 +36,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm install --global firebase-tools@15
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4

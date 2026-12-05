@@ -10,7 +10,7 @@ flowchart LR
     SPA --> SDK
   end
 
-  subgraph Firebase["Firebase project (us-east1)"]
+  subgraph Firebase["Firebase project (southamerica-east1)"]
     AUTH["Auth<br/>email + Google"]
     DB[("Firestore<br/>source of truth")]
     STORAGE[("Storage<br/>avatars, temp receipts")]
@@ -38,13 +38,16 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 ## Hosting
 
+- Firebase project `realtime-shopping-lists`, Firestore and Cloud Functions in **São Paulo (`southamerica-east1`)**.
 - Cloudflare Pages, production branch `main`, build command `npm run build`, output `dist`.
 - Custom domain `listas.leobottaro.com` with automatic TLS.
 - `public/_redirects` contains `/* /index.html 200` for client-side routing.
 - `public/_headers` sets immutable caching for hashed assets and `no-cache` for `index.html`, `sw.js` and the manifest.
 - Environment variables live in Cloudflare Pages project settings for production and in `.env.local` locally. No secrets are committed.
 - Firebase Auth authorized domains must include `listas.leobottaro.com`, `localhost` and the Pages preview domain `*.pages.dev`.
-- Deploying is documented in `npm run setup:wizard` output. CI builds every push; deploy happens through Cloudflare Pages Git integration.
+- **Blaze billing is required** to provision Identity Platform (Auth) and Cloud Storage on a new project. Auth and Firestore stay inside the free quota afterwards. Until billing is enabled, local development uses the emulators only.
+- CI builds every push; deploy happens through Cloudflare Pages Git integration with the `VITE_*` variables set in the Pages project.
+- Cloud Functions only accept browser calls from `https://listas.leobottaro.com` and `http://localhost:5173` (CORS allowlist in `functions/src/index.ts`).
 
 ## Frontend
 
@@ -71,7 +74,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 ## Cloud Functions
 
-Region `us-east1`, Node 22, gen2.
+Region `southamerica-east1`, Node 22, gen2.
 
 | Function             | Type                    | Purpose                                                                                             |
 | -------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
@@ -89,6 +92,7 @@ Region `us-east1`, Node 22, gen2.
 | `sweepNotifications` | scheduled, every minute | Flushes grouped push digests when the recipient is away or inactive.                                |
 | `sweepInvites`       | scheduled, hourly       | Deletes expired invite documents.                                                                   |
 | `sweepReceipts`      | scheduled, daily        | Deletes orphaned receipt photos older than one hour.                                                |
+| `health`             | HTTP                    | Readiness probe used by Playwright and uptime checks.                                               |
 
 ## Presence and notifications
 
@@ -171,7 +175,9 @@ The user supplies their own OpenRouter key in settings. It is written to `userSe
 
 ## Environments and CI
 
-- `npm run dev` runs against the Firebase Emulator Suite. `VITE_USE_EMULATORS=1` is the default in `.env.example`.
+- `npm run dev` runs against the Firebase Emulator Suite. `.env.development` (committed, demo values only) points the app at the emulators with project `demo-listas`.
+- `npm run emulators` builds the functions and starts Auth, Firestore, Storage, Functions and the Emulator UI.
+- Production values live only in the Cloudflare Pages build environment.
 - GitHub Actions runs `lint`, `typecheck`, `test`, `build` and Playwright against emulators on every push and pull request.
 - No production credentials exist in CI. Cloudflare Pages builds production from `main`.
 

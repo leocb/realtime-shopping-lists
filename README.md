@@ -49,7 +49,9 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app runs against the Firebase Emulator Suite by default in development. See `.env.example` for the full list of variables.
+The app runs against the Firebase Emulator Suite by default in development, using the committed demo values in `.env.development` (project `demo-listas`). See `.env.example` for the full list of production variables.
+
+Firebase project `realtime-shopping-lists` lives in São Paulo (`southamerica-east1`). Blaze billing is still required once, in the Firebase console, to provision Auth and Cloud Storage.
 
 ```bash
 npm run emulators   # Firebase Auth, Firestore, Storage and UI on :4000
