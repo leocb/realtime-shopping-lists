@@ -81,7 +81,7 @@ export function WelcomePage() {
     <section className="flex flex-1 items-center justify-center py-6">
       <div className="w-full max-w-md rounded-[2rem] border border-line bg-surface p-6 shadow-xl shadow-black/5 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <img src="/logo.svg?v=2" alt="" width={64} height={64} className="rounded-2xl" />
+          <img src="/logo.svg?v=3" alt="" width={64} height={64} className="rounded-2xl" />
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight">{t('app.name')}</h1>
           <p className="mt-1 text-sm text-muted">{t('app.tagline')}</p>
         </div>
@@ -174,7 +174,7 @@ export function WelcomePage() {
         {errorCode ? (
           <p
             role="alert"
-            className="mt-5 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato"
+            className="mt-5 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
           >
             {t(errorMessageKey(errorCode))}
           </p>

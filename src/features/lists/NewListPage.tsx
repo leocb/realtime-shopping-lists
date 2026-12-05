@@ -232,7 +232,7 @@ export function NewListPage() {
                           setIsles((current) => current.filter((item) => item.id !== isle.id))
                         }
                         aria-label={t('places.deleteIsle')}
-                        className="grid size-11 place-items-center rounded-2xl text-tomato hover:bg-surface-2"
+                        className="grid size-11 place-items-center rounded-2xl text-tomato-strong hover:bg-surface-2"
                       >
                         <Trash2 size={16} aria-hidden />
                       </button>
@@ -251,7 +251,7 @@ export function NewListPage() {
         {error ? (
           <p
             role="alert"
-            className="rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato"
+            className="rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
           >
             {error}
           </p>

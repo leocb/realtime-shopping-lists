@@ -83,7 +83,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
         {failed ? (
           <p
             role="alert"
-            className="mt-4 flex items-center gap-2 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato"
+            className="mt-4 flex items-center gap-2 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
           >
             <TriangleAlert size={16} aria-hidden />
             {t('settings.deleteFailed')}

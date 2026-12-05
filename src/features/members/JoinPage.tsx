@@ -37,12 +37,12 @@ export function JoinPage() {
   if (status === 'invalid' || !preview) {
     return (
       <section className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-        <DoorOpen size={40} className="text-tomato" aria-hidden />
+        <DoorOpen size={40} className="text-tomato-strong" aria-hidden />
         <h1 className="text-2xl font-extrabold tracking-tight">{t('join.invalidTitle')}</h1>
         <p className="max-w-sm text-sm text-muted">{t('join.invalidBody')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('join.back')}
@@ -54,12 +54,12 @@ export function JoinPage() {
   if (preview.expired) {
     return (
       <section className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-        <DoorOpen size={40} className="text-tomato" aria-hidden />
+        <DoorOpen size={40} className="text-tomato-strong" aria-hidden />
         <h1 className="text-2xl font-extrabold tracking-tight">{t('join.expiredTitle')}</h1>
         <p className="max-w-sm text-sm text-muted">{t('join.expiredBody')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('join.back')}
@@ -108,7 +108,7 @@ export function JoinPage() {
           ) : (
             <Link
               to={`/welcome?redirect=${encodeURIComponent(`/join/${token}`)}`}
-              className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
+              className="inline-flex min-h-12 items-center justify-center rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
             >
               {t('join.signIn')}
             </Link>

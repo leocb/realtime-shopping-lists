@@ -123,7 +123,7 @@ export function IntegrationsSection() {
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-9 px-2 text-tomato"
+                className="min-h-9 px-2 text-tomato-strong"
                 onClick={() => void removeKey()}
                 disabled={busy}
               >
@@ -164,7 +164,7 @@ export function IntegrationsSection() {
             <Button
               type="button"
               variant="ghost"
-              className="min-h-9 px-2 text-tomato"
+              className="min-h-9 px-2 text-tomato-strong"
               onClick={() => void removeAi()}
               disabled={aiBusy}
             >

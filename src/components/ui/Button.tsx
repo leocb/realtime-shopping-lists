@@ -11,10 +11,10 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-accent text-on-accent shadow-[0_14px_30px_-16px_var(--accent)] hover:bg-accent-strong disabled:opacity-60',
+    'btn-primary text-on-accent transition-[filter,background-color] hover:brightness-110 disabled:opacity-60',
   secondary: 'border border-line bg-surface text-ink backdrop-blur-xl hover:bg-surface-2',
   ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
-  danger: 'bg-tomato text-on-accent shadow-sm shadow-tomato/25 hover:opacity-90',
+  danger: 'bg-tomato-strong text-on-danger shadow-sm shadow-tomato/25 hover:opacity-90',
 };
 
 export function Button({
@@ -31,7 +31,7 @@ export function Button({
     <button
       {...props}
       disabled={disabled || loading}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold transition-transform duration-150 active:scale-[0.98] disabled:pointer-events-none ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 text-sm font-semibold transition-transform duration-150 active:scale-[0.98] disabled:pointer-events-none ${VARIANTS[variant]} ${className}`}
     >
       {loading ? (
         <LoaderCircle size={18} className="animate-spin" aria-label={t('status.loading')} />

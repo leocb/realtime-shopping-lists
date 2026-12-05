@@ -86,7 +86,7 @@ export function SettingsPage() {
         </div>
 
         <div className="mt-8 rounded-2xl border border-tomato/30 bg-tomato/5 p-4">
-          <h3 className="text-base font-bold text-tomato">{t('settings.deleteTitle')}</h3>
+          <h3 className="text-base font-bold text-tomato-strong">{t('settings.deleteTitle')}</h3>
           <p className="mt-1 text-sm text-muted">{t('settings.deleteBody')}</p>
           <Button
             type="button"

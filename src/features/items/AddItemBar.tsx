@@ -62,7 +62,7 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
   };
 
   return (
-    <div className="pwa-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/80 px-3 pt-3 backdrop-blur-2xl">
+    <div className="pwa-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/80 px-4 pt-3 backdrop-blur-2xl">
       <div className="relative mx-auto w-full max-w-3xl">
         {results.length > 0 ? (
           <ul
@@ -130,7 +130,7 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
           <button
             type="submit"
             aria-label={t('items.add')}
-            className="grid size-12 place-items-center rounded-2xl bg-accent text-on-accent shadow-sm shadow-accent/25 transition-transform active:scale-90 hover:bg-accent-strong"
+            className="btn-primary grid size-12 shrink-0 place-items-center rounded-2xl text-on-accent transition-transform active:scale-90 hover:brightness-110"
           >
             <Plus size={22} aria-hidden />
           </button>

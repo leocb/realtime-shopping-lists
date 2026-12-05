@@ -43,7 +43,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 - Live at `https://listas.leobottaro.com` and `https://realtime-shopping-lists.pages.dev`. The custom domain is a proxied CNAME to the Pages project.
 - Custom domain `listas.leobottaro.com` with automatic TLS.
 - `public/_redirects` contains `/* /index.html 200` for client-side routing.
-- PWA: manifest with id, categories, launch handler, shortcuts for New list, Archive and Settings, generated 64/192/512 icons plus a maskable icon, iOS startup images, safe-area insets, `autoUpdate` service worker with `skipWaiting`, install prompt and offline banner. Theme color is brand green in light mode and near-black in dark mode.
+- PWA: manifest with id, categories, launch handler, shortcuts for New list, Archive and Settings, generated 64/192/512 icons plus a maskable icon, iOS startup images, safe-area insets, `autoUpdate` service worker with `skipWaiting`, install prompt and offline banner. Theme color is primary `#136290` in light mode and ink `#101719` in dark mode.
 - The manifest is localized per request by a Cloudflare Pages advanced-mode worker (`public/_worker.js`, routed only for `/manifest.webmanifest`). It prefers the `?lang` query, then the `shopping-lists.locale` cookie, then `Accept-Language`. Installing shows `Shopping List` or `Lista de Compras`, with localized shortcuts. `_routes.json` keeps the worker off every other asset.
 - `public/_headers` sets immutable caching for hashed assets and `no-cache` for `index.html`, `sw.js` and the manifest.
 - Environment variables live in Cloudflare Pages project settings for production and in `.env.local` locally. No secrets are committed.

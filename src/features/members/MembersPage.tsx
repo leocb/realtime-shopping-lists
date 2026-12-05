@@ -75,7 +75,7 @@ export function MembersPage() {
         <p className="text-xl font-bold">{t('lists.notFoundTitle')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('lists.backHome')}
@@ -202,7 +202,7 @@ export function MembersPage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="min-h-9 px-2 text-tomato"
+                  className="min-h-9 px-2 text-tomato-strong"
                   onClick={() => void revoke()}
                   disabled={busy}
                 >
@@ -239,7 +239,7 @@ export function MembersPage() {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="px-2 text-tomato"
+                  className="px-2 text-tomato-strong"
                   onClick={() => setRemoveTarget(member)}
                 >
                   <Trash2 size={16} aria-hidden />

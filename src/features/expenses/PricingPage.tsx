@@ -208,7 +208,7 @@ export function PricingPage() {
                       setFiles((current) => current.filter((_, position) => position !== index))
                     }
                     aria-label={t('expenses.removePhoto')}
-                    className="absolute -right-1 -top-1 grid size-8 place-items-center rounded-full bg-tomato text-on-accent"
+                    className="absolute -right-1 -top-1 grid size-8 place-items-center rounded-full bg-tomato-strong text-on-danger"
                   >
                     <Trash2 size={14} aria-hidden />
                   </button>
@@ -321,7 +321,9 @@ export function PricingPage() {
                   </span>
                   {extraction.total > 0 &&
                   Math.abs(extraction.total - linesTotal(reviewLines)) / extraction.total > 0.02 ? (
-                    <span className="font-semibold text-tomato">{t('expenses.mismatch')}</span>
+                    <span className="font-semibold text-tomato-strong">
+                      {t('expenses.mismatch')}
+                    </span>
                   ) : null}
                 </div>
               ) : null}

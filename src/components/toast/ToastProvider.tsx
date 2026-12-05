@@ -12,7 +12,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((message: string) => {
     const id = ++counter.current;
-    setToasts((previous) => [...previous.slice(-2), { id, message }]);
+    setToasts((previous) =>
+      previous.some((toast) => toast.message === message)
+        ? previous
+        : [...previous.slice(-2), { id, message }],
+    );
     window.setTimeout(() => {
       setToasts((previous) => previous.filter((toast) => toast.id !== id));
     }, 4200);
@@ -25,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4"
       >
         {toasts.map((toast) => (
           <div

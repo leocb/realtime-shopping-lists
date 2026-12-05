@@ -66,19 +66,19 @@ export default {
         name: copy.shortcuts.newList,
         short_name: copy.shortcuts.newList,
         url: '/lists/new',
-        icons: [{ src: '/pwa-192x192.png?v=2', sizes: '192x192', type: 'image/png' }],
+        icons: [{ src: '/pwa-192x192.png?v=3', sizes: '192x192', type: 'image/png' }],
       },
       {
         name: copy.shortcuts.archive,
         short_name: copy.shortcuts.archive,
         url: '/archive',
-        icons: [{ src: '/pwa-192x192.png?v=2', sizes: '192x192', type: 'image/png' }],
+        icons: [{ src: '/pwa-192x192.png?v=3', sizes: '192x192', type: 'image/png' }],
       },
       {
         name: copy.shortcuts.settings,
         short_name: copy.shortcuts.settings,
         url: '/settings',
-        icons: [{ src: '/pwa-192x192.png?v=2', sizes: '192x192', type: 'image/png' }],
+        icons: [{ src: '/pwa-192x192.png?v=3', sizes: '192x192', type: 'image/png' }],
       },
     ];
 

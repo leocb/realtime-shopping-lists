@@ -204,7 +204,7 @@ export function ItemSheet({
         {error ? (
           <p
             role="alert"
-            className="mt-4 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato"
+            className="mt-4 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
           >
             {error === 'name_required'
               ? t('items.nameRequired')
@@ -216,7 +216,7 @@ export function ItemSheet({
 
         <div className="mt-6 flex items-center gap-2">
           {item && onDelete ? (
-            <Button type="button" variant="ghost" className="text-tomato" onClick={onDelete}>
+            <Button type="button" variant="ghost" className="text-tomato-strong" onClick={onDelete}>
               <Trash2 size={16} aria-hidden />
               {t('items.delete')}
             </Button>

@@ -5,13 +5,13 @@ import type { ProductInfo } from './types';
 
 const NUTRI_SCORE_GRADES = ['a', 'b', 'c', 'd', 'e'];
 const NUTRI_SCORE_TONES = [
-  'bg-[#1f7a33]',
-  'bg-[#57c96f]',
-  'bg-[#eaa900]',
-  'bg-[#f08c1a]',
-  'bg-[#d93a42]',
+  'bg-secondary',
+  'bg-[#7fc4b2]',
+  'bg-[#e0a72e]',
+  'bg-[#f27c38]',
+  'bg-tomato',
 ];
-const NOVA_TONES = ['bg-[#1f7a33]', 'bg-[#57c96f]', 'bg-[#eaa900]', 'bg-[#d93a42]'];
+const NOVA_TONES = ['bg-secondary', 'bg-[#7fc4b2]', 'bg-[#e0a72e]', 'bg-tomato'];
 
 function GradeBar({
   label,

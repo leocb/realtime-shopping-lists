@@ -119,7 +119,7 @@ export function EmojiField({
                         setOpen(false);
                       }
                     }}
-                    className="rounded-2xl bg-accent px-4 text-sm font-semibold text-on-accent"
+                    className="rounded-2xl btn-primary px-4 text-sm font-semibold text-on-accent"
                   >
                     {t('places.useEmoji')}
                   </button>

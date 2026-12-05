@@ -111,7 +111,7 @@ Two confirmations: the consequences written in plain language, then type DELETE.
 
 ## Visual language
 
-Liquid glass. The background is a soft mesh of green, amber and blue light behind a translucent page. Cards, bars and menus are frosted glass: translucent surfaces with a strong backdrop blur, a thin light border and a soft shadow. The header is a frosted band that keeps content readable while the mesh moves slowly behind it. Buttons are solid accent pills with a colored glow, never flat grey. Light and dark share the same structure, with the dark theme using deep green glass instead of white glass. The mesh animation stops under `prefers-reduced-motion`.
+Liquid glass. The background is a soft mesh of blue and teal light behind a translucent page on `#F6F5F4`, with `#101719` as the foreground. Primary is `#136290`, secondary is `#3EA38B`, error is `#F71735`. Cards, bars and menus are frosted glass: translucent surfaces with a strong backdrop blur, a thin light border and a soft shadow. The header is a frosted band with a thin blue to teal gradient edge that keeps content readable while the mesh moves slowly behind it. Primary buttons use a blue gradient with darker edges and a colored glow, never flat grey. Light and dark share the same structure, with the dark theme using deep ink glass instead of white glass. The mesh animation stops under `prefers-reduced-motion`.
 
 ## Motion
 

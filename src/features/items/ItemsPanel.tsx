@@ -179,7 +179,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
           spread: 55,
           startVelocity: 22,
           origin: { x: 0.5, y: 0.85 },
-          colors: ['#2f9e44', '#57c96f', '#eaa900', '#d93a42'],
+          colors: ['#136290', '#3EA38B', '#82C4BD', '#F6F5F4'],
         });
       }
     } catch {

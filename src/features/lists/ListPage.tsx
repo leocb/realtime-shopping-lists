@@ -108,7 +108,7 @@ export function ListPage() {
         <p className="text-xl font-bold">{t('lists.notFoundTitle')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('lists.backHome')}
@@ -333,7 +333,7 @@ export function ListPage() {
                     closeMenu();
                     setDeleteOpen(true);
                   }}
-                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-tomato transition-colors hover:bg-surface-2"
+                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-tomato-strong transition-colors hover:bg-surface-2"
                 >
                   <Trash2 size={16} aria-hidden />
                   {t('lists.delete')}

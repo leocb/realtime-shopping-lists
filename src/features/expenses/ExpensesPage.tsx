@@ -93,7 +93,7 @@ export function ExpensesPage() {
         </h1>
         <Link
           to={`/lists/${card.list.id}/pricing`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-on-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-4 text-sm font-semibold text-on-accent"
         >
           <ReceiptText size={16} aria-hidden />
           {t('expenses.newReport')}
@@ -134,7 +134,7 @@ export function ExpensesPage() {
                 </div>
 
                 {report.mismatch ? (
-                  <p className="mt-2 text-xs font-semibold text-tomato">{t('expenses.mismatch')}</p>
+                  <p className="mt-2 text-xs font-semibold text-tomato-strong">{t('expenses.mismatch')}</p>
                 ) : null}
 
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">

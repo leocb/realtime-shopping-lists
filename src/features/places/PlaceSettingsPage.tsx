@@ -66,7 +66,7 @@ function IsleRow({ isle, index, total, disabled, onChange, onMove, onDelete }: I
         disabled={disabled}
         onClick={onDelete}
         aria-label={t('places.deleteIsle')}
-        className="grid size-11 place-items-center rounded-xl text-tomato hover:bg-surface-2 disabled:opacity-40"
+        className="grid size-11 place-items-center rounded-xl text-tomato-strong hover:bg-surface-2 disabled:opacity-40"
       >
         <Trash2 size={16} aria-hidden />
       </button>
@@ -116,7 +116,7 @@ export function PlaceSettingsPage() {
         <p className="text-xl font-bold">{t('places.notFound')}</p>
         <Link
           to="/"
-          className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-accent px-5 text-sm font-semibold text-on-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
         >
           <ArrowLeft size={16} aria-hidden />
           {t('lists.backHome')}
@@ -286,7 +286,7 @@ export function PlaceSettingsPage() {
         {error ? (
           <p
             role="alert"
-            className="rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato"
+            className="rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
           >
             {error}
           </p>

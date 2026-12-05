@@ -95,7 +95,7 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
               }}
               aria-label={t('auth.removePhoto')}
               title={t('auth.removePhoto')}
-              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface-2 text-tomato transition-colors hover:bg-surface"
+              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface-2 text-tomato-strong transition-colors hover:bg-surface"
             >
               <Trash2 size={17} aria-hidden />
             </button>
@@ -127,7 +127,7 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
       {errorCode ? (
         <p
           role="alert"
-          className="rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato"
+          className="rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
         >
           {t(errorMessageKey(errorCode))}
         </p>
