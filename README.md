@@ -1,0 +1,70 @@
+# Shopping Lists
+
+Realtime collaborative shopping lists PWA. Built with React and Firebase, hosted on Cloudflare Pages at [listas.leobottaro.com](https://listas.leobottaro.com).
+
+Two people can shop the same list at the same time, scan a barcode to add a product, mark items as bought, and price a shopping session from photos of the receipt.
+
+## Features
+
+- Sign in with Google or email and password (verification and password reset included).
+- Profile with display name and photo.
+- Multiple lists, sorted by your own last use.
+- Optional sharing through invite links valid for 7 days, multi use, revocable.
+- Realtime collaboration: items, quantities and purchases update live for every member.
+- Places (supermarkets, stores) with isles you order by drag and drop. A place is required, so isle order is shared by every list using it.
+- Any emoji as an isle icon, with a curated picker and full keyboard emoji input.
+- Item quantity with units (ml, L, g, kg, unit, pack, dozen).
+- Fuzzy suggestions from products previously added or bought in that list, including data captured from barcode scans.
+- Buy button with buyer attribution. Purchases move to the History section, grouped per day and per one-hour session.
+- Barcode scanning with Open Food Facts (no key needed) and a user-configured BarcodeReport fallback (own key). Product details include Nutri-Score, NOVA, allergens, ingredients and nutrition.
+- Session pricing: send receipt photos to `deepseek/deepseek-v4.1-flash-1017` through your own OpenRouter key and get an editable expense report per session.
+- Grouped push notifications when you are away or inactive for 10 minutes, with per-list unsubscribe.
+- Light and dark themes, English (US) and Brazilian Portuguese.
+- Installable PWA with offline reads and writes.
+- Full account deletion, including shared-list cleanup and snapshot copies for members.
+- Every destructive action is confirmed. Every user action is acknowledged with animation. `prefers-reduced-motion` is respected.
+
+## Stack
+
+React 19, TypeScript, Vite, Tailwind CSS 4, React Router, i18next, Firebase (Auth, Firestore, Storage, Cloud Functions, FCM), Cloudflare Pages. Tests with Vitest, Testing Library, Playwright and the Firebase Emulator Suite.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full picture.
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md): rules for agents and contributors.
+- [ARCHITECTURE.md](ARCHITECTURE.md): runtime architecture, hosting, background jobs.
+- [DATA_MODEL.md](DATA_MODEL.md): Firestore collections, access rules, deletion cascades.
+- [UX.md](UX.md): screens, flows, copy tone, animation rules.
+- [I18N.md](I18N.md): locales, keys, formatting and string rules.
+- [PLAN.md](PLAN.md): milestones and acceptance criteria.
+
+## Quick start
+
+Requirements: Node 22 or newer, Java 21 for the Firebase Emulator Suite, Firebase CLI 15.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+The app runs against the Firebase Emulator Suite by default in development. See `.env.example` for the full list of variables.
+
+```bash
+npm run emulators   # Firebase Auth, Firestore, Storage and UI on :4000
+npm run dev          # Vite on :5173
+npm run test         # Vitest
+npm run test:e2e     # Playwright against the emulators
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Deploy
+
+The web app is deployed to Cloudflare Pages with the custom domain `listas.leobottaro.com`. Firebase serves the backend only. Deployment steps and the required secrets are documented in ARCHITECTURE.md.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
