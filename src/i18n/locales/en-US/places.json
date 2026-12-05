@@ -6,7 +6,7 @@
     "namePlaceholder": "Costco",
     "emojiLabel": "Icon",
     "islesTitle": "Isles",
-    "islesHint": "Drag to reorder. This order is used by every list in this place.",
+    "islesHint": "Use the arrows to reorder. This order is used by every list in this place.",
     "addIsle": "Add isle",
     "isleNamePlaceholder": "Produce",
     "emptyIsles": "No isles yet. Add the first one.",
@@ -30,6 +30,9 @@
     "copyDone": "Place copied.",
     "copyFailed": "We could not copy the place. Try again.",
     "chooseEmoji": "Choose an icon",
+    "customEmoji": "Or use any emoji from your keyboard",
+    "customEmojiPlaceholder": "Paste or type an emoji",
+    "useEmoji": "Use",
     "closeEmoji": "Close icons",
     "notFound": "This place is not available."
   }

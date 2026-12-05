@@ -83,7 +83,6 @@ export function IntegrationsSection() {
         <ScanBarcode size={18} aria-hidden />
         {t('settings.integrationsTitle')}
       </h2>
-      <p className="mt-1 text-sm text-muted">{t('settings.integrationsBody')}</p>
 
       <label htmlFor="barcode-provider" className="mt-4 block text-sm font-semibold">
         {t('settings.barcodeProvider')}

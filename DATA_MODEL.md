@@ -72,20 +72,21 @@ The home screen orders memberships by `lastUsedAt` descending (`where uid == me`
 
 ### `items/{itemId}`
 
-| Field                        | Type                            | Notes                                                                                     |
-| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| `listId`                     | string                          |                                                                                           |
-| `isleId`                     | string \| null                  | Null renders under the virtual Unsorted separator.                                        |
-| `name`                       | string                          |                                                                                           |
-| `normalizedName`             | string                          | Lowercase, trimmed, accent-folded, used for dedupe and search.                            |
-| `quantity`                   | `{ value: number, unit: Unit }` | Value greater than zero, max 4 decimals.                                                  |
-| `status`                     | `active` \| `bought`            |                                                                                           |
-| `boughtAt`                   | Timestamp \| null               |                                                                                           |
-| `boughtBy`                   | string \| null                  | UID.                                                                                      |
-| `boughtByName`               | string \| null                  | Display snapshot; cleared on account deletion.                                            |
-| `createdBy`, `createdByName` | string                          |                                                                                           |
-| `product`                    | object \| null                  | Snapshot `{ barcode, brand, imageUrl, nutriScore, novaGroup, allergens, quantityLabel }`. |
-| `createdAt`, `updatedAt`     | Timestamp                       |                                                                                           |
+| Field                        | Type                            | Notes                                                                                                                   |
+| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `listId`                     | string                          |                                                                                                                         |
+| `isleId`                     | string \| null                  | Null renders under the virtual Unsorted separator.                                                                      |
+| `name`                       | string                          |                                                                                                                         |
+| `normalizedName`             | string                          | Lowercase, trimmed, accent-folded, used for dedupe and search.                                                          |
+| `quantity`                   | `{ value: number, unit: Unit }` | Value greater than zero, max 4 decimals.                                                                                |
+| `status`                     | `active` \| `bought`            |                                                                                                                         |
+| `boughtAt`                   | Timestamp \| null               |                                                                                                                         |
+| `boughtBy`                   | string \| null                  | UID.                                                                                                                    |
+| `boughtByName`               | string \| null                  | Display snapshot; cleared on account deletion.                                                                          |
+| `createdBy`, `createdByName` | string                          |                                                                                                                         |
+| `createdByPhotoUrl`          | string \| null                  | Snapshot of the creator photo for the row avatar.                                                                       |
+| `product`                    | object \| null                  | Snapshot `{ barcode, name, brand, imageUrl, nutriScore, novaGroup, allergens, ingredients, quantityLabel, nutrition }`. |
+| `createdAt`, `updatedAt`     | Timestamp                       |                                                                                                                         |
 
 Buying sets status, `boughtAt`, buyer and moves the item to History. Undo restores it to active and clears those fields. Clear deletes only active items.
 

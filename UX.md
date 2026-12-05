@@ -45,7 +45,7 @@ flowchart TD
 
 ### Welcome and auth
 
-Full height, logo, two choices: Continue with Google and Sign in with a passkey. A "New here? Create a passkey" link switches to registration, which asks for a name and creates the passkey. There are no passwords, no email login, no sign up form and no password reset. Language and theme toggles sit in the header.
+Full height, logo, two choices: Continue with Google and Sign in with a passkey. A "New here? Create a passkey" link switches to registration, which asks for a name and creates the passkey. There are no passwords, no email login, no sign up form and no password reset. The header keeps only the logo and the account avatar; tapping the avatar opens Settings, which holds language and theme.
 
 Passkeys use the platform authenticator (Touch ID, Face ID, Windows Hello or a security key). Registration creates the account and goes straight to profile setup. Sign in asks the platform to choose a passkey and completes entirely inside the installed PWA, so it does not depend on email links or Safari handoff.
 
@@ -61,11 +61,11 @@ Name field focused, place selector below showing recent places as large rows, th
 
 ### List
 
-Sticky header: list name, place, member avatars, menu. Body: one separator per isle in the place's manual order, each collapsible with a count and emoji. Items show emoji, name, quantity and a large Buy button. Unsorted items appear last under a virtual separator, only when they exist. History sits below the active items, collapsible, grouped by day and one hour sessions with buyer names and times. The add bar is fixed at the bottom: text field, scan icon, submit.
+Sticky glass header: list name, place, member avatars, menu. Tapping outside the open menu closes it. Body: one separator per isle in the place's manual order, each collapsible with a count and emoji. Items show the avatar of who added them, name, quantity and a monochrome Buy check at the far right. Unsorted items appear last under a virtual separator, only when they exist. History sits below the active items, collapsible, grouped by day and one hour sessions with buyer names and times. The add bar is fixed at the bottom: text field, scan button, add button.
 
-The add bar suggests products while typing: fuzzy matches from this list's catalog, active items and history, with last quantity and isle pre-filled. Selecting a suggestion opens the item sheet with those values. Adding a product that is already active, with the same unit, increments its quantity instead of duplicating.
+The add bar suggests products while typing: fuzzy matches from this list's catalog, active items and history, with last quantity and isle pre-filled. Selecting a suggestion opens the item sheet with those values. The scan button in the add bar opens the camera and opens the item sheet with the scanned product. Adding a product that is already active, with the same unit, increments its quantity instead of duplicating.
 
-Item sheet: name, isle picker (or Unsorted), quantity with unit dropdown, save and delete. From M5 it also shows product image and OFF details. Deleting asks for confirmation.
+Item sheet: centered card with name and scan, product card, isle picker, quantity stepper and unit picker. The product card shows the image filling the left side and brand, size, barcode, Nutri-Score and NOVA progress bars on the right, plus allergens, ingredients and a nutrition table with the daily value percentage. The scanned name appears only in the name field. The isle and unit pickers are styled dropdowns, not system selects. Actions are ordered Delete on the far left, then Cancel and Save on the far right. Quantity uses large minus and plus buttons; holding one repeats and accelerates the step. Deleting asks for confirmation.
 
 Isles collapse per viewing session and reset on reload. Items inside a section are ordered by name. History groups are separated by day and by one hour purchase sessions, with buyer names and an Undo action.
 
@@ -87,7 +87,7 @@ The preview shows the list name, place and member count immediately. Signed-out 
 
 ### Place settings
 
-Rename, emoji, isle list with drag and drop. Reordering animates and saves atomically. Delete isle asks what happens to its items (they move to Unsorted). A place shared from another account is read-only with "Copy place" as the explicit action.
+Rename, emoji, isle list with move up and down buttons. Tapping an emoji opens the emoji picker inline. Reordering saves atomically. Delete isle asks what happens to its items (they move to Unsorted). A place shared from another account is read-only with "Copy place" as the explicit action.
 
 ### Pricing
 
@@ -99,7 +99,7 @@ Session total, spend per isle as a horizontal bar list, per item price history w
 
 ### Settings
 
-Profile (name, photo), Appearance (theme, language), Integrations (barcode provider and key, OpenRouter key, each with a masked saved state), Notifications (global push toggle, per list unsubscribe), Account (delete account). Every save acknowledges with a brief animation.
+Profile (name, photo, Save next to the name field), Appearance (theme, language), Integrations (barcode provider and key, OpenRouter key, each with a masked saved state), Notifications (global push toggle, per list unsubscribe), Account (delete account). Every save acknowledges with a brief animation.
 
 ### Archive
 
@@ -109,6 +109,10 @@ Same cards, muted, with Restore. No notifications.
 
 Two confirmations: the consequences written in plain language, then type DELETE. After success, a short farewell screen and back to Welcome.
 
+## Visual language
+
+Liquid glass. The background is a soft mesh of green, amber and blue light behind a translucent page. Cards, bars and menus are frosted glass: translucent surfaces with a strong backdrop blur, a thin light border and a soft shadow. The header is a frosted band that keeps content readable while the mesh moves slowly behind it. Buttons are solid accent pills with a colored glow, never flat grey. Light and dark share the same structure, with the dark theme using deep green glass instead of white glass. The mesh animation stops under `prefers-reduced-motion`.
+
 ## Motion
 
 | Action              | Acknowledgment                                                           |
@@ -116,7 +120,7 @@ Two confirmations: the consequences written in plain language, then type DELETE.
 | Buy                 | Particle burst in the isle color, row slides out, History counter ticks. |
 | Add item            | Row pops in at its sorted position, add bar pulses.                      |
 | Quantity change     | Number rolls, row settles.                                               |
-| Reorder isles       | Drag lifts the row, drop animates into place.                            |
+| Reorder isles       | Row lifts, slides into place, saves.                                     |
 | Join or save        | Check draws itself.                                                      |
 | Destructive confirm | Button presses in, screen fades.                                         |
 | Copy link           | Link text flashes and a check appears.                                   |
@@ -146,4 +150,4 @@ Motion uses `motion` (Framer Motion) for layout transitions and `canvas-confetti
 - Minimum touch target 44 px, visible focus rings, semantic landmarks, live regions for toasts.
 - AA contrast in both themes, color never the only signal (bought also shows a check).
 - Mobile first down to 320 px. On desktop the list is a centered column with place settings and expenses side by side, never a stretched table.
-- Screen reader labels for icon-only buttons (scan, menu, theme, language) come from i18n.
+- Screen reader labels for icon-only buttons (scan, menu, remove photo) come from i18n.

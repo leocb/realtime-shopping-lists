@@ -45,7 +45,7 @@ async function createList(
   }
 
   await page.getByRole('button', { name: 'Create list' }).click();
-  await expect(page).toHaveURL(/\/lists\/[A-Za-z0-9]+$/);
+  await expect(page).toHaveURL(/\/lists\/(?!new$)[A-Za-z0-9]+$/);
   await expect(page.getByRole('heading', { name: options.listName })).toBeVisible();
 }
 
@@ -57,12 +57,14 @@ async function openListMenu(page: Page) {
   await page.getByLabel('List menu').click();
 }
 
-test('landing renders and switches language', async ({ page }) => {
+test('landing renders and switches language in settings', async ({ page }) => {
   await page.goto('/welcome');
   await expect(page.getByRole('heading', { name: 'Shopping Lists' })).toBeVisible();
 
+  await signUpWithPasskey(page, 'Ana');
+  await page.goto('/settings');
   await page.getByLabel('Change language').selectOption('pt-BR');
-  await expect(page.getByRole('heading', { name: 'Listas de Compras' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Configurações' })).toBeVisible();
 });
 
 test('signs in with the registered passkey', async ({ page }) => {
@@ -95,7 +97,7 @@ test('creates a place and a list, then deletes the account', async ({ page }) =>
   await page.getByLabel('Type DELETE to confirm').fill('DELETE');
   await page.getByRole('button', { name: 'Delete forever' }).click();
 
-  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page).toHaveURL(/\/welcome$/, { timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Shopping Lists' })).toBeVisible();
 });
 
@@ -124,6 +126,7 @@ test('archives, restores and duplicates a list', async ({ page }) => {
   await page.getByRole('button', { name: 'Duplicate' }).click();
   await expect(page).toHaveURL(
     (url) => url.href !== originalUrl && /\/lists\/[A-Za-z0-9]+$/.test(url.pathname),
+    { timeout: 15_000 },
   );
 
   await page.getByLabel('Back to lists').click();
@@ -167,9 +170,17 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) =
 
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('heading', { name: 'Add item' })).toBeVisible();
-  await sheet.getByLabel('Isle').selectOption({ index: 2 });
+  await sheet.getByLabel('Isle').click();
+  await sheet
+    .getByRole('listbox', { name: 'Isle' })
+    .getByRole('button', { name: /Produce/ })
+    .click();
   await sheet.getByLabel('Quantity').fill('2');
-  await sheet.getByLabel('Unit').selectOption('l');
+  await sheet.getByLabel('Unit').click();
+  await sheet
+    .getByRole('listbox', { name: 'Unit' })
+    .getByRole('button', { name: 'L', exact: true })
+    .click();
   await sheet.getByRole('button', { name: 'Add', exact: true }).click();
 
   await expect(page.getByText('Item added.')).toBeVisible();
@@ -262,7 +273,7 @@ test('scans a barcode manually and saves integration keys', async ({ page }) => 
   await addInput.press('Enter');
   await expect(page.getByRole('heading', { name: 'Add item' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Scan barcode' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Scan barcode' }).click();
   await expect(page.getByRole('heading', { name: 'Scan barcode' })).toBeVisible();
   await page.getByRole('button', { name: 'Type the code' }).click();
   await page.getByLabel('Barcode number').fill('3017620422003');

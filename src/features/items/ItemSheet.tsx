@@ -2,9 +2,12 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoaderCircle, ScanBarcode, Trash2, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { Select } from '../../components/ui/Select';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
 import type { Place } from '../places/types';
 import { lookupBarcodeRemote } from './barcode-service';
+import { ProductCard } from './ProductCard';
+import { QuantityStepper } from './QuantityStepper';
 import {
   UNITS,
   type Item,
@@ -96,16 +99,18 @@ export function ItemSheet({
     }
   };
 
+  const isles = place?.isles ?? [];
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="item-sheet-title"
-      className="fixed inset-0 z-50 grid place-items-end bg-black/40 p-0 backdrop-blur-sm sm:place-items-center sm:p-4"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/35 p-4 backdrop-blur-md"
     >
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="w-full max-w-md rounded-t-[2rem] border border-line bg-surface p-5 shadow-2xl sm:rounded-[2rem] sm:p-6"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-line bg-surface p-5 shadow-2xl shadow-black/20 sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="item-sheet-title" className="text-xl font-extrabold tracking-tight">
@@ -121,7 +126,7 @@ export function ItemSheet({
           </button>
         </div>
 
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-5">
           <div>
             <label htmlFor="item-name" className="text-sm font-semibold">
               {t('items.nameLabel')}
@@ -153,111 +158,45 @@ export function ItemSheet({
             {notice ? <p className="mt-1.5 text-xs text-muted">{notice}</p> : null}
           </div>
 
-          {product ? (
-            <div className="rounded-2xl border border-line bg-surface-2 p-3">
-              <div className="flex items-center gap-3">
-                {product.imageUrl ? (
-                  <img
-                    src={product.imageUrl}
-                    alt=""
-                    className="size-14 rounded-xl bg-surface object-contain"
-                  />
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold">{product.name}</p>
-                  <p className="truncate text-xs text-muted">
-                    {[product.brand, product.quantityLabel].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-                {product.nutriScore ? (
-                  <span className="rounded-lg bg-surface px-2 py-1 text-xs font-bold uppercase">
-                    {t('scanner.nutriScore')} {product.nutriScore}
-                  </span>
-                ) : null}
-                {product.novaGroup ? (
-                  <span className="rounded-lg bg-surface px-2 py-1 text-xs font-bold">
-                    {t('scanner.nova')} {product.novaGroup}
-                  </span>
-                ) : null}
-              </div>
-
-              {product.allergens.length > 0 ? (
-                <p className="mt-2 text-xs">
-                  <span className="font-bold">{t('scanner.allergens')}: </span>
-                  {product.allergens.join(', ')}
-                </p>
-              ) : null}
-
-              {product.ingredients ? (
-                <details className="mt-2 text-xs">
-                  <summary className="cursor-pointer font-bold">{t('scanner.ingredients')}</summary>
-                  <p className="mt-1 text-muted">{product.ingredients}</p>
-                </details>
-              ) : null}
-
-              {product.nutrition ? (
-                <details className="mt-2 text-xs">
-                  <summary className="cursor-pointer font-bold">{t('scanner.nutrition')}</summary>
-                  <ul className="mt-1 grid grid-cols-2 gap-1 text-muted">
-                    {Object.entries(product.nutrition).map(([key, value]) => (
-                      <li key={key}>
-                        {t(`scanner.nutrients.${key}`)}: {value}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </div>
-          ) : null}
+          {product ? <ProductCard product={product} /> : null}
 
           <div>
-            <label htmlFor="item-isle" className="text-sm font-semibold">
-              {t('items.isleLabel')}
-            </label>
-            <select
-              id="item-isle"
+            <span className="text-sm font-semibold">{t('items.isleLabel')}</span>
+            <Select
+              className="mt-1.5"
               value={isleId ?? ''}
-              onChange={(event) => setIsleId(event.target.value || null)}
-              className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-3 text-sm font-semibold outline-none focus:border-accent"
-            >
-              <option value="">{t('items.unsorted')}</option>
-              {(place?.isles ?? []).map((isle) => (
-                <option key={isle.id} value={isle.id}>
-                  {isle.emoji} {isle.name}
-                </option>
-              ))}
-            </select>
+              ariaLabel={t('items.isleLabel')}
+              onChange={(value) => setIsleId(value || null)}
+              options={[
+                { value: '', label: t('items.unsorted') },
+                ...isles.map((isle) => ({
+                  value: isle.id,
+                  label: isle.name,
+                  leading: isle.emoji,
+                })),
+              ]}
+            />
           </div>
 
           <div>
             <span className="text-sm font-semibold">{t('items.quantityLabel')}</span>
-            <div className="mt-1.5 flex gap-2">
-              <input
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="any"
-                value={quantity.value}
-                onChange={(event) =>
-                  setQuantity((current) => ({ ...current, value: Number(event.target.value) }))
-                }
-                aria-label={t('items.quantityLabel')}
-                className="h-12 w-28 rounded-2xl border border-line bg-surface-2 px-3 text-sm outline-none focus:border-accent"
-              />
-              <select
+            <div className="mt-1.5 flex items-center gap-2">
+              <div className="min-w-0 flex-1">
+                <QuantityStepper
+                  value={quantity.value}
+                  onChange={(value) => setQuantity((current) => ({ ...current, value }))}
+                />
+              </div>
+              <Select
+                className="w-28 shrink-0"
                 value={quantity.unit}
-                onChange={(event) =>
-                  setQuantity((current) => ({ ...current, unit: event.target.value as Unit }))
-                }
-                aria-label={t('items.unitLabel')}
-                className="h-12 flex-1 rounded-2xl border border-line bg-surface-2 px-3 text-sm font-semibold outline-none focus:border-accent"
-              >
-                {UNITS.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {t(`items.units.${unit}`)}
-                  </option>
-                ))}
-              </select>
+                ariaLabel={t('items.unitLabel')}
+                onChange={(unit) => setQuantity((current) => ({ ...current, unit: unit as Unit }))}
+                options={UNITS.map((unit) => ({
+                  value: unit,
+                  label: t(`items.units.${unit}`),
+                }))}
+              />
             </div>
           </div>
         </div>
@@ -275,19 +214,21 @@ export function ItemSheet({
           </p>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <Button type="submit" loading={busy}>
-            {item ? t('items.save') : t('items.add')}
-          </Button>
-          <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
-            {t('actions.cancel')}
-          </Button>
+        <div className="mt-6 flex items-center gap-2">
           {item && onDelete ? (
             <Button type="button" variant="ghost" className="text-tomato" onClick={onDelete}>
               <Trash2 size={16} aria-hidden />
               {t('items.delete')}
             </Button>
           ) : null}
+          <div className="ml-auto flex items-center gap-2">
+            <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
+              {t('actions.cancel')}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {item ? t('items.save') : t('items.add')}
+            </Button>
+          </div>
         </div>
       </form>
 

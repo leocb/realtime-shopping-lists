@@ -1,33 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import {
-  ArrowLeft,
-  ArrowDown,
-  ArrowUp,
-  Check,
-  Copy,
-  GripVertical,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { ArrowLeft, ArrowDown, ArrowUp, Check, Copy, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/toast/toast-context';
@@ -48,30 +22,9 @@ type IsleRowProps = {
 
 function IsleRow({ isle, index, total, disabled, onChange, onMove, onDelete }: IsleRowProps) {
   const { t } = useTranslation();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: isle.id,
-    disabled,
-  });
 
   return (
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 ${
-        isDragging ? 'shadow-lg' : ''
-      }`}
-    >
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        disabled={disabled}
-        aria-label={t('places.dragIsle')}
-        className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-surface-2 disabled:opacity-40"
-      >
-        <GripVertical size={18} aria-hidden />
-      </button>
-
+    <div className="flex items-center gap-1 rounded-2xl border border-line bg-surface p-1.5">
       <EmojiField
         compact
         label={t('places.emojiLabel')}
@@ -139,11 +92,6 @@ export function PlaceSettingsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Isle | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
   useEffect(() => {
     if (!placeId) return;
     return subscribePlace(placeId, (nextPlace) => {
@@ -207,19 +155,10 @@ export function PlaceSettingsPage() {
   };
 
   const move = (index: number, delta: number) => {
-    const next = arrayMove(isles, index, index + delta);
-    setIsles(next);
-    void persist(next);
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = isles.findIndex((isle) => isle.id === active.id);
-    const newIndex = isles.findIndex((isle) => isle.id === over.id);
-    if (oldIndex < 0 || newIndex < 0) return;
-
-    const next = arrayMove(isles, oldIndex, newIndex);
+    const next = [...isles];
+    const target = index + delta;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
     setIsles(next);
     void persist(next);
   };
@@ -323,35 +262,24 @@ export function PlaceSettingsPage() {
           {isles.length === 0 ? (
             <p className="mt-4 text-sm text-muted">{t('places.emptyIsles')}</p>
           ) : (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={isles.map((isle) => isle.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className="mt-2 space-y-2">
-                  {isles.map((isle, index) => (
-                    <IsleRow
-                      key={isle.id}
-                      isle={isle}
-                      index={index}
-                      total={isles.length}
-                      disabled={readOnly}
-                      onChange={(next) =>
-                        setIsles((current) =>
-                          current.map((item) => (item.id === next.id ? next : item)),
-                        )
-                      }
-                      onMove={move}
-                      onDelete={() => setDeleteTarget(isle)}
-                    />
-                  ))}
-                </div>
-              </SortableContext>
-            </DndContext>
+            <div className="mt-2 space-y-2">
+              {isles.map((isle, index) => (
+                <IsleRow
+                  key={isle.id}
+                  isle={isle}
+                  index={index}
+                  total={isles.length}
+                  disabled={readOnly}
+                  onChange={(next) =>
+                    setIsles((current) =>
+                      current.map((item) => (item.id === next.id ? next : item)),
+                    )
+                  }
+                  onMove={move}
+                  onDelete={() => setDeleteTarget(isle)}
+                />
+              ))}
+            </div>
           )}
         </div>
 

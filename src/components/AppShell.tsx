@@ -2,13 +2,11 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WifiOff } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
-import { useOnline } from '../lib/use-online';
 import { useAuth } from '../features/auth/auth-context';
 import { usePresence } from '../features/notifications/presence';
 import { subscribeForegroundMessages } from '../features/notifications/push-service';
+import { useOnline } from '../lib/use-online';
 import { AccountMenu } from './AccountMenu';
-import { LanguageMenu } from './LanguageMenu';
-import { ThemeToggle } from './ThemeToggle';
 import { useToast } from './toast/toast-context';
 
 export function AppShell() {
@@ -40,19 +38,21 @@ export function AppShell() {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
-      <header className="pwa-safe-top mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-4">
+      <header className="app-header pwa-safe-top sticky top-0 z-30 mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-3">
         <Link
           to="/"
           className="flex items-center gap-3 rounded-2xl px-2 py-1 transition-opacity hover:opacity-80"
         >
-          <img src="/logo.svg?v=2" alt="" width={36} height={36} className="rounded-xl" />
+          <img
+            src="/logo.svg?v=2"
+            alt=""
+            width={36}
+            height={36}
+            className="rounded-xl shadow-sm shadow-black/10"
+          />
           <span className="text-sm font-bold tracking-tight">{t('app.name')}</span>
         </Link>
-        <div className="flex items-center gap-2">
-          <LanguageMenu />
-          <ThemeToggle />
-          <AccountMenu />
-        </div>
+        <AccountMenu />
       </header>
 
       {!online ? (

@@ -54,11 +54,10 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 ## Frontend
 
-- Vite 8, React 19, TypeScript strict, Tailwind CSS 4 with CSS variables for themes.
+- Vite 8, React 19, TypeScript strict, Tailwind CSS 4 with CSS variables for themes. The visual system is liquid glass: translucent surfaces with backdrop blur over an animated mesh, defined by the tokens in `src/styles/index.css`.
 - Routes are code split. Public screens (login, invite landing) form the initial bundle. Everything heavy is loaded on demand:
   - barcode scanner (`barcode-detector` and the WASM reader) inside the scan action.
   - receipt AI client and photo pipeline inside the session pricing action.
-  - drag and drop (`@dnd-kit`) inside place settings.
   - particles (`canvas-confetti`) after the first interaction, never on the login screen.
 - Firestore is initialized with a persistent local cache and multi-tab support, which gives offline reads and queued writes. The UI shows an offline state and reconciles when the connection returns.
 - Item suggestions use Fuse.js over the list catalog. Buying a product or editing an item updates the catalog with its last isle, quantity and usage count.

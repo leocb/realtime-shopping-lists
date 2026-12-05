@@ -68,8 +68,8 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
   return (
     <form onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-5">
       <div className="flex items-center gap-4">
-        <Avatar name={name || user.email || ''} photoUrl={displayedPhoto} size="lg" />
-        <div className="flex flex-col gap-2">
+        <Avatar name={name || user.displayName || ''} photoUrl={displayedPhoto} size="lg" />
+        <div className="flex items-center gap-2">
           <input
             ref={fileInput}
             type="file"
@@ -87,36 +87,41 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
             {t('auth.changePhoto')}
           </Button>
           {displayedPhoto ? (
-            <Button
+            <button
               type="button"
-              variant="ghost"
               onClick={() => {
                 selectFile(null);
                 setRemovePhoto(true);
               }}
-              className="justify-start px-2 text-tomato"
+              aria-label={t('auth.removePhoto')}
+              title={t('auth.removePhoto')}
+              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface-2 text-tomato transition-colors hover:bg-surface"
             >
-              <Trash2 size={16} aria-hidden />
-              {t('auth.removePhoto')}
-            </Button>
+              <Trash2 size={17} aria-hidden />
+            </button>
           ) : null}
         </div>
       </div>
 
-      <div>
-        <label htmlFor="profile-name" className="text-sm font-semibold">
-          {t('auth.name')}
-        </label>
-        <input
-          id="profile-name"
-          type="text"
-          autoComplete="name"
-          maxLength={60}
-          placeholder={t('auth.namePlaceholder')}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
-        />
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="profile-name" className="text-sm font-semibold">
+            {t('auth.name')}
+          </label>
+          <input
+            id="profile-name"
+            type="text"
+            autoComplete="name"
+            maxLength={60}
+            placeholder={t('auth.namePlaceholder')}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="mt-1.5 h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-sm outline-none transition-colors focus:border-accent"
+          />
+        </div>
+        <Button type="submit" loading={saving} className="h-12 shrink-0 px-4">
+          {saving ? t('auth.saving') : (submitLabel ?? t('auth.save'))}
+        </Button>
       </div>
 
       {errorCode ? (
@@ -128,17 +133,12 @@ export function ProfileForm({ user, profile, submitLabel, onSaved }: ProfileForm
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
-        <Button type="submit" loading={saving}>
-          {saving ? t('auth.saving') : (submitLabel ?? t('auth.save'))}
-        </Button>
-        {saved ? (
-          <span className="flex items-center gap-1 text-sm font-semibold text-accent-strong">
-            <Check size={16} aria-hidden />
-            {t('auth.saved')}
-          </span>
-        ) : null}
-      </div>
+      {saved ? (
+        <span className="flex items-center gap-1 text-sm font-semibold text-accent-strong">
+          <Check size={16} aria-hidden />
+          {t('auth.saved')}
+        </span>
+      ) : null}
     </form>
   );
 }

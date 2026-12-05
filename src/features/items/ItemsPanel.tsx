@@ -20,7 +20,7 @@ import {
   upsertCatalogEntry,
 } from './item-service';
 import { formatQuantity, normalizeName } from './normalize';
-import type { CatalogEntry, Item, ItemDraft, Unit } from './types';
+import type { CatalogEntry, Item, ItemDraft, ProductInfo, Unit } from './types';
 import { useListCatalog, useListItems } from './use-list-items';
 
 type SheetState = {
@@ -92,6 +92,17 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
     });
   };
 
+  const handleScanned = (name: string, product: ProductInfo | null) => {
+    setSheet({
+      draft: {
+        name,
+        isleId: null,
+        quantity: { value: 1, unit: 'unit' },
+        product,
+      },
+    });
+  };
+
   const handleSubmit = async (draft: ItemDraft) => {
     if (!user) return;
 
@@ -138,7 +149,11 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
       return;
     }
 
-    await addItem(listId, draft, { uid: user.uid, displayName: actorName });
+    await addItem(listId, draft, {
+      uid: user.uid,
+      displayName: actorName,
+      photoUrl: profile?.photoUrl ?? null,
+    });
     await upsertCatalogEntry(listId, draft, normalizeName(draft.name), catalogEntry?.useCount ?? 0);
     toast.show(t('items.added'));
     setSheet(null);
@@ -253,7 +268,6 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
                       <ItemRow
                         key={item.id}
                         item={item}
-                        place={place}
                         busy={buyingId === item.id}
                         onBuy={() => void handleBuy(item)}
                         onEdit={() => setSheet({ item, draft: toDraft(item) })}
@@ -329,7 +343,7 @@ export function ItemsPanel({ listId, place }: { listId: string; place: Place | n
         </section>
       ) : null}
 
-      <AddItemBar catalog={catalog} place={place} onOpen={openCreate} />
+      <AddItemBar catalog={catalog} place={place} onOpen={openCreate} onScanned={handleScanned} />
 
       {sheet ? (
         <ItemSheet

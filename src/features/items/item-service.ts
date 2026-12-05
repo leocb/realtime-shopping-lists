@@ -32,6 +32,7 @@ function mapItem(id: string, data: Record<string, unknown>): Item {
     boughtByName: typeof data.boughtByName === 'string' ? data.boughtByName : null,
     createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
     createdByName: typeof data.createdByName === 'string' ? data.createdByName : '',
+    createdByPhotoUrl: typeof data.createdByPhotoUrl === 'string' ? data.createdByPhotoUrl : null,
     product: (data.product as ProductInfo | null) ?? null,
     createdAt: (data.createdAt as Item['createdAt']) ?? null,
     updatedAt: (data.updatedAt as Item['updatedAt']) ?? null,
@@ -112,7 +113,7 @@ export async function upsertCatalogEntry(
 export async function addItem(
   listId: string,
   draft: ItemDraft,
-  profile: { uid: string; displayName: string },
+  profile: { uid: string; displayName: string; photoUrl: string | null },
 ): Promise<string> {
   const normalizedName = normalizeName(draft.name);
   const reference = await addDoc(collection(db, 'items'), {
@@ -127,6 +128,7 @@ export async function addItem(
     boughtByName: null,
     createdBy: profile.uid,
     createdByName: profile.displayName,
+    createdByPhotoUrl: profile.photoUrl,
     product: draft.product ?? null,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),

@@ -43,6 +43,7 @@ export function ListPage() {
   const { listId } = useParams();
 
   const menu = useRef<HTMLDetailsElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [card, setCard] = useState<ListCard | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<BusyAction>(null);
@@ -79,7 +80,26 @@ export function ListPage() {
     void touchMembership(user.uid, listId).catch(() => undefined);
   }, [user, listId]);
 
-  const closeMenu = () => menu.current?.removeAttribute('open');
+  const closeMenu = () => {
+    menu.current?.removeAttribute('open');
+    setMenuOpen(false);
+  };
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (menu.current && !menu.current.contains(event.target as Node)) closeMenu();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   if (!card) {
     if (loading) return <FullPageLoader />;
@@ -221,7 +241,11 @@ export function ListPage() {
           </div>
         </div>
 
-        <details ref={menu} className="relative">
+        <details
+          ref={menu}
+          className="relative"
+          onToggle={(event) => setMenuOpen(event.currentTarget.open)}
+        >
           <summary
             className="grid size-11 cursor-pointer list-none place-items-center rounded-2xl border border-line bg-surface transition-colors hover:bg-surface-2 [&::-webkit-details-marker]:hidden"
             aria-label={t('lists.menu')}

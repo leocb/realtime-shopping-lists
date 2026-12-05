@@ -50,7 +50,7 @@ Acceptance:
 
 ## M2 Lists and places
 
-Places with ordered isles, place settings with drag and drop and any emoji, list creation requiring a place, list menu with duplicate, clear, archive, delete, home ordering by last use.
+Places with ordered isles, place settings with move controls and any emoji, list creation requiring a place, list menu with duplicate, clear, archive, delete, home ordering by last use.
 
 Acceptance:
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { LogOut, Trash2, UserRound } from 'lucide-react';
 import { LanguageMenu } from '../../components/LanguageMenu';
 import { Button } from '../../components/ui/Button';
@@ -39,10 +39,7 @@ export function SettingsPage() {
           <UserRound size={18} aria-hidden />
           {t('settings.profileTitle')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          {t('settings.signedInAs', { email: user.email ?? t('settings.passkeyAccount') })}
-        </p>
-        <div className="mt-6">
+        <div className="mt-5">
           <ProfileForm user={user} profile={profile} />
         </div>
       </div>
@@ -70,12 +67,6 @@ export function SettingsPage() {
         <h2 className="mt-8 text-lg font-bold">{t('settings.languageTitle')}</h2>
         <div className="mt-3 flex items-center gap-3">
           <LanguageMenu />
-          <Link
-            to="/"
-            className="text-sm font-semibold text-accent-strong underline-offset-4 hover:underline"
-          >
-            {t('nav.home')}
-          </Link>
         </div>
       </div>
 

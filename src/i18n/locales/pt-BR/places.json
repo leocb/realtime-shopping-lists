@@ -6,7 +6,7 @@
     "namePlaceholder": "Mercado",
     "emojiLabel": "Ícone",
     "islesTitle": "Corredores",
-    "islesHint": "Arraste para reordenar. Esta ordem é usada por todas as listas deste lugar.",
+    "islesHint": "Use as setas para reordenar. Esta ordem é usada por todas as listas deste lugar.",
     "addIsle": "Adicionar corredor",
     "isleNamePlaceholder": "Hortifruti",
     "emptyIsles": "Nenhum corredor ainda. Adicione o primeiro.",
@@ -30,6 +30,9 @@
     "copyDone": "Lugar copiado.",
     "copyFailed": "Não conseguimos copiar o lugar. Tente de novo.",
     "chooseEmoji": "Escolher um ícone",
+    "customEmoji": "Ou use qualquer emoji do teclado",
+    "customEmojiPlaceholder": "Cole ou digite um emoji",
+    "useEmoji": "Usar",
     "closeEmoji": "Fechar ícones",
     "notFound": "Este lugar não está disponível."
   }
