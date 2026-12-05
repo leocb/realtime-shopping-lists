@@ -76,25 +76,43 @@ export function detectLocale(): Locale {
   return DEFAULT_LOCALE;
 }
 
-void i18n.use(initReactI18next).init({
-  resources: {
-    'en-US': { common: enUS },
-    'pt-BR': { common: ptBR },
-  },
-  lng: detectLocale(),
-  fallbackLng: DEFAULT_LOCALE,
-  supportedLngs: [...SUPPORTED_LOCALES],
-  defaultNS: 'common',
-  ns: ['common'],
-  interpolation: { escapeValue: false },
-  returnNull: false,
-});
+const initialLocale = detectLocale();
+
+void i18n
+  .use(initReactI18next)
+  .init({
+    resources: {
+      'en-US': { common: enUS },
+      'pt-BR': { common: ptBR },
+    },
+    lng: initialLocale,
+    fallbackLng: DEFAULT_LOCALE,
+    supportedLngs: [...SUPPORTED_LOCALES],
+    defaultNS: 'common',
+    ns: ['common'],
+    interpolation: { escapeValue: false },
+    returnNull: false,
+  })
+  .then(() => applyDocumentLocale(initialLocale));
+
+function applyDocumentLocale(locale: Locale): void {
+  document.documentElement.lang = locale;
+  document.title = i18n.t('app.name');
+  document.cookie = `${LOCALE_STORAGE_KEY}=${encodeURIComponent(locale)}; path=/; max-age=31536000; SameSite=Lax`;
+
+  const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  if (manifest) manifest.href = `/manifest.webmanifest?lang=${encodeURIComponent(locale)}`;
+
+  const appleTitle = document.querySelector<HTMLMetaElement>(
+    'meta[name="apple-mobile-web-app-title"]',
+  );
+  if (appleTitle) appleTitle.content = i18n.t('app.installName');
+}
 
 export async function changeLocale(locale: Locale): Promise<void> {
   await i18n.changeLanguage(locale);
   window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-  document.documentElement.lang = locale;
-  document.title = i18n.t('app.name');
+  applyDocumentLocale(locale);
   if (auth.currentUser) {
     void import('../features/profile/preferences').then(({ persistPreference }) =>
       persistPreference({ locale }),

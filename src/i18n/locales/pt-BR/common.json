@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "Listas de Compras",
+    "installName": "Lista de Compras",
     "tagline": "Planejem juntos. Comprem juntos.",
     "description": "Listas de compras colaborativas em tempo real.",
     "version": "Versão {{version}}"

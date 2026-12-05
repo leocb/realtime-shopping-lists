@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "Shopping Lists",
+    "installName": "Shopping List",
     "tagline": "Plan together. Shop together.",
     "description": "Realtime collaborative shopping lists.",
     "version": "Version {{version}}"

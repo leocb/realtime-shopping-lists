@@ -19,8 +19,8 @@ export default defineConfig({
       includeAssets: ['logo.svg', 'favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         id: '/',
-        name: 'Shopping Lists',
-        short_name: 'Lists',
+        name: 'Shopping List',
+        short_name: 'Shopping List',
         description: 'Realtime collaborative shopping lists',
         lang: 'en-US',
         dir: 'ltr',
@@ -68,7 +68,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['**/apple-splash-*.png'],
+        globIgnores: ['**/apple-splash-*.png', '**/_worker.js', '**/_routes.json'],
       },
     }),
   ],

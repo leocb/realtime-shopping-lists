@@ -31,4 +31,10 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+  {
+    files: ['public/_worker.js'],
+    languageOptions: {
+      globals: globals.worker,
+    },
+  },
 );
