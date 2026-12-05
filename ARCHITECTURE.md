@@ -71,6 +71,7 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 - RP ID defaults to `leobottaro.com`, so one passkey works on `listas.leobottaro.com` and future subdomains. Localhost is allowed in development. Origins are `https://listas.leobottaro.com`, `http://localhost:5173` and `http://127.0.0.1:5173`.
 - Credentials and challenges are server-only collections. They are deleted with the account. There is no email, password, recovery email, or verification mail.
 - Both `listas.leobottaro.com` and `localhost` remain authorized Firebase domains for Google sign in.
+- The Firebase Email/Password provider is disabled. Email link, password login and sign-up are rejected by Identity Platform with `OPERATION_NOT_ALLOWED`; there is no email route left in the app.
 
 ## Data access
 

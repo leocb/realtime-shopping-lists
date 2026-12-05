@@ -17,6 +17,7 @@
 - Firebase Storage has not been initialized. Profile photos and receipt uploads fail in production until Get Started is clicked in the Storage console.
 - `VITE_VAPID_PUBLIC_KEY` is empty, so push is intentionally disabled until a Web Push certificate exists.
 - Passkey authentication is implemented through the `passkeyAuth` callable, with `iamcredentials.googleapis.com` enabled and the runtime service account holding `roles/iam.serviceAccountTokenCreator`. Google is enabled as the alternative sign in.
+- The Firebase Email/Password provider is disabled, including email link sign in. Email login routes and strings were removed from the app.
 - Production passkey registration, sign out, sign in and account deletion were verified end to end on `listas.leobottaro.com`; the test account was removed.
 - A paid OpenRouter key and a real receipt photo are still needed for one end-to-end pricing smoke test.
 - Production is live at `https://listas.leobottaro.com`, with passkey and Google sign in, Functions and Firestore rules deployed.
