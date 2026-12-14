@@ -292,10 +292,15 @@ test('scans a barcode manually and saves integration keys', async ({ page }) => 
   await page.getByRole('button', { name: 'Close' }).first().click();
   await page.goto('/settings');
   await page.getByLabel('BarcodeReport API key').fill('test-key');
+  await page.getByLabel('Go-UPC API key').fill('test-go-key');
   await page.getByRole('button', { name: 'Save integrations' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
-  await page.getByRole('button', { name: 'Remove key' }).click();
+  await expect(page.getByText('A key is saved on your account.')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Remove BarcodeReport key' }).click();
   await expect(page.getByText('Key removed.')).toBeVisible();
+  await page.getByRole('button', { name: 'Remove Go-UPC key' }).click();
+  await expect(page.getByText('Key removed.')).toBeVisible();
+  await expect(page.getByText('A key is saved on your account.')).toHaveCount(0);
 });
 
 test('opens session pricing and handles a missing AI key', async ({ page }) => {
