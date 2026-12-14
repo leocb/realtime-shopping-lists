@@ -8,8 +8,10 @@ export function mapProfile(data: DocumentData): UserProfile {
     photoPath: typeof data.photoPath === 'string' ? data.photoPath : null,
     locale: typeof data.locale === 'string' ? data.locale : null,
     theme: typeof data.theme === 'string' ? data.theme : null,
-    hasOpenRouterKey: data.hasOpenRouterKey === true,
     hasBarcodeReportKey: data.hasBarcodeReportKey === true,
+    hasGoUpcKey: data.hasGoUpcKey === true,
+    nfcePricingEnabled: data.nfcePricingEnabled === true,
     notificationsEnabled: data.notificationsEnabled !== false,
+    placeModelVersion: typeof data.placeModelVersion === 'number' ? data.placeModelVersion : 0,
   };
 }

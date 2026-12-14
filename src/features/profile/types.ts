@@ -4,9 +4,11 @@ export type UserProfile = {
   photoPath: string | null;
   locale: string | null;
   theme: string | null;
-  hasOpenRouterKey: boolean;
   hasBarcodeReportKey: boolean;
+  hasGoUpcKey: boolean;
+  nfcePricingEnabled: boolean;
   notificationsEnabled: boolean;
+  placeModelVersion: number;
 };
 
 export function hasCompletedProfile(profile: UserProfile | null): boolean {

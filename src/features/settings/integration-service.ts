@@ -1,51 +1,42 @@
 import { doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../../lib/db';
 
-export async function saveBarcodeSettings(uid: string, apiKey?: string): Promise<void> {
-  const trimmed = apiKey?.trim();
+type IntegrationKeys = {
+  barcodeReportKey?: string;
+  goUpcKey?: string;
+};
+
+export async function saveIntegrationKeys(uid: string, keys: IntegrationKeys): Promise<void> {
+  const barcodeReportKey = keys.barcodeReportKey?.trim();
+  const goUpcKey = keys.goUpcKey?.trim();
 
   await updateDoc(doc(db, 'users', uid), {
-    ...(trimmed ? { hasBarcodeReportKey: true } : {}),
+    ...(barcodeReportKey ? { hasBarcodeReportKey: true } : {}),
+    ...(goUpcKey ? { hasGoUpcKey: true } : {}),
     updatedAt: serverTimestamp(),
   });
 
-  if (trimmed) {
-    await setDoc(
-      doc(db, 'userSecrets', uid),
-      { barcodeReportKey: trimmed, updatedAt: serverTimestamp() },
-      { merge: true },
-    );
-  }
-}
+  const secrets = {
+    ...(barcodeReportKey ? { barcodeReportKey } : {}),
+    ...(goUpcKey ? { goUpcKey } : {}),
+  };
+  if (Object.keys(secrets).length === 0) return;
 
-export async function saveOpenRouterKey(uid: string, apiKey: string): Promise<void> {
-  const trimmed = apiKey.trim();
-  await updateDoc(doc(db, 'users', uid), {
-    hasOpenRouterKey: true,
-    updatedAt: serverTimestamp(),
-  });
   await setDoc(
     doc(db, 'userSecrets', uid),
-    { openRouterKey: trimmed, updatedAt: serverTimestamp() },
+    { ...secrets, updatedAt: serverTimestamp() },
     { merge: true },
   );
 }
 
-export async function removeOpenRouterKey(uid: string): Promise<void> {
-  await Promise.all([
-    setDoc(
-      doc(db, 'userSecrets', uid),
-      { openRouterKey: null, updatedAt: serverTimestamp() },
-      { merge: true },
-    ),
-    updateDoc(doc(db, 'users', uid), {
-      hasOpenRouterKey: false,
-      updatedAt: serverTimestamp(),
-    }),
-  ]);
+export async function saveNfcePricing(uid: string, enabled: boolean): Promise<void> {
+  await updateDoc(doc(db, 'users', uid), {
+    nfcePricingEnabled: enabled,
+    updatedAt: serverTimestamp(),
+  });
 }
 
-export async function removeBarcodeKey(uid: string): Promise<void> {
+export async function removeBarcodeReportKey(uid: string): Promise<void> {
   await Promise.all([
     setDoc(
       doc(db, 'userSecrets', uid),
@@ -54,6 +45,20 @@ export async function removeBarcodeKey(uid: string): Promise<void> {
     ),
     updateDoc(doc(db, 'users', uid), {
       hasBarcodeReportKey: false,
+      updatedAt: serverTimestamp(),
+    }),
+  ]);
+}
+
+export async function removeGoUpcKey(uid: string): Promise<void> {
+  await Promise.all([
+    setDoc(
+      doc(db, 'userSecrets', uid),
+      { goUpcKey: null, updatedAt: serverTimestamp() },
+      { merge: true },
+    ),
+    updateDoc(doc(db, 'users', uid), {
+      hasGoUpcKey: false,
       updatedAt: serverTimestamp(),
     }),
   ]);

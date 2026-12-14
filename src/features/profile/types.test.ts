@@ -7,9 +7,11 @@ const base: UserProfile = {
   photoPath: null,
   locale: null,
   theme: null,
-  hasOpenRouterKey: false,
   hasBarcodeReportKey: false,
+  hasGoUpcKey: false,
+  nfcePricingEnabled: false,
   notificationsEnabled: true,
+  placeModelVersion: 0,
 };
 
 describe('hasCompletedProfile', () => {
