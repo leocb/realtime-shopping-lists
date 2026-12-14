@@ -4,7 +4,13 @@ import { Bell, BellOff, Smartphone } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/toast/toast-context';
 import { useAuth } from '../auth/auth-context';
-import { disablePush, enablePush, pushConfigured } from '../notifications/push-service';
+import {
+  disablePush,
+  enablePush,
+  notificationPermission,
+  notificationsRequireInstall,
+  pushConfigured,
+} from '../notifications/push-service';
 
 export function NotificationsSection() {
   const { t } = useTranslation();
@@ -14,12 +20,15 @@ export function NotificationsSection() {
 
   if (!user) return null;
 
-  const enabled = profile?.notificationsEnabled ?? true;
-  const installed =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    ('standalone' in navigator && Boolean((navigator as { standalone?: boolean }).standalone));
+  const permission = notificationPermission();
+  const enabled = profile?.notificationsEnabled !== false && permission === 'granted';
 
   const toggle = async () => {
+    if (permission === 'denied') {
+      toast.show(t('notifications.blocked'));
+      return;
+    }
+
     setBusy(true);
     try {
       if (enabled) {
@@ -30,7 +39,7 @@ export function NotificationsSection() {
         if (result === 'ok') toast.show(t('notifications.enabled'));
         else if (result === 'unconfigured') toast.show(t('notifications.unconfigured'));
         else if (result === 'unsupported') toast.show(t('notifications.unsupported'));
-        else if (result === 'denied') toast.show(t('notifications.denied'));
+        else if (result === 'denied') toast.show(t('notifications.deniedSettings'));
         else toast.show(t('notifications.error'));
       }
     } catch {
@@ -48,10 +57,16 @@ export function NotificationsSection() {
       </h2>
       <p className="mt-1 text-sm text-muted">{t('notifications.body')}</p>
 
-      {!installed && /iPhone|iPad|iPod/.test(navigator.userAgent) ? (
+      {notificationsRequireInstall() ? (
         <p className="mt-4 flex items-center gap-2 rounded-2xl bg-sun/10 px-4 py-3 text-sm">
           <Smartphone size={16} aria-hidden />
           {t('notifications.installedHint')}
+        </p>
+      ) : null}
+
+      {permission === 'denied' ? (
+        <p className="mt-4 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong">
+          {t('notifications.blocked')}
         </p>
       ) : null}
 

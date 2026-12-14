@@ -16,6 +16,17 @@ export const pushConfigured = Boolean(vapidKey);
 
 export type PushResult = 'ok' | 'unsupported' | 'denied' | 'unconfigured' | 'error';
 
+export function notificationPermission(): NotificationPermission | 'unsupported' {
+  return typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+}
+
+export function notificationsRequireInstall(): boolean {
+  const installed =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    ('standalone' in navigator && Boolean((navigator as { standalone?: boolean }).standalone));
+  return !installed && /iPhone|iPad|iPod/.test(navigator.userAgent);
+}
+
 function deviceId(token: string): string {
   let hash = 0;
   for (let index = 0; index < token.length; index += 1) {
