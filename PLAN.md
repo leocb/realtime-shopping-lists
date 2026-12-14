@@ -21,6 +21,7 @@
 
 - 2.4.0 review and list polish: match is a fuzzy search over known items with three scrollable results and focus scrolling, a matched line shows the known item name, only one line is open at a time, session titles use localized full month names, suggestions show the brand and ask Keep or Hide before hiding, and history rows drop the redundant buyer name.
 - 2.5.0 product lookup: Open Food, Open Beauty, Open Products and Open Pet Food Facts are queried in parallel and the most complete product wins, with BarcodeReport and Go-UPC queried in parallel only when all four miss. Go-UPC has its own per-user key in Settings. Scans reuse a product already stored in the list catalog, and known item details can refresh a barcode from the providers.
+- 2.5.1 undo toasts: buying an item or removing it shows a toast with the action and an Undo button. Undoing a purchase moves the item back to the list; undoing a removal recreates the item with its original fields.
 
 ## Remaining console blockers
 

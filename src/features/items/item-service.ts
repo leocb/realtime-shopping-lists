@@ -248,6 +248,26 @@ export async function removeItem(itemId: string): Promise<void> {
   await deleteDoc(doc(db, 'items', itemId));
 }
 
+export async function restoreItem(item: Item): Promise<void> {
+  await addDoc(collection(db, 'items'), {
+    listId: item.listId,
+    isleId: item.isleId,
+    name: item.name,
+    normalizedName: item.normalizedName,
+    brand: item.brand,
+    quantity: item.quantity,
+    status: item.status,
+    boughtAt: item.boughtAt,
+    boughtBy: item.boughtBy,
+    boughtByName: item.boughtByName,
+    createdBy: item.createdBy,
+    createdByName: item.createdByName,
+    product: item.product,
+    createdAt: item.createdAt ?? serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
 export async function buyItem(
   itemId: string,
   profile: { uid: string; displayName: string },

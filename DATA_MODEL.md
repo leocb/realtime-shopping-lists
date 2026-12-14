@@ -92,7 +92,7 @@ The home screen orders memberships by `lastUsedAt` descending (`where uid == me`
 | `product`                    | object \| null                  | Snapshot `{ barcode, name, brand, imageUrl, nutriScore, novaGroup, allergens, ingredients, quantityLabel, nutrition }`. |
 | `createdAt`, `updatedAt`     | Timestamp                       |                                                                                                                         |
 
-Buying sets status, `boughtAt`, buyer and moves the item to History. Undo restores it to active and clears those fields. Clear deletes only active items.
+Buying sets status, `boughtAt`, buyer and moves the item to History. Undo restores it to active and clears those fields. Removing an item deletes the document; Undo recreates it with the same fields under a new document id. Clear deletes only active items.
 
 ### `listProducts/{productId}`
 

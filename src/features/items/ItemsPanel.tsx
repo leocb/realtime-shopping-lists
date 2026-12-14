@@ -20,6 +20,7 @@ import {
   buyItem,
   findCatalogEntry,
   removeItem,
+  restoreItem,
   undoPurchase,
   updateItem,
   upsertCatalogEntry,
@@ -197,11 +198,22 @@ export function ItemsPanel({
     closeSheet();
   };
 
+  const handleUndo = async (item: Item) => {
+    try {
+      await undoPurchase(item.id);
+    } catch {
+      toast.show(t('items.undoFailed'));
+    }
+  };
+
   const handleBuy = async (item: Item) => {
     if (!user) return;
     setBuyingId(item.id);
     try {
       await buyItem(item.id, { uid: user.uid, displayName: actorName });
+      toast.show(t('items.bought'), {
+        action: { label: t('items.undo'), onAction: () => void handleUndo(item) },
+      });
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const confetti = (await import('canvas-confetti')).default;
         confetti({
@@ -219,11 +231,12 @@ export function ItemsPanel({
     }
   };
 
-  const handleUndo = async (item: Item) => {
+  const handleRestore = async (item: Item) => {
     try {
-      await undoPurchase(item.id);
+      await restoreItem(item);
+      toast.show(t('items.restored'));
     } catch {
-      toast.show(t('items.undoFailed'));
+      toast.show(t('items.restoreFailed'));
     }
   };
 
@@ -237,10 +250,13 @@ export function ItemsPanel({
 
   const handleDelete = async () => {
     if (!deleting) return;
+    const removed = deleting;
     setDeletingBusy(true);
     try {
-      await removeItem(deleting.id);
-      toast.show(t('items.deleted'));
+      await removeItem(removed.id);
+      toast.show(t('items.removed'), {
+        action: { label: t('items.undo'), onAction: () => void handleRestore(removed) },
+      });
       setDeleting(null);
       closeSheet();
     } catch {

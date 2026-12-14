@@ -79,9 +79,11 @@ Isles collapse per viewing session and reset on reload. Items inside a section a
 
 Camera preview with a scanning frame, torch where supported, tap the preview to focus with continuous autofocus when tap to focus is unavailable, manual GTIN entry, and photo upload as fallback. After a detection: the scanner closes, the screen locks with "Looking for info..." while the lookup is in transit, then the product preview card with name, image, brand, quantity suggestion and isle, then Add. The same lock appears when scanning from the item sheet. If lookup fails: item name empty, isle and quantity still available.
 
-### Buy and undo
+### Buy, remove and undo
 
 Buy triggers a particle burst and a quick row transition into History. A toast offers Undo for a few seconds, and History rows keep an undo action. Undo restores the item to its list.
+
+Removing an item asks for confirmation. A toast offers Undo for a few seconds and recreates the item with the same name, brand, isle, quantity and status.
 
 ### Members and invite
 

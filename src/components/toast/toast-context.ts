@@ -1,7 +1,16 @@
 import { createContext, useContext } from 'react';
 
+export type ToastAction = {
+  label: string;
+  onAction: () => void;
+};
+
+export type ToastOptions = {
+  action?: ToastAction;
+};
+
 export type ToastApi = {
-  show: (message: string) => void;
+  show: (message: string, options?: ToastOptions) => void;
 };
 
 export const ToastContext = createContext<ToastApi | null>(null);

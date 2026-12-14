@@ -19,7 +19,7 @@ function Trigger() {
 }
 
 afterEach(() => {
-  vi.runOnlyPendingTimers();
+  if (vi.isFakeTimers()) vi.runOnlyPendingTimers();
   vi.useRealTimers();
 });
 
@@ -35,5 +35,33 @@ describe('ToastProvider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show toast' }));
 
     expect(screen.getAllByText('Item added.')).toHaveLength(1);
+  });
+
+  it('runs the action and dismisses the toast', () => {
+    const onAction = vi.fn();
+
+    function ActionTrigger() {
+      const toast = useToast();
+      return (
+        <button
+          type="button"
+          onClick={() => toast.show('Item removed.', { action: { label: 'Undo', onAction } })}
+        >
+          Remove
+        </button>
+      );
+    }
+
+    render(
+      <ToastProvider>
+        <ActionTrigger />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Item removed.')).not.toBeInTheDocument();
   });
 });

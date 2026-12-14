@@ -1,8 +1,8 @@
-import { updateDoc } from 'firebase/firestore';
+import { addDoc, updateDoc } from 'firebase/firestore';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { lookupBarcodeRemote } from './barcode-service';
-import { refreshCatalogProduct } from './item-service';
-import type { CatalogEntry, ProductInfo } from './types';
+import { refreshCatalogProduct, restoreItem } from './item-service';
+import type { CatalogEntry, Item, ProductInfo } from './types';
 
 vi.mock('../../lib/db', () => ({ db: {} }));
 
@@ -53,6 +53,49 @@ const entry = (overrides: Partial<CatalogEntry> = {}): CatalogEntry => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('restoreItem', () => {
+  it('recreates the removed item with the fields it had before deletion', async () => {
+    const item: Item = {
+      id: 'deleted-id',
+      listId: 'list-1',
+      isleId: 'dairy',
+      name: 'Milk',
+      normalizedName: 'milk',
+      brand: 'Dairy Co',
+      quantity: { value: 2, unit: 'l' },
+      status: 'active',
+      boughtAt: null,
+      boughtBy: null,
+      boughtByName: null,
+      createdBy: 'user-1',
+      createdByName: 'Ana',
+      product: null,
+      createdAt: null,
+      updatedAt: null,
+    };
+
+    await restoreItem(item);
+
+    expect(addDoc).toHaveBeenCalledWith(undefined, {
+      listId: 'list-1',
+      isleId: 'dairy',
+      name: 'Milk',
+      normalizedName: 'milk',
+      brand: 'Dairy Co',
+      quantity: { value: 2, unit: 'l' },
+      status: 'active',
+      boughtAt: null,
+      boughtBy: null,
+      boughtByName: null,
+      createdBy: 'user-1',
+      createdByName: 'Ana',
+      product: null,
+      createdAt: 'timestamp',
+      updatedAt: 'timestamp',
+    });
+  });
 });
 
 describe('refreshCatalogProduct', () => {

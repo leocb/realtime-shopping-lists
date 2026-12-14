@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ToastProvider } from '../../components/toast/ToastProvider';
 import '../../i18n';
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   addItem: vi.fn(),
   buyItem: vi.fn(),
   removeItem: vi.fn(),
+  restoreItem: vi.fn(),
   undoPurchase: vi.fn(),
   updateItem: vi.fn(),
   upsertCatalogEntry: vi.fn(),
@@ -40,6 +41,7 @@ vi.mock('./item-service', () => ({
   buyItem: mocks.buyItem,
   findCatalogEntry: () => null,
   removeItem: mocks.removeItem,
+  restoreItem: mocks.restoreItem,
   undoPurchase: mocks.undoPurchase,
   updateItem: mocks.updateItem,
   upsertCatalogEntry: mocks.upsertCatalogEntry,
@@ -114,6 +116,14 @@ function renderPanel() {
   );
 }
 
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('ItemsPanel history', () => {
   it('starts collapsed and opens the item editor when a bought item is tapped', () => {
     mocks.items = [boughtItem as unknown as Record<string, unknown>];
@@ -163,5 +173,36 @@ describe('ItemsPanel history', () => {
       },
       { uid: 'u', displayName: 'Ana' },
     );
+  });
+
+  it('offers Undo after buying and returns the item to the list', async () => {
+    mocks.items = [activeItem as unknown as Record<string, unknown>];
+    mocks.buyItem.mockResolvedValue(undefined);
+    mocks.undoPurchase.mockResolvedValue(undefined);
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Buy Pasta' }));
+
+    await waitFor(() => expect(mocks.buyItem).toHaveBeenCalledWith('pasta', expect.anything()));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(mocks.undoPurchase).toHaveBeenCalledWith('pasta'));
+  });
+
+  it('offers Undo after removing and recreates the item', async () => {
+    mocks.items = [activeItem as unknown as Record<string, unknown>];
+    mocks.removeItem.mockResolvedValue(undefined);
+    mocks.restoreItem.mockResolvedValue(undefined);
+    renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete item' }));
+
+    await waitFor(() => expect(mocks.removeItem).toHaveBeenCalledWith('pasta'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+    await waitFor(() => expect(mocks.restoreItem).toHaveBeenCalledWith(activeItem));
+    expect(await screen.findByText('Item restored.')).toBeInTheDocument();
   });
 });
