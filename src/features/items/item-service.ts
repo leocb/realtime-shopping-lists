@@ -6,12 +6,13 @@ import {
   onSnapshot,
   query,
   serverTimestamp,
-  setDoc,
+  Timestamp,
   updateDoc,
   where,
 } from 'firebase/firestore';
 import { db } from '../../lib/db';
-import { normalizeName, productDocId } from './normalize';
+import { lookupBarcodeRemote } from './barcode-service';
+import { normalizeName } from './normalize';
 import type { CatalogEntry, Item, ItemDraft, ProductInfo, Quantity, Unit } from './types';
 
 function mapItem(id: string, data: Record<string, unknown>): Item {
@@ -22,6 +23,7 @@ function mapItem(id: string, data: Record<string, unknown>): Item {
     isleId: typeof data.isleId === 'string' ? data.isleId : null,
     name: typeof data.name === 'string' ? data.name : '',
     normalizedName: typeof data.normalizedName === 'string' ? data.normalizedName : '',
+    brand: typeof data.brand === 'string' && data.brand.length > 0 ? data.brand : null,
     quantity: {
       value: typeof quantity.value === 'number' ? quantity.value : 1,
       unit: (quantity.unit as Unit) ?? 'unit',
@@ -79,34 +81,101 @@ export function subscribeCatalog(
   );
 }
 
+export function findCatalogEntry(
+  catalog: CatalogEntry[],
+  draft: Pick<ItemDraft, 'name' | 'product'>,
+): CatalogEntry | null {
+  const barcode = draft.product?.barcode ?? null;
+  if (barcode) {
+    const byBarcode = catalog.find((entry) => entry.barcode === barcode);
+    if (byBarcode) return byBarcode;
+  }
+
+  const normalizedName = normalizeName(draft.name);
+  const byName = catalog
+    .filter((entry) => entry.normalizedName === normalizedName)
+    .sort(
+      (left, right) =>
+        Number(Boolean(left.barcode)) - Number(Boolean(right.barcode)) ||
+        right.useCount - left.useCount,
+    );
+  return byName[0] ?? null;
+}
+
+export async function refreshCatalogProduct(
+  entry: CatalogEntry,
+  locale: string,
+): Promise<ProductInfo | null> {
+  if (!entry.barcode) return null;
+  const product = await lookupBarcodeRemote(entry.barcode, locale);
+  if (!product) return null;
+
+  await updateDoc(doc(db, 'listProducts', entry.id), {
+    product,
+    imageUrl: product.imageUrl ?? entry.imageUrl,
+    brand: entry.brand?.trim() || product.brand || null,
+    updatedAt: serverTimestamp(),
+  });
+
+  return product;
+}
+
 export async function upsertCatalogEntry(
   listId: string,
   draft: ItemDraft,
-  identity: string,
-  previousUseCount = 0,
-): Promise<void> {
+  existing: CatalogEntry | null = null,
+): Promise<string> {
   const normalizedName = normalizeName(draft.name);
-  const id = productDocId(listId, identity);
-  const reference = doc(db, 'listProducts', id);
+  const fields = {
+    listId,
+    name: draft.name.trim(),
+    normalizedName,
+    barcode: draft.product?.barcode ?? existing?.barcode ?? null,
+    brand: draft.brand?.trim() || existing?.brand || existing?.product?.brand || null,
+    imageUrl: draft.product?.imageUrl ?? existing?.imageUrl ?? null,
+    lastIsleId: draft.isleId,
+    lastQuantity: draft.quantity,
+    product: draft.product ?? existing?.product ?? null,
+    useCount: (existing?.useCount ?? 0) + 1,
+    lastUsedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
 
-  await setDoc(
-    reference,
-    {
-      listId,
-      name: draft.name.trim(),
-      normalizedName,
-      barcode: null,
-      brand: null,
-      imageUrl: null,
-      lastIsleId: draft.isleId,
-      lastQuantity: draft.quantity,
-      product: draft.product ?? null,
-      useCount: previousUseCount + 1,
-      lastUsedAt: serverTimestamp(),
-      ...(previousUseCount === 0 ? { createdAt: serverTimestamp() } : {}),
-    },
-    { merge: true },
-  );
+  if (existing) {
+    await updateDoc(doc(db, 'listProducts', existing.id), fields);
+    return existing.id;
+  }
+
+  const reference = await addDoc(collection(db, 'listProducts'), {
+    ...fields,
+    createdAt: serverTimestamp(),
+  });
+  return reference.id;
+}
+
+export async function updateCatalogEntry(
+  itemId: string,
+  draft: Pick<ItemDraft, 'name' | 'brand' | 'isleId'>,
+): Promise<void> {
+  await updateDoc(doc(db, 'listProducts', itemId), {
+    name: draft.name.trim(),
+    normalizedName: normalizeName(draft.name),
+    brand: draft.brand?.trim() || null,
+    lastIsleId: draft.isleId,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function dissociateCatalogBarcode(entry: CatalogEntry): Promise<void> {
+  await updateDoc(doc(db, 'listProducts', entry.id), {
+    barcode: null,
+    ...(entry.product ? { 'product.barcode': null } : {}),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function removeCatalogEntry(productId: string): Promise<void> {
+  await deleteDoc(doc(db, 'listProducts', productId));
 }
 
 export async function addItem(
@@ -120,6 +189,7 @@ export async function addItem(
     isleId: draft.isleId,
     name: draft.name.trim(),
     normalizedName,
+    brand: draft.brand?.trim() || draft.product?.brand || null,
     quantity: draft.quantity,
     status: 'active',
     boughtAt: null,
@@ -140,10 +210,38 @@ export async function updateItem(itemId: string, draft: ItemDraft): Promise<void
     name: draft.name.trim(),
     normalizedName: normalizeName(draft.name),
     isleId: draft.isleId,
+    brand: draft.brand?.trim() || draft.product?.brand || null,
     quantity: draft.quantity,
     product: draft.product ?? null,
     updatedAt: serverTimestamp(),
   });
+}
+
+export async function addPurchasedItem(
+  listId: string,
+  draft: ItemDraft,
+  profile: { uid: string; displayName: string },
+  boughtAt?: Date,
+): Promise<string> {
+  const reference = await addDoc(collection(db, 'items'), {
+    listId,
+    isleId: draft.isleId,
+    name: draft.name.trim(),
+    normalizedName: normalizeName(draft.name),
+    brand: draft.brand?.trim() || draft.product?.brand || null,
+    quantity: draft.quantity,
+    status: 'bought',
+    boughtAt: boughtAt ? Timestamp.fromDate(boughtAt) : serverTimestamp(),
+    boughtBy: profile.uid,
+    boughtByName: profile.displayName,
+    createdBy: profile.uid,
+    createdByName: profile.displayName,
+    product: draft.product ?? null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+
+  return reference.id;
 }
 
 export async function removeItem(itemId: string): Promise<void> {

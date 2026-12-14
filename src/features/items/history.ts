@@ -39,10 +39,10 @@ export function groupPurchaseHistory(items: Item[]): PurchaseGroup[] {
 
     const current = groups.at(-1);
     if (current) {
-      const gap = current.startAt.getTime() - boughtAt.getTime();
+      const gap = current.endAt.getTime() - boughtAt.getTime();
       if (sameLocalDay(current.date, boughtAt) && gap < HOUR) {
         current.items.push(item);
-        current.endAt = boughtAt;
+        current.startAt = boughtAt;
         continue;
       }
     }

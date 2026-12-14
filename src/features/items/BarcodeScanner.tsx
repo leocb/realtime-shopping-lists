@@ -15,6 +15,7 @@ import { cameraFocusPoint } from './focus-point';
 type BarcodeScannerProps = {
   onDetected: (barcode: string) => void;
   onClose: () => void;
+  mode?: 'barcode' | 'nfce';
 };
 
 type Detector = {
@@ -31,10 +32,13 @@ type FocusPulse = {
   y: number;
 };
 
-const FORMATS: BarcodeFormat[] = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf'];
+const BARCODE_FORMATS: BarcodeFormat[] = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'itf'];
+const QR_FORMATS: BarcodeFormat[] = ['qr_code'];
 
-export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
+export function BarcodeScanner({ onDetected, onClose, mode = 'barcode' }: BarcodeScannerProps) {
   const { t } = useTranslation();
+  const isNfce = mode === 'nfce';
+  const formats = isNfce ? QR_FORMATS : BARCODE_FORMATS;
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const detector = useRef<Detector | null>(null);
@@ -60,7 +64,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
         setZXingModuleOverrides({
           locateFile: (path: string) => (path.endsWith('.wasm') ? '/zxing_reader.wasm' : path),
         });
-        detector.current = new BarcodeDetector({ formats: FORMATS }) as Detector;
+        detector.current = new BarcodeDetector({ formats }) as Detector;
 
         const media = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' } },
@@ -122,7 +126,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
       cancelled = true;
       stream.current?.getTracks().forEach((track) => track.stop());
     };
-  }, [onDetected, t]);
+  }, [formats, onDetected, t]);
 
   useEffect(
     () => () => {
@@ -200,17 +204,19 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
 
   const submitManual = (event: FormEvent) => {
     event.preventDefault();
-    const digits = manual.replace(/\D/g, '');
-    if (digits.length >= 6) {
+    const value = isNfce ? manual.trim() : manual.replace(/\D/g, '');
+    if (value.length >= (isNfce ? 1 : 6)) {
       stopped.current = true;
-      onDetected(digits);
+      onDetected(value);
     }
   };
 
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-4 py-3">
-        <h2 className="text-base font-bold">{t('scanner.title')}</h2>
+        <h2 className="text-base font-bold">
+          {isNfce ? t('scanner.nfceTitle') : t('scanner.title')}
+        </h2>
         <div className="flex items-center gap-2">
           {torchSupported ? (
             <button
@@ -269,11 +275,15 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
             <form onSubmit={submitManual} className="flex gap-2">
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode={isNfce ? 'url' : 'numeric'}
                 value={manual}
                 onChange={(event) => setManual(event.target.value)}
-                placeholder={t('scanner.manualPlaceholder')}
-                aria-label={t('scanner.manualPlaceholder')}
+                placeholder={
+                  isNfce ? t('scanner.nfceManualPlaceholder') : t('scanner.manualPlaceholder')
+                }
+                aria-label={
+                  isNfce ? t('scanner.nfceManualPlaceholder') : t('scanner.manualPlaceholder')
+                }
                 className="h-12 min-w-0 flex-1 rounded-2xl border border-white/20 bg-white/10 px-4 text-sm outline-none"
               />
               <Button type="submit" className="px-4">
@@ -303,7 +313,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
                 className="border-white/20 bg-white/10 text-white hover:bg-white/20"
               >
                 <Keyboard size={16} aria-hidden />
-                {t('scanner.manual')}
+                {isNfce ? t('scanner.nfceManual') : t('scanner.manual')}
               </Button>
             </div>
           )}
@@ -311,7 +321,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/70">
             <p className="flex items-center gap-2">
               <Camera size={14} aria-hidden />
-              {t('scanner.hint')}
+              {isNfce ? t('scanner.nfceHint') : t('scanner.hint')}
             </p>
             {focusSupported ? (
               <p className="flex items-center gap-2">

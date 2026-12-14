@@ -1,17 +1,20 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScanBarcode, Trash2, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
+import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
-import type { Place } from '../places/types';
+import type { Isle } from '../lists/types';
 import { lookupBarcodeRemote } from './barcode-service';
+import { cachedProductForBarcode } from './catalog-lookup';
 import { LookupOverlay } from './LookupOverlay';
 import { ProductCard } from './ProductCard';
 import { QuantityStepper } from './QuantityStepper';
 import { stepForUnit } from './quantity';
 import {
   UNITS,
+  type CatalogEntry,
   type Item,
   type ItemDraft,
   type ProductInfo,
@@ -20,28 +23,42 @@ import {
 } from './types';
 
 type ItemSheetProps = {
-  place: Place | null;
+  isles: Isle[];
+  catalog: CatalogEntry[];
   item?: Item | null;
   initialDraft?: ItemDraft;
+  title?: string;
+  submitLabel?: string;
   onClose: () => void;
   onSubmit: (draft: ItemDraft) => Promise<void>;
   onDelete?: (() => void) | undefined;
 };
 
 export function ItemSheet({
-  place,
+  isles,
+  catalog,
   item,
   initialDraft,
+  title,
+  submitLabel,
   onClose,
   onSubmit,
   onDelete,
 }: ItemSheetProps) {
   const { t, i18n } = useTranslation();
-  const [name, setName] = useState(item?.name ?? initialDraft?.name ?? '');
-  const [isleId, setIsleId] = useState<string | null>(item?.isleId ?? initialDraft?.isleId ?? null);
-  const [quantity, setQuantity] = useState<Quantity>(
-    item?.quantity ?? initialDraft?.quantity ?? { value: 1, unit: 'unit' },
-  );
+  const initialName = item?.name ?? initialDraft?.name ?? '';
+  const initialBrand =
+    item?.brand ??
+    initialDraft?.brand ??
+    item?.product?.brand ??
+    initialDraft?.product?.brand ??
+    '';
+  const initialIsleId = item?.isleId ?? initialDraft?.isleId ?? null;
+  const initialQuantity = item?.quantity ?? initialDraft?.quantity ?? { value: 1, unit: 'unit' };
+  const [name, setName] = useState(initialName);
+  const [brand, setBrand] = useState(initialBrand);
+  const [isleId, setIsleId] = useState<string | null>(initialIsleId);
+  const [quantity, setQuantity] = useState<Quantity>(initialQuantity);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AppErrorCode | null>(null);
   const [product, setProduct] = useState<ProductInfo | null>(
@@ -49,9 +66,28 @@ export function ItemSheet({
   );
   const [lookingUp, setLookingUp] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
   const [ScannerComponent, setScannerComponent] = useState<
     (typeof import('./BarcodeScanner'))['BarcodeScanner'] | null
   >(null);
+
+  const dirty =
+    name.trim() !== initialName.trim() ||
+    brand.trim() !== initialBrand.trim() ||
+    isleId !== initialIsleId ||
+    quantity.value !== initialQuantity.value ||
+    quantity.unit !== initialQuantity.unit;
+
+  const requestClose = useCallback(() => {
+    if (dirty) setConfirmCloseOpen(true);
+    else onClose();
+  }, [dirty, onClose]);
+
+  useEffect(() => {
+    const handlePop = () => requestClose();
+    window.addEventListener('popstate', handlePop);
+    return () => window.removeEventListener('popstate', handlePop);
+  }, [requestClose]);
 
   const openScanner = async () => {
     const component = (await import('./BarcodeScanner')).BarcodeScanner;
@@ -61,11 +97,19 @@ export function ItemSheet({
   const handleDetected = async (barcode: string) => {
     setScannerComponent(null);
     setNotice(null);
+    const cached = cachedProductForBarcode(catalog, barcode);
+    if (cached) {
+      setProduct(cached);
+      if (cached.name) setName(cached.name);
+      if (cached.brand) setBrand(cached.brand);
+      return;
+    }
     setLookingUp(true);
     try {
       const nextProduct = await lookupBarcodeRemote(barcode, i18n.language);
       setProduct(nextProduct);
       if (nextProduct?.name) setName(nextProduct.name);
+      if (nextProduct?.brand) setBrand(nextProduct.brand);
       if (!nextProduct) setNotice(t('scanner.notFound'));
     } catch {
       setNotice(t('scanner.lookupFailed'));
@@ -74,8 +118,7 @@ export function ItemSheet({
     }
   };
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
+  const commit = async () => {
     setError(null);
 
     if (name.trim().length === 0) {
@@ -89,7 +132,13 @@ export function ItemSheet({
 
     setBusy(true);
     try {
-      await onSubmit({ name: name.trim(), isleId, quantity, product });
+      await onSubmit({
+        name: name.trim(),
+        isleId,
+        quantity,
+        brand: brand.trim() || null,
+        product,
+      });
     } catch (submitError) {
       setError(toAppError(submitError).code);
     } finally {
@@ -97,27 +146,30 @@ export function ItemSheet({
     }
   };
 
-  const isles = place?.isles ?? [];
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void commit();
+  };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="item-sheet-title"
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/35 p-4 backdrop-blur-md"
+      className="modal-backdrop fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-3 sm:items-center sm:p-4"
     >
       <form
         onSubmit={(event) => void handleSubmit(event)}
         inert={lookingUp}
-        className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-[1.5rem] border border-line bg-surface p-5 shadow-2xl shadow-black/20 sm:p-6"
+        className="mt-[max(0.5rem,env(safe-area-inset-top))] max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-[1.5rem] border border-line bg-surface p-4 shadow-2xl shadow-black/20 sm:my-auto sm:p-5"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="item-sheet-title" className="text-xl font-extrabold tracking-tight">
-            {item ? t('items.editTitle') : t('items.addTitle')}
+          <h2 id="item-sheet-title" className="text-lg font-extrabold tracking-tight">
+            {title ?? (item ? t('items.editTitle') : t('items.addTitle'))}
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label={t('actions.close')}
             className="grid size-9 place-items-center rounded-xl text-muted hover:bg-surface-2"
           >
@@ -125,12 +177,12 @@ export function ItemSheet({
           </button>
         </div>
 
-        <div className="mt-4 space-y-5">
+        <div className="mt-3 space-y-3">
           <div>
             <label htmlFor="item-name" className="text-sm font-semibold">
               {t('items.nameLabel')}
             </label>
-            <div className="mt-1.5 flex gap-2">
+            <div className="mt-1 flex gap-2">
               <input
                 id="item-name"
                 type="text"
@@ -139,28 +191,42 @@ export function ItemSheet({
                 placeholder={t('items.namePlaceholder')}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
+                className="h-11 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
               />
               <button
                 type="button"
                 onClick={() => void openScanner()}
                 aria-label={t('scanner.title')}
-                className="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                className="grid size-11 shrink-0 place-items-center rounded-2xl border border-line bg-surface text-muted transition-colors hover:bg-surface-2 hover:text-ink"
               >
-                <ScanBarcode size={20} aria-hidden />
+                <ScanBarcode size={19} aria-hidden />
               </button>
             </div>
-            {notice ? <p className="mt-1.5 text-xs text-muted">{notice}</p> : null}
+            {notice ? <p className="mt-1 text-xs text-muted">{notice}</p> : null}
           </div>
 
-          {product ? <ProductCard product={product} /> : null}
+          <div>
+            <label htmlFor="item-brand" className="text-sm font-semibold">
+              {t('items.brandLabel')}
+            </label>
+            <input
+              id="item-brand"
+              type="text"
+              maxLength={80}
+              placeholder={t('items.brandPlaceholder')}
+              value={brand}
+              onChange={(event) => setBrand(event.target.value)}
+              className="mt-1 h-11 w-full rounded-2xl border border-line bg-surface px-4 text-sm outline-none transition-colors focus:border-accent"
+            />
+          </div>
 
           <div>
             <span className="text-sm font-semibold">{t('items.isleLabel')}</span>
             <Select
-              className="mt-1.5"
+              className="mt-1"
               value={isleId ?? ''}
               ariaLabel={t('items.isleLabel')}
+              menuPlacement="above"
               onChange={(value) => setIsleId(value || null)}
               options={[
                 { value: '', label: t('items.unsorted') },
@@ -175,7 +241,7 @@ export function ItemSheet({
 
           <div>
             <span className="text-sm font-semibold">{t('items.quantityLabel')}</span>
-            <div className="mt-1.5 flex items-center gap-2">
+            <div className="mt-1 flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <QuantityStepper
                   value={quantity.value}
@@ -197,12 +263,14 @@ export function ItemSheet({
               />
             </div>
           </div>
+
+          {product ? <ProductCard product={product} /> : null}
         </div>
 
         {error ? (
           <p
             role="alert"
-            className="mt-4 rounded-2xl bg-tomato/10 px-4 py-3 text-sm font-semibold text-tomato-strong"
+            className="mt-3 rounded-2xl bg-tomato/10 px-4 py-2.5 text-sm font-semibold text-tomato-strong"
           >
             {error === 'name_required'
               ? t('items.nameRequired')
@@ -212,7 +280,7 @@ export function ItemSheet({
           </p>
         ) : null}
 
-        <div className="mt-6 flex items-center gap-2">
+        <div className="mt-4 flex items-center gap-2">
           {item && onDelete ? (
             <Button type="button" variant="ghost" className="text-tomato-strong" onClick={onDelete}>
               <Trash2 size={16} aria-hidden />
@@ -220,17 +288,26 @@ export function ItemSheet({
             </Button>
           ) : null}
           <div className="ml-auto flex items-center gap-2">
-            <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
+            <Button type="button" variant="secondary" onClick={requestClose} disabled={busy}>
               {t('actions.cancel')}
             </Button>
             <Button type="submit" loading={busy}>
-              {item ? t('items.save') : t('items.add')}
+              {submitLabel ?? (item ? t('items.save') : t('items.add'))}
             </Button>
           </div>
         </div>
       </form>
 
       {lookingUp ? <LookupOverlay /> : null}
+
+      {confirmCloseOpen ? (
+        <UnsavedChangesDialog
+          busy={busy}
+          onSave={() => void commit()}
+          onDiscard={onClose}
+          onCancel={() => setConfirmCloseOpen(false)}
+        />
+      ) : null}
 
       {ScannerComponent ? (
         <ScannerComponent

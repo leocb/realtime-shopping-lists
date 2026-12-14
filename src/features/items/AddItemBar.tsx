@@ -1,34 +1,51 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Fuse from 'fuse.js';
-import { Plus, ScanBarcode } from 'lucide-react';
+import { Plus, ScanBarcode, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/toast/toast-context';
-import type { Place } from '../places/types';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { deletePlaceAliasesForItem } from '../expenses/alias-service';
+import { setSuppressedName } from '../lists/list-service';
+import type { Isle } from '../lists/types';
 import { lookupBarcodeRemote } from './barcode-service';
+import { cachedProductForBarcode } from './catalog-lookup';
+import { removeCatalogEntry } from './item-service';
 import { LookupOverlay } from './LookupOverlay';
 import { formatQuantity } from './normalize';
 import type { CatalogEntry, ProductInfo } from './types';
 
 type AddItemBarProps = {
+  listId: string;
   catalog: CatalogEntry[];
-  place: Place | null;
+  isles: Isle[];
+  suppressedNames: string[];
   onOpen: (name: string, entry: CatalogEntry | null) => void;
   onScanned: (name: string, product: ProductInfo | null) => void;
 };
 
-export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProps) {
+export function AddItemBar({
+  listId,
+  catalog,
+  isles,
+  suppressedNames,
+  onOpen,
+  onScanned,
+}: AddItemBarProps) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const [query, setQuery] = useState('');
   const [lookingUp, setLookingUp] = useState(false);
+  const [confirming, setConfirming] = useState<CatalogEntry | null>(null);
+  const [hiding, setHiding] = useState(false);
   const [ScannerComponent, setScannerComponent] = useState<
     (typeof import('./BarcodeScanner'))['BarcodeScanner'] | null
   >(null);
 
+  const visibleCatalog = catalog.filter((entry) => !suppressedNames.includes(entry.normalizedName));
   const fuse = useMemo(
-    () => new Fuse(catalog, { keys: ['name'], threshold: 0.4, ignoreLocation: true }),
-    [catalog],
+    () => new Fuse(visibleCatalog, { keys: ['name'], threshold: 0.4, ignoreLocation: true }),
+    [visibleCatalog],
   );
   const results = query.trim() ? fuse.search(query.trim(), { limit: 6 }) : [];
 
@@ -46,6 +63,12 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
 
   const handleDetected = async (barcode: string) => {
     setScannerComponent(null);
+    const cached = cachedProductForBarcode(catalog, barcode);
+    if (cached) {
+      onScanned(cached.name, cached);
+      setQuery('');
+      return;
+    }
     setLookingUp(true);
     try {
       const product = await lookupBarcodeRemote(barcode, i18n.language);
@@ -63,8 +86,28 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
     }
   };
 
+  const hideSuggestion = async (entry: CatalogEntry) => {
+    setHiding(true);
+    try {
+      await removeCatalogEntry(entry.id);
+      await Promise.all([
+        setSuppressedName(listId, entry.normalizedName, true),
+        deletePlaceAliasesForItem(listId, entry.id),
+      ]);
+      setConfirming(null);
+    } catch {
+      toast.show(t('items.hideSuggestionFailed'));
+    } finally {
+      setHiding(false);
+    }
+  };
+
   return (
-    <div className="pwa-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/80 px-4 pt-3 backdrop-blur-2xl">
+    <div className="pwa-safe-bottom fixed inset-x-0 bottom-0 z-40 px-4 pt-3">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 border-t border-line bg-surface/80 backdrop-blur-2xl"
+      />
       <div className="relative mx-auto w-full max-w-3xl" inert={lookingUp}>
         {results.length > 0 ? (
           <ul
@@ -72,13 +115,13 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
             className="absolute bottom-full left-0 mb-2 w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-xl shadow-black/10 backdrop-blur-2xl"
           >
             {results.map(({ item }) => {
-              const isle = place?.isles.find((candidate) => candidate.id === item.lastIsleId);
+              const isle = isles.find((candidate) => candidate.id === item.lastIsleId);
               return (
-                <li key={item.id}>
+                <li key={item.id} className="flex items-center">
                   <button
                     type="button"
                     onClick={() => open(item.name, item)}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2"
+                    className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2"
                   >
                     <span className="text-lg" aria-hidden>
                       {isle?.emoji ?? '🛒'}
@@ -86,6 +129,9 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">{item.name}</span>
                       <span className="block truncate text-xs text-muted">
+                        {(item.brand ?? item.product?.brand)
+                          ? `${item.brand ?? item.product?.brand} · `
+                          : ''}
                         {formatQuantity(
                           item.lastQuantity.value,
                           t(`items.units.${item.lastQuantity.unit}`),
@@ -94,6 +140,14 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
                         {isle ? ` · ${isle.name}` : ''}
                       </span>
                     </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirming(item)}
+                    aria-label={t('items.hideSuggestion', { name: item.name })}
+                    className="mr-1 grid size-11 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                  >
+                    <X size={16} aria-hidden />
                   </button>
                 </li>
               );
@@ -104,7 +158,7 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            open(query, results[0]?.item ?? null);
+            open(query, null);
           }}
           className="flex items-center gap-2"
         >
@@ -136,6 +190,22 @@ export function AddItemBar({ catalog, place, onOpen, onScanned }: AddItemBarProp
       </div>
 
       {lookingUp ? <LookupOverlay /> : null}
+
+      {confirming
+        ? createPortal(
+            <ConfirmDialog
+              title={t('items.hideSuggestionTitle')}
+              body={t('items.hideSuggestionBody')}
+              confirmLabel={t('items.hideSuggestionConfirm')}
+              cancelLabel={t('items.hideSuggestionKeep')}
+              danger
+              loading={hiding}
+              onConfirm={() => void hideSuggestion(confirming)}
+              onClose={() => setConfirming(null)}
+            />,
+            document.body,
+          )
+        : null}
 
       {ScannerComponent
         ? createPortal(

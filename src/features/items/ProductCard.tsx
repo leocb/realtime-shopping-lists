@@ -67,13 +67,13 @@ export function ProductCard({ product }: { product: ProductInfo }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="grid grid-cols-[9rem_1fr] sm:grid-cols-[11rem_1fr]">
+      <div className="grid grid-cols-[7rem_1fr] sm:grid-cols-[9rem_1fr]">
         {product.imageUrl ? (
           <button
             type="button"
             onClick={() => setOpen(true)}
             aria-label={t('scanner.viewImage')}
-            className="relative min-h-44 w-full overflow-hidden border-r border-line bg-surface"
+            className="relative min-h-32 w-full overflow-hidden border-r border-line bg-surface"
           >
             <img
               src={product.imageUrl}
@@ -82,12 +82,12 @@ export function ProductCard({ product }: { product: ProductInfo }) {
             />
           </button>
         ) : (
-          <div className="relative grid min-h-44 w-full place-items-center border-r border-line bg-surface text-muted">
+          <div className="relative grid min-h-32 w-full place-items-center border-r border-line bg-surface text-muted">
             <ImageOff size={28} aria-hidden />
           </div>
         )}
 
-        <div className="min-w-0 space-y-3 p-4">
+        <div className="min-w-0 space-y-2 p-3">
           {product.brand ? (
             <div>
               <span className="block text-[0.6rem] font-bold uppercase tracking-wider text-muted">

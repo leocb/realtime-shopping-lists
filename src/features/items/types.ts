@@ -30,6 +30,7 @@ export type Item = {
   isleId: string | null;
   name: string;
   normalizedName: string;
+  brand: string | null;
   quantity: Quantity;
   status: ItemStatus;
   boughtAt: Timestamp | null;
@@ -46,6 +47,7 @@ export type ItemDraft = {
   name: string;
   isleId: string | null;
   quantity: Quantity;
+  brand?: string | null;
   product?: ProductInfo | null;
 };
 

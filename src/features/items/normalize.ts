@@ -1,3 +1,5 @@
+import { findGtin } from './gtin';
+
 export function normalizeName(name: string): string {
   return name
     .normalize('NFD')
@@ -5,6 +7,17 @@ export function normalizeName(name: string): string {
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+export function placeAliasKey(receiptName: string): string {
+  const gtin = findGtin(receiptName);
+  let cleaned = receiptName;
+  if (gtin) {
+    const pattern = new RegExp(gtin.split('').join('[\\s-]*'), 'g');
+    cleaned = cleaned.replace(pattern, ' ');
+  }
+  const alias = cleaned.replace(/[^\p{L}\p{N}]+/gu, ' ');
+  return normalizeName(alias) || normalizeName(receiptName);
 }
 
 export function formatQuantity(value: number, unitLabel: string, locale?: string): string {
@@ -21,10 +34,10 @@ function hashCode(value: string): string {
   return (hash >>> 0).toString(36);
 }
 
-export function productDocId(listId: string, identity: string): string {
+export function placeAliasDocId(listId: string, placeId: string, identity: string): string {
   const safe = identity
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-    .slice(0, 32);
-  return `${listId}_${safe || 'item'}_${hashCode(identity)}`;
+    .slice(0, 48);
+  return `${listId}_${placeId}_alias_${safe || 'name'}_${hashCode(identity)}`;
 }
