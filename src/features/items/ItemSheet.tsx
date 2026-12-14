@@ -4,8 +4,10 @@ import { ScanBarcode, Trash2, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
+import { useToast } from '../../components/toast/toast-context';
 import { errorMessageKey, toAppError, type AppErrorCode } from '../../lib/errors';
 import type { Isle } from '../lists/types';
+import { BarcodeRow } from './BarcodeRow';
 import { lookupBarcodeRemote } from './barcode-service';
 import { cachedProductForBarcode } from './catalog-lookup';
 import { LookupOverlay } from './LookupOverlay';
@@ -46,6 +48,7 @@ export function ItemSheet({
   onDelete,
 }: ItemSheetProps) {
   const { t, i18n } = useTranslation();
+  const toast = useToast();
   const initialName = item?.name ?? initialDraft?.name ?? '';
   const initialBrand =
     item?.brand ??
@@ -65,6 +68,7 @@ export function ItemSheet({
     item?.product ?? initialDraft?.product ?? null,
   );
   const [lookingUp, setLookingUp] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
   const [ScannerComponent, setScannerComponent] = useState<
@@ -115,6 +119,25 @@ export function ItemSheet({
       setNotice(t('scanner.lookupFailed'));
     } finally {
       setLookingUp(false);
+    }
+  };
+
+  const refreshProduct = async () => {
+    const barcode = product?.barcode;
+    if (!barcode) return;
+    setRefreshing(true);
+    try {
+      const next = await lookupBarcodeRemote(barcode, i18n.language);
+      if (!next) {
+        toast.show(t('scanner.productNotFound'));
+        return;
+      }
+      setProduct(next);
+      toast.show(t('scanner.productRefreshed'));
+    } catch {
+      toast.show(t('scanner.lookupFailed'));
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -263,6 +286,17 @@ export function ItemSheet({
               />
             </div>
           </div>
+
+          {product?.barcode ? (
+            <BarcodeRow
+              label={t('items.barcode')}
+              barcode={product.barcode}
+              refreshLabel={t('scanner.refreshProduct')}
+              refreshing={refreshing}
+              disabled={lookingUp || busy}
+              onRefresh={() => void refreshProduct()}
+            />
+          ) : null}
 
           {product ? <ProductCard product={product} /> : null}
         </div>

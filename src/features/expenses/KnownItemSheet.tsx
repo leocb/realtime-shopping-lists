@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Barcode, RefreshCw, Trash2, Unlink, X } from 'lucide-react';
+import { Trash2, Unlink, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
 import { useToast } from '../../components/toast/toast-context';
 import type { Isle } from '../lists/types';
+import { BarcodeRow } from '../items/BarcodeRow';
 import { ProductCard } from '../items/ProductCard';
 import type { CatalogEntry, ProductInfo } from '../items/types';
 import type { PlaceAlias } from './types';
@@ -206,29 +207,15 @@ export function KnownItemSheet({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface-2 px-3 py-2">
-            <Barcode size={18} className="shrink-0 text-muted" aria-hidden />
-            <div className="min-w-0 flex-1">
-              <p className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                {t('expenses.knownItemBarcode')}
-              </p>
-              <p className="truncate text-sm font-semibold">
-                {entry.barcode ?? t('expenses.knownItemNoBarcode')}
-              </p>
-            </div>
-            {entry.barcode ? (
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="min-h-11 px-2 text-xs"
-                  loading={refreshing}
-                  disabled={busy}
-                  onClick={() => void refresh()}
-                >
-                  <RefreshCw size={14} aria-hidden />
-                  {t('expenses.refreshProduct')}
-                </Button>
+          <BarcodeRow
+            label={t('expenses.knownItemBarcode')}
+            barcode={entry.barcode ?? t('expenses.knownItemNoBarcode')}
+            refreshLabel={t('expenses.refreshProduct')}
+            refreshing={refreshing}
+            disabled={busy}
+            onRefresh={entry.barcode ? () => void refresh() : undefined}
+            extraAction={
+              entry.barcode ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -239,9 +226,9 @@ export function KnownItemSheet({
                   <Unlink size={14} aria-hidden />
                   {t('expenses.dissociateBarcode')}
                 </Button>
-              </div>
-            ) : null}
-          </div>
+              ) : null
+            }
+          />
 
           {product ? <ProductCard product={product} /> : null}
 

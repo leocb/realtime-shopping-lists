@@ -16,15 +16,19 @@
     "deleteConfirmAction": "Delete forever",
     "deleteFailed": "We could not delete your account. Try again.",
     "integrationsTitle": "Integrations",
+    "integrationsBody": "The API keys below are optional, these will be used when the Open Facts Database can't find an item. The app will use whatever key is configured, setup both for better coverage.",
     "barcodeKey": "BarcodeReport API key",
-    "barcodeHelp": "Optional. Used when the open product databases have no product.",
     "goUpcKey": "Go-UPC API key",
-    "goUpcHelp": "Optional. Looked up together with BarcodeReport.",
     "barcodeKeyPlaceholder": "Paste your key",
     "keyPresent": "A key is saved on your account.",
-    "clearBarcodeKey": "Remove BarcodeReport key",
-    "clearGoUpcKey": "Remove Go-UPC key",
-    "saveKey": "Save integrations",
+    "getKey": {
+      "label": "Get a key",
+      "aria": "Get a key for {{name}}"
+    },
+    "deleteKey": {
+      "label": "Delete key",
+      "aria": "Delete the {{name}}"
+    },
     "saved": "Saved.",
     "saveFailed": "We could not save these settings. Try again.",
     "keyCleared": "Key removed.",

@@ -36,6 +36,7 @@
     "historyTitle": "History",
     "historyEmpty": "Nothing bought yet.",
     "addedBy": "Added by {{name}}",
+    "barcode": "Barcode",
     "undo": "Undo",
     "addToList": "Add to list",
     "edit": "Edit",

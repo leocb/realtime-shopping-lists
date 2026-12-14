@@ -16,15 +16,19 @@
     "deleteConfirmAction": "Excluir para sempre",
     "deleteFailed": "Não conseguimos excluir sua conta. Tente de novo.",
     "integrationsTitle": "Integrações",
+    "integrationsBody": "As chaves de API abaixo são opcionais e usadas quando o Open Facts Database não encontra um item. O app usa a chave que estiver configurada. Configure as duas para uma cobertura maior.",
     "barcodeKey": "Chave de API do BarcodeReport",
-    "barcodeHelp": "Opcional. Usada quando os bancos de produtos abertos não têm o produto.",
     "goUpcKey": "Chave de API do Go-UPC",
-    "goUpcHelp": "Opcional. Consultada junto com o BarcodeReport.",
     "barcodeKeyPlaceholder": "Cole sua chave",
     "keyPresent": "Uma chave está salva na sua conta.",
-    "clearBarcodeKey": "Remover chave do BarcodeReport",
-    "clearGoUpcKey": "Remover chave do Go-UPC",
-    "saveKey": "Salvar integrações",
+    "getKey": {
+      "label": "Obter uma chave",
+      "aria": "Obter uma chave para {{name}}"
+    },
+    "deleteKey": {
+      "label": "Excluir chave",
+      "aria": "Excluir {{name}}"
+    },
     "saved": "Salvo.",
     "saveFailed": "Não conseguimos salvar essas configurações. Tente de novo.",
     "keyCleared": "Chave removida.",
