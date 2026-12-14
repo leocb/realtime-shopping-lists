@@ -39,8 +39,8 @@ export const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import('./ListRoute')).ListRoute }),
       },
       {
-        path: 'places/:placeId',
-        lazy: async () => ({ Component: (await import('./PlaceRoute')).PlaceRoute }),
+        path: 'lists/:listId/settings',
+        lazy: async () => ({ Component: (await import('./ListSettingsRoute')).ListSettingsRoute }),
       },
       {
         path: 'lists/:listId/members',
@@ -53,6 +53,10 @@ export const router = createBrowserRouter([
       {
         path: 'lists/:listId/expenses',
         lazy: async () => ({ Component: (await import('./ExpensesRoute')).ExpensesRoute }),
+      },
+      {
+        path: 'lists/:listId/known-items',
+        lazy: async () => ({ Component: (await import('./KnownItemsRoute')).KnownItemsRoute }),
       },
       {
         path: 'join/:token',
