@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="flex max-w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-semibold shadow-lg shadow-black/10 animate-[toast-in_180ms_ease-out]"
+            className="pointer-events-auto flex max-w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 text-sm font-semibold shadow-lg shadow-black/10 animate-[toast-in_180ms_ease-out]"
           >
             <span className="min-w-0 flex-1 py-1">{toast.message}</span>
             {toast.action ? (

@@ -59,6 +59,7 @@ describe('ToastProvider', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.getByText('Item removed.').parentElement).toHaveClass('pointer-events-auto');
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
     expect(onAction).toHaveBeenCalledTimes(1);
