@@ -25,12 +25,12 @@ flowchart LR
     FN --> FCM
   end
 
-  OFF["Open Food Facts<br/>keyless"]
+  OFF["Open Food, Beauty,<br/>Products and Pet Food Facts<br/>keyless"]
   BR["BarcodeReport<br/>user key"]
-  OR["OpenRouter<br/>deepseek-v4.1-flash-1017"]
+  GU["Go-UPC<br/>user key"]
   FN --> OFF
   FN --> BR
-  FN --> OR
+  FN --> GU
   FCM --> SPA
 ```
 
@@ -57,11 +57,10 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 - Vite 8, React 19, TypeScript strict, Tailwind CSS 4 with CSS variables for themes. The visual system is liquid glass: translucent surfaces with backdrop blur over an animated mesh, defined by the tokens in `src/styles/index.css`.
 - Routes are code split. Public screens (login, invite landing) form the initial bundle. Everything heavy is loaded on demand:
   - barcode scanner (`barcode-detector` and the WASM reader) inside the scan action.
-  - receipt AI client and photo pipeline inside the session pricing action.
   - particles (`canvas-confetti`) after the first interaction, never on the login screen.
 - Firestore is initialized with a persistent local cache and multi-tab support, which gives offline reads and queued writes. The UI shows an offline state and reconciles when the connection returns.
-- Item suggestions use Fuse.js over the list catalog. Buying a product or editing an item updates the catalog with its last isle, quantity and usage count.
-- Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata and hydrates each list and place snapshot. The list screen subscribes to items and the per-list product catalog, so two devices see adds and purchases immediately.
+- Item suggestions use Fuse.js over the list catalog. Adding a product or editing an item updates the catalog with its last isle, quantity and usage count. Hiding a suggestion asks Keep or Hide; Hide deletes its catalog entry and aliases and suppresses the name until it is added again.
+- Realtime subscriptions are per screen and detached on unmount. Lists home subscribes to membership metadata and hydrates each list and its active store names. The list screen subscribes to items, the per-list product catalog and the list memberships, so two devices see adds, purchases and buyer photos immediately.
 - i18next loads both locale bundles lazily. Number and date formatting use `Intl` with the active locale. See I18N.md.
 - The theme follows the system by default with a manual override stored in the user document and mirrored in `localStorage` for first paint.
 
@@ -76,38 +75,40 @@ The web app is static and hosted on Cloudflare Pages at `listas.leobottaro.com`.
 
 ## Data access
 
-- Reads and writes go directly to Firestore with security rules. Client role checks are cosmetic.
+- Reads and writes go directly to Firestore with security rules. Client role checks are cosmetic. Every list member has the same privileges; non-members cannot read list data.
 - Destructive or multi-document operations go through Cloud Functions callables so they are atomic and clean up related documents:
   - `createList`, `duplicateList`, `clearList`, `deleteList`
   - `createInvite`, `revokeInvite`, `joinList`, `leaveList`, `removeMember`
   - `deleteAccount`
-  - `priceSession`
-- Functions use the Admin SDK. Every callable validates authentication, membership and role before acting, and returns localized error codes, not text.
+  - `saveExpenseReport`, `updateExpenseReport`
+  - `migratePlaceModel`
+- Functions use the Admin SDK. Every callable validates authentication and list membership before acting, and returns localized error codes, not text.
 
 ## Cloud Functions
 
 Region `southamerica-east1`, Node 22, gen2.
 
-| Function             | Type                    | Purpose                                                                                             |
-| -------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `createList`         | callable                | Creates a list and its owner membership, validates the place.                                       |
-| `duplicateList`      | callable                | Copies active items into a new private list owned by the caller, reuses the place.                  |
-| `clearList`          | callable                | Deletes active items, keeps purchases and reports.                                                  |
-| `deleteList`         | callable                | Deletes list, memberships, items, products, reports and invites. Offers place deletion when unused. |
-| `deletePlace`        | callable                | Deletes an owned place only when no list references it.                                             |
-| `createInvite`       | callable                | Creates or rotates the 7 day invite token.                                                          |
-| `getActiveInvite`    | callable                | Returns the owner's current invite token and expiry.                                                |
-| `revokeInvite`       | callable                | Revokes the active token.                                                                           |
-| `joinList`           | callable                | Resolves a token, validates expiry, adds membership.                                                |
-| `leaveList`          | callable                | Removes own membership. Owner cannot leave.                                                         |
-| `removeMember`       | callable                | Creates a full snapshot copy for the removed member, then removes membership.                       |
-| `deleteAccount`      | callable                | Full cascade described in DATA_MODEL.md.                                                            |
-| `priceSession`       | callable                | Sends receipt photos to OpenRouter, validates the extraction and deletes photos.                    |
-| `saveExpenseReport`  | callable                | Stores the reviewed report after the user confirms the lines.                                       |
-| `sweepNotifications` | scheduled, every minute | Flushes grouped push digests when the recipient is away or inactive.                                |
-| `sweepInvites`       | scheduled, hourly       | Deletes expired invite documents.                                                                   |
-| `health`             | HTTP                    | Readiness probe used by Playwright and uptime checks.                                               |
-| `passkeyAuth`        | callable                | WebAuthn registration/login options and verification, minting Firebase custom tokens.               |
+| Function              | Type                    | Purpose                                                                                        |
+| --------------------- | ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `createList`          | callable                | Creates a list with its isles and the first membership.                                        |
+| `duplicateList`       | callable                | Copies list settings, isles, active items, catalog, active stores and aliases into a new list. |
+| `clearList`           | callable                | Deletes active items, keeps purchases and reports.                                             |
+| `deleteList`          | callable                | Deletes list, memberships, items, catalog, reports, places, aliases and invites.               |
+| `createInvite`        | callable                | Creates or rotates the 7 day invite token. Any member can.                                     |
+| `getActiveInvite`     | callable                | Returns the current invite token and expiry. Any member can.                                   |
+| `revokeInvite`        | callable                | Revokes the active token. Any member can.                                                      |
+| `describeInvite`      | callable                | Returns only the list name and member count for a public invite link.                          |
+| `joinList`            | callable                | Resolves a token, validates expiry, adds membership.                                           |
+| `leaveList`           | callable                | Removes own membership. The last member deletes the whole list.                                |
+| `removeMember`        | callable                | Creates a full snapshot copy for the removed member, then removes membership. Any member can.  |
+| `deleteAccount`       | callable                | Full cascade described in DATA_MODEL.md.                                                       |
+| `saveExpenseReport`   | callable                | Stores the reviewed NFCe report after the user confirms the lines.                             |
+| `updateExpenseReport` | callable                | Rewrites a saved report's lines from the review screen, after a membership check.              |
+| `migratePlaceModel`   | callable                | One-time migration from the old shared-place model to list-scoped places.                      |
+| `sweepNotifications`  | scheduled, every minute | Flushes grouped push digests when the recipient is away or inactive.                           |
+| `sweepInvites`        | scheduled, hourly       | Deletes expired invite documents.                                                              |
+| `health`              | HTTP                    | Readiness probe used by Playwright and uptime checks.                                          |
+| `passkeyAuth`         | callable                | WebAuthn registration/login options and verification, minting Firebase custom tokens.          |
 
 ## Presence and notifications
 
@@ -138,7 +139,8 @@ sequenceDiagram
   - the recipient presence is `away` or has not been seen for 60 seconds, or
   - the oldest pending event is 10 minutes old.
 - A digest is skipped when the recipient muted that list. After sending, the digest is cleared and the FCM tokens of all the recipient's devices receive one message with a deep link to the list.
-- Push permission is requested only after a user tap. On iOS the app must be installed to the home screen; if not installed the settings screen explains it instead of requesting permission. In-app updates remain realtime and never wait for the digest.
+- Push permission is requested only after a user tap. On the first eligible app open, an in-app prompt offers notifications and its Enable button asks the browser permission; declining points to Settings. On iOS the app must be installed to the home screen; if not installed the settings screen explains it instead of requesting permission. In-app updates remain realtime and never wait for the digest.
+- The service worker lets Firebase Messaging display the notification payload once, with the app icon, badge and a per-list tag. Its click handler opens the list deep link before the SDK can swallow the navigation. Digest titles and actions are localized on the server from the user's mirrored `users/{uid}.locale`, including singular and plural titles. The active app locale is mirrored to the user document when it is missing, so server side notifications match the app language.
 - FCM needs the VAPID public key in `VITE_VAPID_PUBLIC_KEY` and a Web Push certificate in the Firebase console. Without it Settings explains that push is not configured; everything else keeps working.
 - FCM tokens are stored per device under `users/{uid}/devices`. Dead tokens are removed when FCM reports them invalid.
 
@@ -146,47 +148,50 @@ sequenceDiagram
 
 - Scanner: `barcode-detector` ponyfill backed by `zxing-wasm`, loaded only inside the scan flow. Formats: EAN-13, EAN-8, UPC-A, UPC-E, ITF. Camera requires HTTPS and an explicit tap. Torch and tap-to-focus are enabled when the camera track exposes the capabilities; otherwise continuous autofocus stays on. Fallbacks: photo capture input and manual GTIN entry. The wasm reader is self-hosted at `/zxing_reader.wasm`, not fetched from a CDN. The document blocks two-finger pinch zoom and Safari gesture zoom.
 - While a product lookup is in transit, a full screen lock shows "Looking for info..." and blocks input, from the add bar and from the item sheet.
-- Providers behind one interface, always in this order:
-  - Open Food Facts first: keyless, locale aware (`lc=en-US` / `lc=pt-BR`), returns name, brand, image, Nutri-Score, NOVA, allergens, ingredients, nutrition.
-  - BarcodeReport second: general merchandise fallback, only tried when Open Food Facts has no product. Uses the key stored in `userSecrets/{uid}` and is called only from the `lookupBarcode` Cloud Function. Without a saved key the lookup stops after Open Food Facts.
-- A successful lookup stores a product snapshot on the item and in the per-list product catalog, so suggestions work offline and survive API failures.
+- Providers behind one interface:
+  - Open Food Facts, Open Beauty Facts, Open Products Facts and Open Pet Food Facts are queried in parallel first. All are keyless and locale aware (`lc=en-US` / `lc=pt-BR`) and return name, brand, image, Nutri-Score, NOVA, allergens, ingredients, size and nutrition. The most complete product wins. A tie keeps this order: Food, Beauty, Products, Pet Food.
+  - BarcodeReport and Go-UPC are queried in parallel only when every open database misses. The most complete product wins, and a tie goes to Go-UPC. Each provider uses its own key stored in `userSecrets/{uid}` and is called only from the `lookupBarcode` Cloud Function. A provider without a saved key is skipped.
+  - Completeness counts the filled fields the product sheet can show: brand, image, Nutri-Score, NOVA, allergens, ingredients, size and nutrition.
+- A successful lookup stores a product snapshot on the item and in the per-list product catalog, so suggestions work offline and survive API failures. A later scan of a barcode already in that list's catalog reuses the stored snapshot instead of calling the providers.
+- Known item details can refresh a barcode: it re-runs the lookup and replaces the catalog snapshot, keeping the canonical name and brand the user edited.
 - No lookup ever blocks adding an item. Failures degrade to a name field.
 
 ## Receipt pricing pipeline
 
 ```mermaid
 flowchart TD
-  A["User opens Pricing<br/>picks one-hour session"] --> B["Adds 1 to 8 photos"]
-  B --> C["Client compresses to 1600px / JPEG 0.8"]
-  C --> D["Upload to Storage<br/>receipts/{listId}/{uid}/{uuid}.jpg"]
-  D --> E["Call priceSession"]
-  E --> F["Function calls OpenRouter<br/>strict JSON schema"]
-  F --> G{"Valid JSON?"}
-  G -- no --> F2["Retry once"] --> G
-  G -- yes --> H["Validate totals<br/>store report draft"]
-  H --> I["Delete photos<br/>unless opted in"]
-  I --> J["Client review screen<br/>match lines to purchases"]
-  J --> K["User confirms"]
-  K --> L[("reports/{reportId}")]
-  L --> M["Expense report<br/>per isle + price history"]
+  A["User opens Pricing<br/>NFCe enabled"] --> B["Scans the NFCe QR code"]
+  B --> C["Client calls VITE_NFCE_API_URL/process-nfce"]
+  C --> D["Resolve store by CNPJ<br/>or create/link a place"]
+  D --> E["Client review<br/>group repeated rows, match purchases"]
+  E --> F["User confirms"]
+  F --> G[("reports/{reportId}<br/>place + isle snapshots")]
+  G --> H["Expense report<br/>month + isles + price history"]
 ```
 
-1. The user opens Pricing, picks the session (defaults to the latest one hour group) and adds 1 to 8 photos.
-2. The client compresses each photo to max 1600 px and JPEG quality 0.8, uploads to `receipts/{listId}/{uid}/{uuid}.jpg`, and calls `priceSession`.
-3. The function builds a structured request to OpenRouter (`deepseek/deepseek-v4.1-flash-1017`, strict JSON schema) asking for receipt currency, total, tax, tip and line items with quantity, unit and prices. It retries once on malformed output.
-4. The function validates totals and stores the raw extraction on the report. It deletes the photos immediately unless the user opted to keep them.
-5. The client shows a review screen: AI lines matched to purchased items with fuzzy matching, unmatched lines editable, totals flagged when line sum and receipt total disagree. Nothing is saved before the user confirms.
-6. The confirmed report becomes visible to all list members and feeds per-item last price history.
+1. The user opens Pricing, picks an unpriced session (defaults to the latest unpriceable one hour group) and scans the NFCe QR code, or uses the manual wizard when NFCe is off. A session that already has a report is not offered; the user edits that report instead.
+2. The browser sends the scanned URL to `VITE_NFCE_API_URL/process-nfce`, the self-hosted FastAPI service. It returns JSON with `lancamento` and `itens`.
+3. The client maps it into `ReceiptExtraction`, including `cnpj_emitente` and `emitente`. Repeated rows are grouped by normalized name and unit before matching.
+4. The store is resolved by CNPJ. A known CNPJ reuses its list-scoped place. A new CNPJ creates a place with the receipt name, or links the CNPJ to an existing place with no CNPJ. An existing place is read-only in review; its name is edited in list settings.
+5. The review shows the printed receipt name as read-only, a fuzzy search over known item name and brand below it, and an editable item name only when unmatched. Quantity uses the stepper with a unit picker, followed by price, brand and isle. Negative rows such as discounts stay on one read-only line.
+6. On confirm, positive lines update the catalog and create a receipt name association per store. The report stores the store snapshot and the isle name/emoji snapshot, so later renames or archives never rewrite history.
+7. Reports are visible to every list member. Each line shows the change from the previous purchase for that item and expands every recorded price.
 
-The user supplies their own OpenRouter key in settings. It is written to `userSecrets/{uid}`, which the browser can write but never read. `priceSession` is rate limited to 5 calls per user per 10 minutes.
+### Brazil SP NFCe only
+
+Pricing currently accepts Brazil SP NFCe receipts, or a guided manual wizard when the NFCe toggle is off. The Settings toggle chooses the method by region. Photo AI was removed entirely. The NFCe service is configured entirely by env vars (CORS origins, host, port, timeout, user agent) and must be deployed behind HTTPS. It is unauthenticated, so the reverse proxy should rate limit it.
+
+### Old reports
+
+Legacy AI reports stay readable with `source: 'ai'`. They have no store snapshot and can be linked to a place once when edited. New reports only use `nfce`.
 
 ## Secrets
 
 | Secret                             | Where                                | Read by              |
 | ---------------------------------- | ------------------------------------ | -------------------- |
 | Firebase web config                | build env                            | browser              |
-| OpenRouter key                     | `userSecrets/{uid}.openRouterKey`    | Cloud Functions only |
 | BarcodeReport key                  | `userSecrets/{uid}.barcodeReportKey` | Cloud Functions only |
+| Go-UPC key                         | `userSecrets/{uid}.goUpcKey`         | Cloud Functions only |
 | VAPID public key                   | build env                            | browser              |
 | VAPID private key, service account | Functions env                        | Cloud Functions only |
 
@@ -195,6 +200,7 @@ The user supplies their own OpenRouter key in settings. It is written to `userSe
 - `npm run dev` runs against the Firebase Emulator Suite. `.env.development` (committed, demo values only) points the app at the emulators with project `demo-listas`.
 - `npm run emulators` builds the functions and starts Auth, Firestore, Storage, Functions and the Emulator UI.
 - Production values live only in the Cloudflare Pages build environment or in a local ignored `.env.production.local`. They are never committed, and `npm run check:secrets` plus CI enforce that.
+- `VITE_NFCE_API_URL` is a public build variable, not a secret. It must point to the HTTPS self-hosted NFCe service in the Cloudflare Pages environment. The API image is deployed separately from the web app.
 - GitHub Actions runs `lint`, `typecheck`, `test`, `build` and Playwright against emulators on every push and pull request.
 - No production credentials exist in CI. Cloudflare Pages builds production from `main`.
 
@@ -203,11 +209,12 @@ The user supplies their own OpenRouter key in settings. It is written to `userSe
 - Firestore queries are indexed and bounded. The list screen loads items for one list. Product suggestions load at most 300 catalog entries per list.
 - No polling loops. Presence is a 30 second heartbeat only while visible.
 - Push digests avoid per-change notifications.
-- Receipt photos are deleted after processing and cost a fraction of a cent per receipt.
-- Storage holds avatars (max 512 px, about 50 KB) and at most transient receipt photos.
+- Receipt photos are no longer part of the app. Profile avatars are resized client side to about 50 KB.
+- NFCe pricing costs no AI tokens: the self-hosted service reads one public consultation page per scan. Only that service's egress must be allowed by the state site.
+- Storage holds avatars only.
 
 ## Error handling
 
-- Domain errors are typed codes (`invite_expired`, `not_member`, `owner_required`, `quota_exceeded`, `key_missing`, `ai_unreadable`). The UI maps them to localized strings.
+- Domain errors are typed codes (`invite_expired`, `not_member`, `quota_exceeded`, `key_missing`, `nfce_unreadable`). The UI maps them to localized strings.
 - Unexpected errors go to a toast with a localized generic message and a retry action. They are logged without secrets.
 - A React error boundary keeps the shell alive and offers a localized reload.

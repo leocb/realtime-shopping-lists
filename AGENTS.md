@@ -46,7 +46,7 @@ These rules apply to every agent and human contributing to this repository. Read
 - If a secret ever reaches Git, rotate the credential immediately and purge the file from history. Deleting it in a later commit is not enough.
 - Run `npm run check:secrets` before every push. CI runs it too.
 - Firestore rules are the source of truth for authorization. Client-side role checks are cosmetic only.
-- User supplied secrets (OpenRouter key, BarcodeReport key) are write-only from the client and readable only by Cloud Functions. Never log them, never return them to a browser, never commit them.
+- User supplied secrets (OpenRouter key, BarcodeReport key, Go-UPC key) are write-only from the client and readable only by Cloud Functions. Never log them, never return them to a browser, never commit them.
 - No secrets in the repository. `.env.local`, service accounts and function environment variables stay untracked.
 - Destructive operations (clear, delete list, remove member, delete account) are server-side callables with confirmation in the UI.
 - Never widen Firestore rules to make a screen easier. Fix the query instead.
@@ -65,7 +65,7 @@ These rules apply to every agent and human contributing to this repository. Read
 - Major: changes that rewrite or remove a major part of the app, or break compatibility with existing data, clients or flows.
 - Minor: incremental new features that add behavior without breaking existing flows.
 - Patch: small changes, copy fixes and bug fixes.
-- Bump the version in the same commit as the change.
+- Bump the version automatically after every change, in the same commit as the change. A change without its bump is incomplete, so never wait to be asked.
 
 ## Definition of done
 

@@ -2,22 +2,24 @@
 
 Realtime collaborative shopping lists PWA. Built with React and Firebase, hosted on Cloudflare Pages at [realtime-shopping-lists.pages.dev](https://realtime-shopping-lists.pages.dev), with the custom domain [listas.leobottaro.com](https://listas.leobottaro.com).
 
-Two people can shop the same list at the same time, scan a barcode to add a product, mark items as bought, and price a shopping session from photos of the receipt.
+Two people can shop the same list at the same time, scan a barcode to add a product, mark items as bought, and price a shopping session from its São Paulo NFCe receipt.
 
 ## Features
 
 - Sign in with Google or a WebAuthn passkey. No passwords and no email login.
 - Profile with display name and photo.
-- Multiple lists, sorted by your own last use.
-- Optional sharing through invite links valid for 7 days, multi use, revocable.
+- Multiple lists, sorted by your own last use, each with its own isles and icon.
+- A list can hold many stores, identified by their CNPJ when the receipt prints one. Store names are editable in list settings, archived stores are hidden without deleting history.
+- Optional sharing through invite links valid for 7 days, multi use, revocable. Every member has the same privileges; there are no owner or member titles.
 - Realtime collaboration: items, quantities and purchases update live for every member.
 - Places (supermarkets, stores) with isles you order by drag and drop. A place is required, so isle order is shared by every list using it.
 - Any emoji as an isle icon, with a curated picker and full keyboard emoji input.
 - Item quantity with units (ml, L, g, kg, unit, pack, dozen).
 - Fuzzy suggestions from products previously added or bought in that list, including data captured from barcode scans.
 - Buy button with buyer attribution. Purchases move to the History section, grouped per day and per one-hour session.
-- Barcode scanning with Open Food Facts first and an optional BarcodeReport fallback (own key) when a product is not found. The camera has a torch and tap to focus where supported, with continuous autofocus otherwise. Product details include Nutri-Score, NOVA, allergens, ingredients and nutrition.
-- Session pricing: send receipt photos to `deepseek/deepseek-v4.1-flash-1017` through your own OpenRouter key and get an editable expense report per session.
+- Barcode scanning with Open Food, Open Beauty, Open Products and Open Pet Food Facts queried in parallel first, then optional BarcodeReport and Go-UPC fallbacks (own keys) when they miss. The camera has a torch and tap to focus where supported, with continuous autofocus otherwise. Product details include Nutri-Score, NOVA, allergens, ingredients and nutrition.
+- Session pricing: scan a Brazil SP NFCe QR code and read it through the self-hosted NFCe API without AI, or add purchases with a guided manual wizard when NFCe is off, then get an editable expense report per session. Receipt names are learned per store, repeated receipt rows are grouped with summed quantity and total, saved reports reopen in the same review screen, and expenses start with a month selector, a monthly spend chart, a per-isle donut and expandable session isle rows before the price history.
+- Known items: the list catalog with every store association, barcode refresh, barcode dissociation and delete-from-suggestions, without touching existing items or reports.
 - Grouped push notifications when you are away or inactive for 10 minutes, with per-list unsubscribe.
 - Light and dark themes, English (US) and Brazilian Portuguese.
 - Installable PWA with offline reads and writes.
@@ -38,6 +40,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full picture.
 - [UX.md](UX.md): screens, flows, copy tone, animation rules.
 - [I18N.md](I18N.md): locales, keys, formatting and string rules.
 - [PLAN.md](PLAN.md): milestones and acceptance criteria.
+- [nfce_processing](https://github.com/leocb/nfce_processing): self-hosted São Paulo NFCe API used by the QR pricing flow.
 
 ## Quick start
 

@@ -6,20 +6,30 @@
 - M1 done and verified against the emulators.
 - M2 done: places, ordered isles, list creation, archive, restore, duplicate, clear, delete, unused place prompt.
 - M3 done: items with units, fuzzy suggestions, per-list catalog, buy and undo, buyer attribution, history grouped by day and one hour sessions.
-- M4 done: 7 day invite links, join preview and redirect, member list, owner removal with snapshot copy, member leave, revoke.
+- M4 done: 7 day invite links, join preview and redirect, member list, removal with snapshot copy, member leave, revoke.
 - M5 done: lazy scanner with self-hosted wasm, manual and photo fallbacks, Open Food Facts product details, BarcodeReport fallback with per-user key.
-- M6 done: receipt photo upload, deepseek-v4.1-flash extraction through the user's OpenRouter key, editable review, shared expense reports and price history. A real paid receipt smoke test is still pending, and Firebase Storage must be enabled in the console before photo upload works in production.
+- M6 done: receipt pricing, editable review, shared expense reports and price history. Photo AI was replaced by Brazil SP NFCe and removed in 2.0.0.
 - M7 done: presence heartbeat, grouped digests, item write trigger, minute sweep, per-list mute, global toggle, FCM registration, custom service worker and notificationclick deep links. Push stays disabled until a VAPID key is added.
 - M8 done: offline banner, install prompt, contrast fixes, robots and meta description, installable PWA, 11 Playwright critical paths, Lighthouse 100 accessibility, 100 best practices, 100 SEO on the production origin.
+- Post M8 polish: brand on items, compact and keyboard-safe item sheet, sticky isle headers, removable suggestions, manual add no longer auto-picks a suggestion, and receipt review reconciles quantities, extra items, missing purchases, valid printed barcodes and place name links.
+- Notifications polish: one localized push per digest with the app icon, a first-open permission prompt, a Settings state that reflects the real browser permission, and deep links that open the list.
+- NFCe pricing: a Settings toggle enables Pricing for São Paulo NFCe receipts. The app calls the self-hosted `nfce-api.leobottaro.com` service (`leocb/nfce_processing`), which fetches the state consultation page, parses the same lines on every scan and returns JSON. No OpenRouter key, no Jina and no Firebase function are involved.
+- History and pricing polish: History is collapsed by default, bought items open the item sheet to edit in place, an Add to list action copies them back to the active list, and each pricing review line is edited inline with a read-only receipt name, the match below it, a desired name only when unmatched, a quantity stepper and a unit picker. Saved reports open back in the review screen for editing, the report line list shows each item's price change from the previous purchase with an expandable price history, and Known items lists every receipt name mapping for the place with the item sheet as its editor.
+- Expense report polish: repeated receipt rows are grouped with summed quantity and total, discount rows stay read-only on a single line, and Expenses opens with a month selector, a monthly spend chart and a localized month card with a per-isle donut ordered by spend and percentage labels. Session isle rows expand to their items with per-item bars, and the report line list groups by isle ordered by spend with the isle emoji on each row.
+- 2.0.0 place model: list-owned isles, list-scoped places identified by an optional CNPJ, per-store receipt name associations pointing at catalog entries, store and isle snapshots on reports, list settings, known-item multi-unlink and barcode dissociation, duplicate/snapshot copies, no roles, no owner titles, and the last member deleting the list. AI photo pricing is removed entirely. `migratePlaceModel` moves existing data to the example CNPJ.
+- 2.1.0 polish: autosaved list settings with the icon before the name and new isles at the top, plus a bottom add button when there are more than six isles. Rolling 12 month line chart with the month dropdown inside the monthly overview, session and history pagination, expanded newest session, flat isle-ordered item list with responsive columns and unit prices, discounts excluded from isle breakdowns, localized session titles, full-width navbar, product data below the quantity section, unsaved-change confirmation, immediate association unlink, and search/sort for known items. Catalog barcodes are repaired from product snapshots.
+
+- 2.4.0 review and list polish: match is a fuzzy search over known items with three scrollable results and focus scrolling, a matched line shows the known item name, only one line is open at a time, session titles use localized full month names, suggestions show the brand and ask Keep or Hide before hiding, and history rows drop the redundant buyer name.
+- 2.5.0 product lookup: Open Food, Open Beauty, Open Products and Open Pet Food Facts are queried in parallel and the most complete product wins, with BarcodeReport and Go-UPC queried in parallel only when all four miss. Go-UPC has its own per-user key in Settings. Scans reuse a product already stored in the list catalog, and known item details can refresh a barcode from the providers.
 
 ## Remaining console blockers
 
-- Firebase Storage has not been initialized. Profile photos and receipt uploads fail in production until Get Started is clicked in the Storage console.
+- Firebase Storage has not been initialized. Profile photos fail in production until Get Started is clicked in the Storage console.
 - `VITE_VAPID_PUBLIC_KEY` is empty, so push is intentionally disabled until a Web Push certificate exists.
 - Passkey authentication is implemented through the `passkeyAuth` callable, with `iamcredentials.googleapis.com` enabled and the runtime service account holding `roles/iam.serviceAccountTokenCreator`. Google is enabled as the alternative sign in.
 - The Firebase Email/Password provider is disabled, including email link sign in. Email login routes and strings were removed from the app.
 - Production passkey registration, sign out, sign in and account deletion were verified end to end on `listas.leobottaro.com`; the test account was removed.
-- A paid OpenRouter key and a real receipt photo are still needed for one end-to-end pricing smoke test.
+- One live NFCe scan should be run after the Functions deploy, because the state site rejects requests without browser-like headers.
 - Production is live at `https://listas.leobottaro.com`, with passkey and Google sign in, Functions and Firestore rules deployed.
 - Pending console work: the `listas` CNAME, the Firebase Storage bucket (Get Started) and the Google provider.
 - A production env file was accidentally committed once. It was purged from Git history, `.env*` is now ignored, a CI secret guard was added, and the leaked Firebase web API key was rotated and deleted.
@@ -93,14 +103,15 @@ Acceptance:
 
 ## M6 Receipts and expenses
 
-Photo pipeline, `priceSession` function, strict JSON schema, review screen, reports, per-item price history, mismatch handling, photo deletion and retention option.
+Receipt pricing, strict extraction review, shared expense reports, per-item price history, mismatch handling. Photo AI was replaced by Brazil SP NFCe and removed in 2.0.0.
 
 Acceptance:
 
-- Uploading 3 photos returns structured lines and a report after confirmation.
-- Failed or malformed AI output is handled without a broken screen.
-- Photos are deleted unless opted in. Report visible to all members.
-- Tests: schema validation, matching, totals, report permissions.
+- A scanned NFCe returns structured lines and a report after confirmation.
+- Failed or malformed extraction is handled without a broken screen.
+- Report visible to all members.
+- A saved report can be reopened from Expenses, edited in the same review screen and updated in place.
+- Tests: schema validation, matching, totals, report permissions, per-item price changes, report payload mapping, alias editing.
 
 ## M7 Notifications
 
@@ -130,7 +141,7 @@ Acceptance:
 - Blaze billing must be enabled in the Firebase console. Without it, Identity Platform refuses to provision Auth and Cloud Storage cannot create a bucket. Everything else is built against the emulators.
 - OAuth consent screen and Google provider configuration in the Firebase console.
 - Cloudflare Pages project, custom domain and secrets.
-- A real OpenRouter key and receipt photos for a production smoke test of pricing.
+- A real NFCe receipt for the production smoke test.
 
 ## Testing strategy
 
