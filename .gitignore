@@ -16,3 +16,4 @@ test-results
 .DS_Store
 functions/lib
 functions/node_modules
+.wrangler
