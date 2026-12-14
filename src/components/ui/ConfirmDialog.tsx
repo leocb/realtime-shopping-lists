@@ -41,7 +41,7 @@ export function ConfirmDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 backdrop-blur-sm"
+      className="modal-backdrop fixed inset-0 z-50 grid place-items-center p-4"
     >
       <div
         ref={panel}

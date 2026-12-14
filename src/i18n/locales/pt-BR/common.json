@@ -15,7 +15,14 @@
     "close": "Fechar",
     "cancel": "Cancelar",
     "confirm": "Confirmar",
+    "save": "Salvar",
+    "discard": "Descartar mudanças",
+    "keepEditing": "Continuar editando",
     "retry": "Tentar de novo"
+  },
+  "unsaved": {
+    "title": "Descartar mudanças?",
+    "body": "Salve ou descarte suas mudanças antes de fechar."
   },
   "theme": {
     "label": "Tema",

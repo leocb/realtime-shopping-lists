@@ -149,6 +149,36 @@ body {
     background: linear-gradient(90deg, transparent, var(--accent), var(--secondary), transparent);
     opacity: 0.45;
   }
+
+  .isle-header {
+    position: sticky;
+    top: calc(3.5rem + max(1rem, env(safe-area-inset-top)));
+    z-index: 10;
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
+      color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 26px -22px var(--glass-shadow);
+  }
+
+  .modal-backdrop {
+    background:
+      radial-gradient(
+        60rem 42rem at 12% -8%,
+        color-mix(in srgb, var(--accent) 20%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        52rem 36rem at 100% 104%,
+        color-mix(in srgb, var(--secondary) 16%, transparent),
+        transparent 66%
+      ),
+      color-mix(in srgb, var(--bg) 52%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+  }
 }
 
 .pwa-safe-top {
