@@ -1,19 +1,18 @@
-export type Isle = {
-  id: string;
-  name: string;
-  emoji: string;
-};
+import type { Timestamp } from 'firebase/firestore';
 
 export type Place = {
   id: string;
-  ownerId: string;
+  listId: string;
+  cnpj: string | null;
   name: string;
-  emoji: string;
-  isles: Isle[];
+  archivedAt: Timestamp | null;
+  lastUsedAt: Timestamp | null;
+  createdBy: string;
+  createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
 };
 
 export type PlaceDraft = {
+  cnpj: string | null;
   name: string;
-  emoji: string;
-  isles: Isle[];
 };

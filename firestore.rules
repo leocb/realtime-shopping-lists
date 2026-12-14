@@ -15,19 +15,28 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(database)/documents/lists/$(listId)).data.memberUids;
     }
 
-    function isPlaceOwner(placeId) {
-      return signedIn()
-        && get(/databases/$(database)/documents/places/$(placeId)).data.ownerId == request.auth.uid;
-    }
-
     function validPlaceFields() {
-      return request.resource.data.name is string
+      return request.resource.data.listId is string
+        && request.resource.data.listId.size() > 0
+        && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 80
-        && request.resource.data.emoji is string
-        && request.resource.data.emoji.size() <= 16
-        && request.resource.data.isles is list
-        && request.resource.data.isles.size() <= 100;
+        && (request.resource.data.cnpj == null || request.resource.data.cnpj is string)
+        && (request.resource.data.cnpj == null || request.resource.data.cnpj.size() == 14);
+    }
+
+    function validAliasFields() {
+      return request.resource.data.listId is string
+        && request.resource.data.listId.size() > 0
+        && request.resource.data.placeId is string
+        && request.resource.data.placeId.size() > 0
+        && exists(/databases/$(database)/documents/places/$(request.resource.data.placeId))
+        && get(/databases/$(database)/documents/places/$(request.resource.data.placeId)).data.listId == request.resource.data.listId
+        && request.resource.data.receiptName is string
+        && request.resource.data.receiptName.size() > 0
+        && request.resource.data.receiptName.size() <= 200
+        && request.resource.data.itemId is string
+        && request.resource.data.itemId.size() > 0;
     }
 
     match /users/{uid} {
@@ -47,19 +56,21 @@ service cloud.firestore {
     }
 
     match /places/{placeId} {
-      allow read: if signedIn();
-      allow create: if signedIn()
-        && request.resource.data.ownerId == request.auth.uid
+      allow read: if isListMember(resource.data.listId);
+      allow create: if isListMember(request.resource.data.listId) && validPlaceFields();
+      allow update: if isListMember(resource.data.listId)
+        && request.resource.data.listId == resource.data.listId
         && validPlaceFields();
-      allow update: if isPlaceOwner(placeId)
-        && request.resource.data.ownerId == resource.data.ownerId
-        && validPlaceFields();
-      allow delete: if false;
+      allow delete: if isListMember(resource.data.listId);
     }
 
     match /lists/{listId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.memberUids;
-      allow write: if false;
+      allow read: if isListMember(listId);
+      allow update: if isListMember(listId)
+        && request.resource.data.memberUids == resource.data.memberUids
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'emoji', 'isles', 'suppressedNames', 'updatedAt']);
+      allow create, delete: if false;
     }
 
     match /memberships/{membershipId} {
@@ -69,7 +80,6 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.listId == resource.data.listId
-        && request.resource.data.role == resource.data.role
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['archivedAt', 'lastUsedAt', 'muted', 'displayName', 'photoUrl']);
       allow create, delete: if false;
@@ -92,6 +102,16 @@ service cloud.firestore {
       allow create: if isListMember(request.resource.data.listId);
       allow update: if isListMember(resource.data.listId)
         && request.resource.data.listId == resource.data.listId;
+      allow delete: if isListMember(resource.data.listId);
+    }
+
+    match /placeAliases/{aliasId} {
+      allow read: if isListMember(resource.data.listId);
+      allow create: if isListMember(request.resource.data.listId) && validAliasFields();
+      allow update: if isListMember(resource.data.listId)
+        && request.resource.data.listId == resource.data.listId
+        && request.resource.data.placeId == resource.data.placeId
+        && validAliasFields();
       allow delete: if isListMember(resource.data.listId);
     }
 

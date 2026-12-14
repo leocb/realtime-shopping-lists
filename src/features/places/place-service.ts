@@ -1,98 +1,107 @@
 import {
-  onSnapshot,
-  query,
+  addDoc,
   collection,
   doc,
-  getDoc,
+  getDocs,
+  onSnapshot,
+  query,
   serverTimestamp,
-  setDoc,
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { httpsCallable } from 'firebase/functions';
 import { db } from '../../lib/db';
-import { functions } from '../../lib/functions';
-import type { Isle, Place, PlaceDraft } from './types';
+import type { Place, PlaceDraft } from './types';
 
 function mapPlace(id: string, data: Record<string, unknown>): Place {
-  const rawIsles = Array.isArray(data.isles) ? data.isles : [];
-  const isles: Isle[] = rawIsles.map((value) => {
-    const isle = value as Partial<Isle>;
-    return {
-      id: typeof isle.id === 'string' ? isle.id : crypto.randomUUID(),
-      name: typeof isle.name === 'string' ? isle.name : '',
-      emoji: typeof isle.emoji === 'string' ? isle.emoji : '🛒',
-    };
-  });
-
   return {
     id,
-    ownerId: typeof data.ownerId === 'string' ? data.ownerId : '',
+    listId: typeof data.listId === 'string' ? data.listId : '',
+    cnpj: typeof data.cnpj === 'string' ? data.cnpj : null,
     name: typeof data.name === 'string' ? data.name : '',
-    emoji: typeof data.emoji === 'string' ? data.emoji : '🛒',
-    isles,
+    archivedAt: (data.archivedAt as Place['archivedAt']) ?? null,
+    lastUsedAt: (data.lastUsedAt as Place['lastUsedAt']) ?? null,
+    createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
+    createdAt: (data.createdAt as Place['createdAt']) ?? null,
+    updatedAt: (data.updatedAt as Place['updatedAt']) ?? null,
   };
 }
 
-export function subscribeOwnedPlaces(uid: string, onChange: (places: Place[]) => void): () => void {
+export function subscribePlaces(listId: string, onChange: (places: Place[]) => void): () => void {
   return onSnapshot(
-    query(collection(db, 'places'), where('ownerId', '==', uid)),
+    query(collection(db, 'places'), where('listId', '==', listId)),
     (snapshot) => {
       const places = snapshot.docs
         .map((document) => mapPlace(document.id, document.data()))
-        .sort((a, b) => a.name.localeCompare(b.name));
+        .sort((left, right) => left.name.localeCompare(right.name));
       onChange(places);
     },
     () => onChange([]),
   );
 }
 
-export function subscribePlace(
-  placeId: string,
-  onChange: (place: Place | null) => void,
-): () => void {
-  return onSnapshot(
-    doc(db, 'places', placeId),
-    (snapshot) => onChange(snapshot.exists() ? mapPlace(snapshot.id, snapshot.data()) : null),
-    () => onChange(null),
-  );
+export async function fetchPlaces(listId: string): Promise<Place[]> {
+  const snapshot = await getDocs(query(collection(db, 'places'), where('listId', '==', listId)));
+  return snapshot.docs
+    .map((document) => mapPlace(document.id, document.data()))
+    .sort((left, right) => left.name.localeCompare(right.name));
 }
 
-export async function fetchPlace(placeId: string): Promise<Place | null> {
-  const snapshot = await getDoc(doc(db, 'places', placeId));
-  return snapshot.exists() ? mapPlace(snapshot.id, snapshot.data()) : null;
-}
-
-export async function createPlace(ownerId: string, draft: PlaceDraft): Promise<string> {
-  const reference = doc(collection(db, 'places'));
-  await setDoc(reference, {
-    ownerId,
+export async function createPlace(
+  listId: string,
+  draft: PlaceDraft,
+  createdBy: string,
+): Promise<string> {
+  const reference = await addDoc(collection(db, 'places'), {
+    listId,
+    cnpj: draft.cnpj,
     name: draft.name.trim(),
-    emoji: draft.emoji,
-    isles: draft.isles,
+    archivedAt: null,
+    lastUsedAt: null,
+    createdBy,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
   return reference.id;
 }
 
-export async function savePlace(placeId: string, draft: PlaceDraft): Promise<void> {
+export async function savePlaceName(placeId: string, name: string): Promise<void> {
   await updateDoc(doc(db, 'places', placeId), {
-    name: draft.name.trim(),
-    emoji: draft.emoji,
-    isles: draft.isles,
+    name: name.trim(),
     updatedAt: serverTimestamp(),
   });
 }
 
-export async function copyPlace(place: Place, ownerId: string): Promise<string> {
-  return createPlace(ownerId, {
-    name: place.name,
-    emoji: place.emoji,
-    isles: place.isles.map((isle) => ({ ...isle, id: crypto.randomUUID() })),
+export async function savePlaceCnpj(placeId: string, cnpj: string): Promise<void> {
+  await updateDoc(doc(db, 'places', placeId), {
+    cnpj,
+    updatedAt: serverTimestamp(),
   });
 }
 
-export async function deletePlaceRemote(placeId: string): Promise<void> {
-  await httpsCallable(functions, 'deletePlace')({ placeId });
+export async function setPlaceArchived(placeId: string, archived: boolean): Promise<void> {
+  await updateDoc(doc(db, 'places', placeId), {
+    archivedAt: archived ? serverTimestamp() : null,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function touchPlace(placeId: string): Promise<void> {
+  await updateDoc(doc(db, 'places', placeId), {
+    lastUsedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export function activePlaces(places: Place[]): Place[] {
+  return places.filter((place) => place.archivedAt === null);
+}
+
+export function findPlaceByCnpj(places: Place[], cnpj: string | null): Place | null {
+  if (!cnpj) return null;
+  return places.find((place) => place.cnpj === cnpj) ?? null;
+}
+
+export function findPlaceByName(places: Place[], name: string): Place | null {
+  const normalized = name.trim().toLocaleLowerCase();
+  return places.find((place) => place.name.trim().toLocaleLowerCase() === normalized) ?? null;
 }

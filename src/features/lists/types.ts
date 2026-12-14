@@ -1,12 +1,15 @@
 import type { Timestamp } from 'firebase/firestore';
 import type { Place } from '../places/types';
 
-export type MembershipRole = 'owner' | 'member';
+export type Isle = {
+  id: string;
+  name: string;
+  emoji: string;
+};
 
 export type Membership = {
   uid: string;
   listId: string;
-  role: MembershipRole;
   displayName: string;
   photoUrl: string | null;
   joinedAt: Timestamp | null;
@@ -17,23 +20,20 @@ export type Membership = {
 
 export type ListRecord = {
   id: string;
-  ownerId: string;
+  createdBy: string;
   name: string;
-  placeId: string;
+  emoji: string;
+  isles: Isle[];
   currency: string;
+  suppressedNames: string[];
   lastActivityAt: Timestamp | null;
   createdAt: Timestamp | null;
+  updatedAt: Timestamp | null;
   copiedFromListId?: string | undefined;
 };
 
 export type ListCard = {
   list: ListRecord;
   membership: Membership;
-  place: Place | null;
-};
-
-export type UnusedPlace = {
-  id: string;
-  name: string;
-  ownerId: string;
+  places: Place[];
 };

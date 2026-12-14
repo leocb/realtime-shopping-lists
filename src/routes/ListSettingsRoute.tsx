@@ -1,12 +1,12 @@
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { RequireProfile } from '../features/auth/RequireProfile';
-import { PlaceSettingsPage } from '../features/places/PlaceSettingsPage';
+import { ListSettingsPage } from '../features/lists/ListSettingsPage';
 
-export function PlaceRoute() {
+export function ListSettingsRoute() {
   return (
     <RequireAuth>
       <RequireProfile>
-        <PlaceSettingsPage />
+        <ListSettingsPage />
       </RequireProfile>
     </RequireAuth>
   );

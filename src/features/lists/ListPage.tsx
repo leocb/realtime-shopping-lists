@@ -13,6 +13,7 @@ import {
   Users,
   ReceiptText,
   ChartColumn,
+  Tags,
   Bell,
   BellOff,
 } from 'lucide-react';
@@ -21,7 +22,6 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/toast/toast-context';
 import { useAuth } from '../auth/auth-context';
 import { ItemsPanel } from '../items/ItemsPanel';
-import { deletePlaceRemote } from '../places/place-service';
 import {
   clearListRemote,
   deleteListRemote,
@@ -31,9 +31,9 @@ import {
   setMembershipMuted,
   touchMembership,
 } from './list-service';
-import type { ListCard, UnusedPlace } from './types';
+import type { ListCard } from './types';
 
-type BusyAction = 'duplicate' | 'archive' | 'clear' | 'delete' | 'place-delete' | null;
+type BusyAction = 'duplicate' | 'archive' | 'clear' | 'delete' | null;
 
 export function ListPage() {
   const { t } = useTranslation();
@@ -49,7 +49,6 @@ export function ListPage() {
   const [busy, setBusy] = useState<BusyAction>(null);
   const [clearOpen, setClearOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [unusedPlace, setUnusedPlace] = useState<UnusedPlace | null>(null);
 
   useEffect(() => {
     if (!user || !listId) return;
@@ -117,9 +116,14 @@ export function ListPage() {
     );
   }
 
-  const { list, membership, place } = card;
-  const isOwner = membership.role === 'owner';
+  const { list, membership, places } = card;
   const archived = membership.archivedAt !== null;
+  const activePlaces = places.filter((place) => place.archivedAt === null);
+  const placeNames = activePlaces
+    .slice(0, 2)
+    .map((place) => place.name)
+    .join(' · ');
+  const extraPlaces = activePlaces.length > 2 ? ` +${activePlaces.length - 2}` : '';
 
   const duplicate = async () => {
     closeMenu();
@@ -166,14 +170,10 @@ export function ListPage() {
   const remove = async () => {
     setBusy('delete');
     try {
-      const result = await deleteListRemote(list.id);
+      await deleteListRemote(list.id);
       setDeleteOpen(false);
       toast.show(t('lists.deleteDone'));
-      if (result.unusedPlace && result.unusedPlace.ownerId === user?.uid) {
-        setUnusedPlace(result.unusedPlace);
-      } else {
-        navigate('/');
-      }
+      navigate('/');
     } catch {
       toast.show(t('lists.deleteFailed'));
     } finally {
@@ -194,26 +194,6 @@ export function ListPage() {
     }
   };
 
-  const removePlace = async () => {
-    if (!unusedPlace) return;
-    setBusy('place-delete');
-    try {
-      await deletePlaceRemote(unusedPlace.id);
-      toast.show(t('lists.placeDeleteDone'));
-    } catch {
-      toast.show(t('lists.placeDeleteFailed'));
-    } finally {
-      setUnusedPlace(null);
-      setBusy(null);
-      navigate('/');
-    }
-  };
-
-  const keepPlace = () => {
-    setUnusedPlace(null);
-    navigate('/');
-  };
-
   return (
     <section className="flex flex-col gap-6 py-8">
       <header className="flex items-start justify-between gap-3">
@@ -226,12 +206,19 @@ export function ListPage() {
             <ArrowLeft size={18} aria-hidden />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {list.name}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="text-3xl leading-none" aria-hidden>
+                {list.emoji}
+              </span>
+              <h1 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {list.name}
+              </h1>
+            </div>
             <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-muted">
-              <span aria-hidden>{place?.emoji || '🛒'}</span>
-              <span className="truncate">{place?.name ?? ''}</span>
+              <span className="truncate">
+                {placeNames}
+                {extraPlaces}
+              </span>
               {archived ? (
                 <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs">
                   {t('lists.archiveTab')}
@@ -279,12 +266,20 @@ export function ListPage() {
               {t('expenses.title')}
             </Link>
             <Link
-              to={`/places/${list.placeId}`}
+              to={`/lists/${list.id}/known-items`}
+              className="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-2"
+              onClick={closeMenu}
+            >
+              <Tags size={16} aria-hidden />
+              {t('expenses.knownItems')}
+            </Link>
+            <Link
+              to={`/lists/${list.id}/settings`}
               className="flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors hover:bg-surface-2"
               onClick={closeMenu}
             >
               <Settings2 size={16} aria-hidden />
-              {t('lists.placeSettings')}
+              {t('lists.listSettings')}
             </Link>
             <button
               type="button"
@@ -314,37 +309,33 @@ export function ListPage() {
               {archived ? <RotateCcw size={16} aria-hidden /> : <Archive size={16} aria-hidden />}
               {archived ? t('lists.restore') : t('lists.archive')}
             </button>
-            {isOwner ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu();
-                    setClearOpen(true);
-                  }}
-                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold transition-colors hover:bg-surface-2"
-                >
-                  <Eraser size={16} aria-hidden />
-                  {t('lists.clear')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeMenu();
-                    setDeleteOpen(true);
-                  }}
-                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-tomato-strong transition-colors hover:bg-surface-2"
-                >
-                  <Trash2 size={16} aria-hidden />
-                  {t('lists.delete')}
-                </button>
-              </>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                setClearOpen(true);
+              }}
+              className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold transition-colors hover:bg-surface-2"
+            >
+              <Eraser size={16} aria-hidden />
+              {t('lists.clear')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                setDeleteOpen(true);
+              }}
+              className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-tomato-strong transition-colors hover:bg-surface-2"
+            >
+              <Trash2 size={16} aria-hidden />
+              {t('lists.delete')}
+            </button>
           </div>
         </details>
       </header>
 
-      <ItemsPanel listId={list.id} place={place} />
+      <ItemsPanel listId={list.id} isles={list.isles} suppressedNames={list.suppressedNames} />
 
       {clearOpen ? (
         <ConfirmDialog
@@ -367,19 +358,6 @@ export function ListPage() {
           loading={busy === 'delete'}
           onConfirm={() => void remove()}
           onClose={() => setDeleteOpen(false)}
-        />
-      ) : null}
-
-      {unusedPlace ? (
-        <ConfirmDialog
-          title={t('lists.placeDeleteTitle')}
-          body={t('lists.placeDeleteBody', { name: unusedPlace.name })}
-          confirmLabel={t('lists.placeDeleteConfirm')}
-          cancelLabel={t('lists.placeKeep')}
-          danger
-          loading={busy === 'place-delete'}
-          onConfirm={() => void removePlace()}
-          onClose={keepPlace}
         />
       ) : null}
     </section>

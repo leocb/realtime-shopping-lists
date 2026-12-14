@@ -12,7 +12,13 @@ type ListCardItemProps = {
 
 export function ListCardItem({ card, onRestore, restoring = false }: ListCardItemProps) {
   const { t } = useTranslation();
-  const { list, membership, place } = card;
+  const { list, membership, places } = card;
+  const active = places.filter((place) => place.archivedAt === null);
+  const names = active
+    .slice(0, 2)
+    .map((place) => place.name)
+    .join(' · ');
+  const extra = active.length > 2 ? ` +${active.length - 2}` : '';
 
   return (
     <div className="flex items-stretch gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-2 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
@@ -21,11 +27,14 @@ export function ListCardItem({ card, onRestore, restoring = false }: ListCardIte
         className="flex min-w-0 flex-1 items-center gap-4 rounded-2xl p-2 transition-colors hover:bg-surface-2"
       >
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent-soft text-2xl">
-          {place?.emoji || '🛒'}
+          {list.emoji || '🛒'}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-base font-bold">{list.name}</span>
-          <span className="block truncate text-sm text-muted">{place?.name ?? ''}</span>
+          <span className="block truncate text-sm text-muted">
+            {names}
+            {extra}
+          </span>
         </span>
         <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
       </Link>

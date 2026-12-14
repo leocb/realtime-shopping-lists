@@ -54,7 +54,7 @@ export function EmojiField({
       {open
         ? createPortal(
             <div
-              className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-black/30 p-4 backdrop-blur-md"
+              className="modal-backdrop fixed inset-0 z-[70] grid place-items-center overflow-y-auto p-4"
               onClick={() => setOpen(false)}
             >
               <div
@@ -78,7 +78,7 @@ export function EmojiField({
                   </button>
                 </div>
 
-                <div className="mt-4 grid max-h-60 grid-cols-7 gap-1 overflow-y-auto">
+                <div className="mt-4 grid max-h-52 grid-cols-7 gap-1 overflow-y-auto">
                   {CURATED_EMOJIS.map((emoji) => (
                     <button
                       key={emoji}

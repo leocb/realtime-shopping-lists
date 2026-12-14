@@ -1,4 +1,6 @@
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   doc,
   getDoc,
@@ -11,15 +13,13 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import { db } from '../../lib/db';
 import { functions } from '../../lib/functions';
-import { fetchPlace } from '../places/place-service';
-import type { ListCard, ListRecord, Membership } from './types';
+import { fetchPlaces } from '../places/place-service';
+import type { Isle, ListCard, ListRecord, Membership } from './types';
 
 export function mapMembership(listId: string, data: Record<string, unknown>): Membership {
-  const role = data.role === 'owner' ? 'owner' : 'member';
   return {
     uid: typeof data.uid === 'string' ? data.uid : '',
     listId,
-    role,
     displayName: typeof data.displayName === 'string' ? data.displayName : '',
     photoUrl: typeof data.photoUrl === 'string' ? data.photoUrl : null,
     joinedAt: (data.joinedAt as Membership['joinedAt']) ?? null,
@@ -29,15 +29,32 @@ export function mapMembership(listId: string, data: Record<string, unknown>): Me
   };
 }
 
-function mapList(listId: string, data: Record<string, unknown>): ListRecord {
+function mapIsles(value: unknown): Isle[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((raw) => {
+    const isle = raw as Partial<Isle>;
+    return {
+      id: typeof isle.id === 'string' ? isle.id : crypto.randomUUID(),
+      name: typeof isle.name === 'string' ? isle.name : '',
+      emoji: typeof isle.emoji === 'string' ? isle.emoji : '🛒',
+    };
+  });
+}
+
+export function mapList(listId: string, data: Record<string, unknown>): ListRecord {
   return {
     id: listId,
-    ownerId: typeof data.ownerId === 'string' ? data.ownerId : '',
+    createdBy: typeof data.createdBy === 'string' ? data.createdBy : '',
     name: typeof data.name === 'string' ? data.name : '',
-    placeId: typeof data.placeId === 'string' ? data.placeId : '',
+    emoji: typeof data.emoji === 'string' ? data.emoji : '🛒',
+    isles: mapIsles(data.isles),
     currency: typeof data.currency === 'string' ? data.currency : 'USD',
+    suppressedNames: Array.isArray(data.suppressedNames)
+      ? data.suppressedNames.filter((name): name is string => typeof name === 'string')
+      : [],
     lastActivityAt: (data.lastActivityAt as ListRecord['lastActivityAt']) ?? null,
     createdAt: (data.createdAt as ListRecord['createdAt']) ?? null,
+    updatedAt: (data.updatedAt as ListRecord['updatedAt']) ?? null,
     copiedFromListId: typeof data.copiedFromListId === 'string' ? data.copiedFromListId : undefined,
   };
 }
@@ -93,14 +110,15 @@ export async function fetchListCard(uid: string, listId: string): Promise<ListCa
 
   const list = mapList(listId, listSnapshot.data());
   const membership = mapMembership(listId, membershipSnapshot.data());
-  const place = list.placeId ? await fetchPlace(list.placeId) : null;
+  const places = await fetchPlaces(listId);
 
-  return { list, membership, place };
+  return { list, membership, places };
 }
 
 export async function createListRemote(input: {
   name: string;
-  placeId: string;
+  emoji: string;
+  isles: Isle[];
   currency: string;
 }): Promise<string> {
   const response = await httpsCallable<typeof input, { listId: string }>(
@@ -108,6 +126,29 @@ export async function createListRemote(input: {
     'createList',
   )(input);
   return response.data.listId;
+}
+
+export async function saveListSettings(
+  listId: string,
+  input: { name: string; emoji: string; isles: Isle[] },
+): Promise<void> {
+  await updateDoc(doc(db, 'lists', listId), {
+    name: input.name.trim(),
+    emoji: input.emoji,
+    isles: input.isles,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function setSuppressedName(
+  listId: string,
+  normalizedName: string,
+  suppressed: boolean,
+): Promise<void> {
+  await updateDoc(doc(db, 'lists', listId), {
+    suppressedNames: suppressed ? arrayUnion(normalizedName) : arrayRemove(normalizedName),
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function duplicateListRemote(listId: string): Promise<string> {
@@ -126,17 +167,8 @@ export async function clearListRemote(listId: string): Promise<number> {
   return response.data.cleared;
 }
 
-export async function deleteListRemote(
-  listId: string,
-): Promise<{ unusedPlace?: { id: string; name: string; ownerId: string } | undefined }> {
-  const response = await httpsCallable<
-    { listId: string },
-    { deleted: boolean; unusedPlace?: { id: string; name: string; ownerId: string } }
-  >(
-    functions,
-    'deleteList',
-  )({ listId });
-  return { unusedPlace: response.data.unusedPlace };
+export async function deleteListRemote(listId: string): Promise<void> {
+  await httpsCallable(functions, 'deleteList')({ listId });
 }
 
 export async function setMembershipArchived(
