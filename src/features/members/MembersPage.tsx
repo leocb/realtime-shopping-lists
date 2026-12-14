@@ -44,13 +44,11 @@ export function MembersPage() {
         if (cancelled) return;
         setCard(nextCard);
         setLoading(false);
-        if (nextCard?.membership.role === 'owner') {
-          void getActiveInviteRemote(listId)
-            .then((nextInvite) => {
-              if (!cancelled) setInvite(nextInvite);
-            })
-            .catch(() => undefined);
-        }
+        void getActiveInviteRemote(listId)
+          .then((nextInvite) => {
+            if (!cancelled) setInvite(nextInvite);
+          })
+          .catch(() => undefined);
       })
       .catch(() => {
         if (!cancelled) setLoading(false);
@@ -84,11 +82,9 @@ export function MembersPage() {
     );
   }
 
-  const isOwner = card.membership.role === 'owner';
-  const sortedMembers = [...members].sort((left, right) => {
-    if (left.role !== right.role) return left.role === 'owner' ? -1 : 1;
-    return left.displayName.localeCompare(right.displayName);
-  });
+  const sortedMembers = [...members].sort((left, right) =>
+    left.displayName.localeCompare(right.displayName),
+  );
 
   const createLink = async () => {
     if (!listId) return;
@@ -144,8 +140,8 @@ export function MembersPage() {
     if (!listId) return;
     setBusy(true);
     try {
-      await leaveListRemote(listId);
-      toast.show(t('members.left'));
+      const result = await leaveListRemote(listId);
+      toast.show(result.listDeleted ? t('members.leftDeleted') : t('members.left'));
       navigate('/');
     } catch {
       toast.show(t('members.leaveFailed'));
@@ -168,63 +164,61 @@ export function MembersPage() {
         {t('members.title')}
       </h1>
 
-      {isOwner ? (
-        <div className="mt-5 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            <UserPlus size={18} aria-hidden />
-            {t('members.inviteTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-muted">{t('members.inviteBody')}</p>
+      <div className="mt-5 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm">
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          <UserPlus size={18} aria-hidden />
+          {t('members.inviteTitle')}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{t('members.inviteBody')}</p>
 
-          {invite ? (
-            <>
-              <div className="mt-4 flex gap-2">
-                <input
-                  readOnly
-                  value={`${window.location.origin}/join/${invite.token}`}
-                  aria-label={t('members.inviteTitle')}
-                  className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-xs outline-none"
-                />
-                <Button type="button" variant="secondary" onClick={() => void copy()}>
-                  <Copy size={16} aria-hidden />
-                  {t('members.copyLink')}
-                </Button>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>
-                  {t('members.expires', {
-                    date: new Intl.DateTimeFormat(i18n.language, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    }).format(new Date(invite.expiresAt)),
-                  })}
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="min-h-9 px-2 text-tomato-strong"
-                  onClick={() => void revoke()}
-                  disabled={busy}
-                >
-                  {t('members.revoke')}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="mt-4 flex justify-end">
-              <Button type="button" loading={busy} onClick={() => void createLink()}>
-                <UserPlus size={16} aria-hidden />
-                {t('members.createLink')}
+        {invite ? (
+          <>
+            <div className="mt-4 flex gap-2">
+              <input
+                readOnly
+                value={`${window.location.origin}/join/${invite.token}`}
+                aria-label={t('members.inviteTitle')}
+                className="h-12 min-w-0 flex-1 rounded-2xl border border-line bg-surface px-3 text-xs outline-none"
+              />
+              <Button type="button" variant="secondary" onClick={() => void copy()}>
+                <Copy size={16} aria-hidden />
+                {t('members.copyLink')}
               </Button>
             </div>
-          )}
-        </div>
-      ) : null}
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+              <span>
+                {t('members.expires', {
+                  date: new Intl.DateTimeFormat(i18n.language, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  }).format(new Date(invite.expiresAt)),
+                })}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                className="min-h-9 px-2 text-tomato-strong"
+                onClick={() => void revoke()}
+                disabled={busy}
+              >
+                {t('members.revoke')}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="mt-4 flex justify-end">
+            <Button type="button" loading={busy} onClick={() => void createLink()}>
+              <UserPlus size={16} aria-hidden />
+              {t('members.createLink')}
+            </Button>
+          </div>
+        )}
+      </div>
 
       <div className="mt-5 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm">
         {sortedMembers.map((member) => {
           const displayName = member.displayName || t('members.unknown');
-          const removable = isOwner && member.uid !== user.uid;
+          const removable = member.uid !== user.uid;
           return (
             <div
               key={member.uid}
@@ -233,9 +227,9 @@ export function MembersPage() {
               <Avatar name={displayName} photoUrl={member.photoUrl} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold">{displayName}</p>
-                <p className="text-xs text-muted">
-                  {member.role === 'owner' ? t('members.owner') : t('members.member')}
-                </p>
+                {member.uid === user.uid ? (
+                  <p className="text-xs text-muted">{t('members.you')}</p>
+                ) : null}
               </div>
               {removable ? (
                 <Button
@@ -247,26 +241,18 @@ export function MembersPage() {
                   <Trash2 size={16} aria-hidden />
                   {t('members.remove')}
                 </Button>
-              ) : null}
-              {member.uid === user.uid ? (
-                <Check size={16} className="text-accent" aria-label={t('members.owner')} />
-              ) : null}
+              ) : (
+                <Check size={16} className="text-accent" aria-hidden />
+              )}
             </div>
           );
         })}
       </div>
 
-      {!isOwner ? (
-        <Button
-          type="button"
-          variant="secondary"
-          className="mt-5"
-          onClick={() => setLeaveOpen(true)}
-        >
-          <LogOut size={16} aria-hidden />
-          {t('members.leave')}
-        </Button>
-      ) : null}
+      <Button type="button" variant="secondary" className="mt-5" onClick={() => setLeaveOpen(true)}>
+        <LogOut size={16} aria-hidden />
+        {t('members.leave')}
+      </Button>
 
       {removeTarget ? (
         <ConfirmDialog
@@ -284,8 +270,8 @@ export function MembersPage() {
 
       {leaveOpen ? (
         <ConfirmDialog
-          title={t('members.leaveTitle')}
-          body={t('members.leaveBody')}
+          title={t(members.length <= 1 ? 'members.leaveLastTitle' : 'members.leaveTitle')}
+          body={t(members.length <= 1 ? 'members.leaveLastBody' : 'members.leaveBody')}
           confirmLabel={t('members.leaveConfirm')}
           danger
           loading={busy}

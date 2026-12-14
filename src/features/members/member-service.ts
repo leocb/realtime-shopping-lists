@@ -14,10 +14,7 @@ export type InvitePreview = {
   expired: boolean;
   listId?: string;
   listName?: string;
-  placeName?: string;
-  placeEmoji?: string;
   memberCount?: number;
-  ownerName?: string;
 };
 
 export function subscribeMembers(
@@ -69,8 +66,14 @@ export async function joinListRemote(token: string): Promise<string> {
   return response.data.listId;
 }
 
-export async function leaveListRemote(listId: string): Promise<void> {
-  await httpsCallable(functions, 'leaveList')({ listId });
+export async function leaveListRemote(
+  listId: string,
+): Promise<{ left: boolean; listDeleted: boolean }> {
+  const response = await httpsCallable<{ listId: string }, { left: boolean; listDeleted: boolean }>(
+    functions,
+    'leaveList',
+  )({ listId });
+  return response.data;
 }
 
 export async function removeMemberRemote(listId: string, memberUid: string): Promise<void> {

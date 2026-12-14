@@ -88,13 +88,10 @@ export function JoinPage() {
           className="mx-auto grid size-20 place-items-center rounded-3xl bg-accent-soft text-4xl"
           aria-hidden
         >
-          {preview.placeEmoji || '🛒'}
+          🛒
         </span>
         <h1 className="mt-5 text-2xl font-extrabold tracking-tight">{preview.listName}</h1>
-        <p className="mt-2 text-sm text-muted">
-          {t('join.invited', { owner: preview.ownerName, list: preview.listName })}
-        </p>
-        <p className="mt-1 text-sm text-muted">{t('join.atPlace', { place: preview.placeName })}</p>
+        <p className="mt-2 text-sm text-muted">{t('join.preview')}</p>
         <p className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-muted">
           <Users size={16} aria-hidden />
           {t('join.memberCount', { count: preview.memberCount ?? 1 })}
