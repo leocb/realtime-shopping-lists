@@ -42,7 +42,7 @@ import {
   type ReviewLine,
 } from '../expenses/reconcile';
 import { buildReportPayload, type ReportPlace } from '../expenses/report-payload';
-import { orderSession, sessionHasReport } from '../expenses/session-range';
+import { orderSession, sessionClosures, sessionHasReport } from '../expenses/session-range';
 import { groupReceiptLines } from '../expenses/group-lines';
 import type { ExpenseReport, ReceiptExtraction } from '../expenses/types';
 import {
@@ -89,7 +89,7 @@ export function PricingPage() {
   const loadedReport = useRef<string | null>(null);
   const nfceEnabled = profile?.nfcePricingEnabled === true;
 
-  const sessions = groupPurchaseHistory(items);
+  const sessions = groupPurchaseHistory(items, sessionClosures(reports));
   const availableSessions = sessions.filter(
     (group) => !reports.some((report) => sessionHasReport(report, group)),
   );
@@ -265,7 +265,7 @@ export function PricingPage() {
   };
 
   const analyzeNfce = async (url: string) => {
-    if (!activeSession || !listId) return;
+    if (!listId) return;
     setScanning(true);
     try {
       const result = await readNfceRemote(url);
@@ -283,7 +283,7 @@ export function PricingPage() {
         );
         return;
       }
-      applyExtraction(result.extraction, activeSession.items);
+      applyExtraction(result.extraction, activeSession?.items ?? []);
     } catch {
       toast.show(t('expenses.analyzeFailed'));
     } finally {
@@ -348,7 +348,6 @@ export function PricingPage() {
 
   const save = async () => {
     if (!listId || !extraction) return;
-    if (!editingReport && !activeSession) return;
     if (!placeReady) {
       toast.show(t('expenses.placeRequired'));
       return;
@@ -363,12 +362,18 @@ export function PricingPage() {
         return;
       }
 
-      if (!editingReport && activeSession) {
+      const recordedAt = new Date();
+
+      if (!editingReport) {
         const actor = {
           uid: user.uid,
           displayName: profile?.displayName || user.displayName || '',
         };
-        const changes = planPurchaseChanges(reviewLines, activeSession.items, missingDecisions);
+        const changes = planPurchaseChanges(
+          reviewLines,
+          activeSession?.items ?? [],
+          missingDecisions,
+        );
 
         for (const change of changes) {
           if (change.kind === 'update') {
@@ -376,7 +381,12 @@ export function PricingPage() {
           } else if (change.kind === 'revert') {
             await undoPurchase(change.itemId);
           } else {
-            await addPurchasedItem(listId, change.draft, actor, activeSession.startAt);
+            await addPurchasedItem(
+              listId,
+              change.draft,
+              actor,
+              activeSession?.startAt ?? recordedAt,
+            );
           }
         }
 
@@ -397,8 +407,9 @@ export function PricingPage() {
         lines: reviewLines,
         isles,
         place,
-        sessionStart: reportRange?.start ?? activeSession?.startAt.getTime() ?? 0,
-        sessionEnd: reportRange?.end ?? activeSession?.endAt.getTime() ?? 0,
+        sessionStart:
+          reportRange?.start ?? activeSession?.startAt.getTime() ?? recordedAt.getTime(),
+        sessionEnd: reportRange?.end ?? activeSession?.endAt.getTime() ?? recordedAt.getTime(),
       });
 
       if (reportId) {
@@ -425,10 +436,10 @@ export function PricingPage() {
   };
 
   const startManualReview = () => {
-    if (!activeSession || manualEffectiveLines.length === 0) return;
+    if (manualEffectiveLines.length === 0) return;
     const result = manualExtraction(manualEffectiveLines, card.list.currency);
     setExtraction(result);
-    setReviewLines(buildReviewLines(result.lines, activeSession.items, [], catalog));
+    setReviewLines(buildReviewLines(result.lines, activeSession?.items ?? [], [], catalog));
     setMissingDecisions({});
     setSelectedPlaceId(null);
     setNewPlaceName('');
@@ -457,28 +468,10 @@ export function PricingPage() {
         {editingReport ? t('expenses.editReportTitle') : t('expenses.sessionTitle')}
       </h1>
 
-      {!editingReport && availableSessions.length === 0 ? (
-        <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-10 text-center shadow-sm">
-          <ReceiptText size={36} className="mx-auto text-accent" aria-hidden />
-          <p className="mt-4 text-lg font-bold">
-            {sessions.length === 0 ? t('expenses.noSessions') : t('expenses.allSessionsPriced')}
-          </p>
-          {sessions.length > 0 ? (
+      {!editingReport ? (
+        <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm">
+          {availableSessions.length > 0 ? (
             <>
-              <p className="mt-2 text-sm text-muted">{t('expenses.allSessionsPricedBody')}</p>
-              <Link
-                to={`/lists/${card.list.id}/expenses`}
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-2xl btn-primary px-5 text-sm font-semibold text-on-accent"
-              >
-                {t('expenses.editPricedSession')}
-              </Link>
-            </>
-          ) : null}
-        </div>
-      ) : (
-        <>
-          {!editingReport ? (
-            <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm">
               <span className="text-sm font-semibold">{t('expenses.sessionLabel')}</span>
               <Select
                 className="mt-1.5"
@@ -496,364 +489,352 @@ export function PricingPage() {
                   })}`,
                 }))}
               />
-              {nfceEnabled ? (
-                <>
-                  <h2 className="mt-5 flex items-center gap-2 text-base font-bold">
-                    <QrCode size={16} aria-hidden />
-                    {t('expenses.nfceTitle')}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">{t('expenses.nfceBody')}</p>
-                  <div className="mt-5 flex justify-end">
-                    <Button type="button" loading={scanning} onClick={() => void openNfceScanner()}>
-                      {scanning ? t('expenses.analyzing') : t('expenses.nfceScan')}
-                    </Button>
-                  </div>
-                </>
-              ) : null}
+            </>
+          ) : (
+            <>
+              <h2 className="text-base font-bold">{t('expenses.recordingTitle')}</h2>
+              <p className="mt-1 text-sm text-muted">{t('expenses.recordingBody')}</p>
+            </>
+          )}
+          {nfceEnabled ? (
+            <>
+              <h2 className="mt-5 flex items-center gap-2 text-base font-bold">
+                <QrCode size={16} aria-hidden />
+                {t('expenses.nfceTitle')}
+              </h2>
+              <p className="mt-1 text-sm text-muted">{t('expenses.nfceBody')}</p>
+              <div className="mt-5 flex justify-end">
+                <Button type="button" loading={scanning} onClick={() => void openNfceScanner()}>
+                  {scanning ? t('expenses.analyzing') : t('expenses.nfceScan')}
+                </Button>
+              </div>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!editingReport && !nfceEnabled && !extraction ? (
+        <ManualPricingBuilder
+          catalog={catalog}
+          isles={isles}
+          currency={card.list.currency}
+          lines={manualEffectiveLines}
+          onChange={setManualLines}
+          onReview={startManualReview}
+        />
+      ) : null}
+
+      {extraction ? (
+        <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold tracking-tight">
+                {extraction.source === 'manual'
+                  ? t('expenses.manualReviewTitle')
+                  : t('expenses.reviewTitle')}
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {extraction.source === 'manual'
+                  ? t('expenses.manualReviewBody')
+                  : t('expenses.reviewBody')}
+              </p>
             </div>
-          ) : null}
+            {extraction.source === 'manual' && !editingReport ? (
+              <Button type="button" variant="secondary" onClick={backToManualItems}>
+                {t('expenses.manualBack')}
+              </Button>
+            ) : null}
+          </div>
 
-          {!editingReport && !nfceEnabled && !extraction ? (
-            <ManualPricingBuilder
-              catalog={catalog}
-              isles={isles}
-              currency={card.list.currency}
-              lines={manualEffectiveLines}
-              onChange={setManualLines}
-              onReview={startManualReview}
+          <div className="mt-4">
+            <PlacePicker
+              places={places}
+              locked={lockedPlace}
+              selectedPlaceId={selectedPlaceId}
+              newName={newPlaceName}
+              allowExistingCnpj={!extraction.placeCnpj}
+              onSelect={(value) => {
+                setSelectedPlaceId(value);
+                if (value) setNewPlaceName('');
+              }}
+              onName={setNewPlaceName}
             />
-          ) : null}
+          </div>
 
-          {extraction ? (
-            <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-sm sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-extrabold tracking-tight">
-                    {extraction.source === 'manual'
-                      ? t('expenses.manualReviewTitle')
-                      : t('expenses.reviewTitle')}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">
-                    {extraction.source === 'manual'
-                      ? t('expenses.manualReviewBody')
-                      : t('expenses.reviewBody')}
-                  </p>
-                </div>
-                {extraction.source === 'manual' && !editingReport ? (
-                  <Button type="button" variant="secondary" onClick={backToManualItems}>
-                    {t('expenses.manualBack')}
-                  </Button>
-                ) : null}
-              </div>
+          <div className="mt-4 flex flex-col gap-2">
+            {reviewLines.map((line, index) => {
+              if (line.lineTotal < 0) {
+                return (
+                  <div
+                    key={index}
+                    className="flex items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3 py-2"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                      {line.sourceName}
+                    </span>
+                    <span className="shrink-0 text-sm font-semibold text-tomato-strong">
+                      {formatCurrency(line.lineTotal, extraction.currency || card.list.currency)}
+                    </span>
+                  </div>
+                );
+              }
 
-              <div className="mt-4">
-                <PlacePicker
-                  places={places}
-                  locked={lockedPlace}
-                  selectedPlaceId={selectedPlaceId}
-                  newName={newPlaceName}
-                  allowExistingCnpj={!extraction.placeCnpj}
-                  onSelect={(value) => {
-                    setSelectedPlaceId(value);
-                    if (value) setNewPlaceName('');
-                  }}
-                  onName={setNewPlaceName}
-                />
-              </div>
+              const unit = unitFromReceipt(line.unit, 'unit');
+              const isle = isles.find((candidate) => candidate.id === line.isleId);
+              const expanded = expandedLine === index;
+              return (
+                <div
+                  key={index}
+                  id={`review-line-${index}`}
+                  className="rounded-2xl border border-line"
+                  style={{ scrollMarginTop: '0.75rem', scrollMarginBottom: '1rem' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleLine(index)}
+                    aria-expanded={expanded}
+                    className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-surface-2"
+                  >
+                    <span className="shrink-0 text-sm" aria-hidden>
+                      {isle?.emoji ?? '🛒'}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                      {lineName(line)}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">
+                      {formatQuantity(line.quantity, t(`items.units.${unit}`), i18n.language)}
+                    </span>
+                    <span className="shrink-0 text-sm font-semibold">
+                      {formatCurrency(line.lineTotal, extraction.currency || card.list.currency)}
+                    </span>
+                    <ChevronDown
+                      size={15}
+                      aria-hidden
+                      className={`shrink-0 text-muted transition-transform ${
+                        expanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
 
-              <div className="mt-4 flex flex-col gap-2">
-                {reviewLines.map((line, index) => {
-                  if (line.lineTotal < 0) {
-                    return (
-                      <div
-                        key={index}
-                        className="flex items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3 py-2"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                          {line.sourceName}
+                  {expanded ? (
+                    <div className="border-t border-line p-3">
+                      <label className="block">
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                          {t('expenses.receiptName')}
                         </span>
-                        <span className="shrink-0 text-sm font-semibold text-tomato-strong">
-                          {formatCurrency(
-                            line.lineTotal,
-                            extraction.currency || card.list.currency,
-                          )}
-                        </span>
-                      </div>
-                    );
-                  }
-
-                  const unit = unitFromReceipt(line.unit, 'unit');
-                  const isle = isles.find((candidate) => candidate.id === line.isleId);
-                  const expanded = expandedLine === index;
-                  return (
-                    <div
-                      key={index}
-                      id={`review-line-${index}`}
-                      className="rounded-2xl border border-line"
-                      style={{ scrollMarginTop: '0.75rem', scrollMarginBottom: '1rem' }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleLine(index)}
-                        aria-expanded={expanded}
-                        className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-surface-2"
-                      >
-                        <span className="shrink-0 text-sm" aria-hidden>
-                          {isle?.emoji ?? '🛒'}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                          {lineName(line)}
-                        </span>
-                        <span className="shrink-0 text-xs text-muted">
-                          {formatQuantity(line.quantity, t(`items.units.${unit}`), i18n.language)}
-                        </span>
-                        <span className="shrink-0 text-sm font-semibold">
-                          {formatCurrency(
-                            line.lineTotal,
-                            extraction.currency || card.list.currency,
-                          )}
-                        </span>
-                        <ChevronDown
-                          size={15}
-                          aria-hidden
-                          className={`shrink-0 text-muted transition-transform ${
-                            expanded ? 'rotate-180' : ''
-                          }`}
+                        <input
+                          readOnly
+                          aria-label={t('expenses.receiptName')}
+                          value={line.sourceName}
+                          className="mt-0.5 h-11 w-full rounded-xl bg-surface-2 px-3 text-sm font-semibold text-muted outline-none"
                         />
-                      </button>
+                      </label>
 
-                      {expanded ? (
-                        <div className="border-t border-line p-3">
-                          <label className="block">
-                            <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                              {t('expenses.receiptName')}
-                            </span>
-                            <input
-                              readOnly
-                              aria-label={t('expenses.receiptName')}
-                              value={line.sourceName}
-                              className="mt-0.5 h-11 w-full rounded-xl bg-surface-2 px-3 text-sm font-semibold text-muted outline-none"
-                            />
-                          </label>
+                      <div className="mt-2">
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                          {t('expenses.match')}
+                        </span>
+                        <Combobox
+                          className="mt-0.5"
+                          value={line.itemId ?? ''}
+                          ariaLabel={t('expenses.match')}
+                          placeholder={t('expenses.matchSearch')}
+                          emptyLabel={t('expenses.matchNoResults')}
+                          clearLabel={t('expenses.clearMatch')}
+                          onChange={(value) => changeMatch(index, value)}
+                          options={(activeSession?.items ?? []).map((item) => ({
+                            value: item.id,
+                            label: item.name,
+                            description: item.brand ?? item.product?.brand ?? undefined,
+                          }))}
+                        />
+                      </div>
 
-                          <div className="mt-2">
-                            <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                              {t('expenses.match')}
-                            </span>
-                            <Combobox
-                              className="mt-0.5"
-                              value={line.itemId ?? ''}
-                              ariaLabel={t('expenses.match')}
-                              placeholder={t('expenses.matchSearch')}
-                              emptyLabel={t('expenses.matchNoResults')}
-                              clearLabel={t('expenses.clearMatch')}
-                              onChange={(value) => changeMatch(index, value)}
-                              options={(activeSession?.items ?? []).map((item) => ({
-                                value: item.id,
-                                label: item.name,
-                                description: item.brand ?? item.product?.brand ?? undefined,
-                              }))}
-                            />
-                          </div>
-
-                          {!line.itemId ? (
-                            <label className="mt-2 block">
-                              <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                                {t('expenses.desiredName')}
-                              </span>
-                              <input
-                                aria-label={t('expenses.desiredName')}
-                                value={line.name}
-                                onChange={(event) =>
-                                  updateLine(index, { name: event.target.value })
-                                }
-                                className="mt-0.5 h-11 w-full rounded-xl bg-surface px-3 text-sm outline-none"
-                              />
-                            </label>
-                          ) : null}
-
-                          <div className="mt-2">
-                            <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                              {t('expenses.quantity')}
-                            </span>
-                            <div className="mt-1 flex items-center gap-2">
-                              <div className="min-w-0 flex-1">
-                                <QuantityStepper
-                                  value={line.quantity}
-                                  step={stepForUnit(unit)}
-                                  onChange={(quantity) =>
-                                    updateLine(index, {
-                                      quantity,
-                                      unitPrice: line.lineTotal / Math.max(quantity, 0.001),
-                                    })
-                                  }
-                                />
-                              </div>
-                              <Select
-                                className="w-28 shrink-0"
-                                value={unit}
-                                ariaLabel={t('items.unitLabel')}
-                                menuAlign="right"
-                                onChange={(nextUnit) =>
-                                  updateLine(index, { unit: nextUnit as Unit })
-                                }
-                                options={UNITS.map((candidate) => ({
-                                  value: candidate,
-                                  label: t(`items.units.${candidate}`),
-                                }))}
-                              />
-                            </div>
-                          </div>
-
-                          <label className="mt-2 block">
-                            <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                              {t('expenses.price')}
-                            </span>
-                            <input
-                              aria-label={t('expenses.price')}
-                              type="number"
-                              step="0.01"
-                              value={line.lineTotal}
-                              onChange={(event) => {
-                                const lineTotal = Number(event.target.value);
-                                updateLine(index, {
-                                  lineTotal,
-                                  unitPrice: lineTotal / Math.max(line.quantity, 0.001),
-                                });
-                              }}
-                              className="mt-0.5 h-11 w-full rounded-xl bg-surface px-3 text-sm tabular-nums outline-none"
-                            />
-                          </label>
-
-                          <label className="mt-2 block">
-                            <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                              {t('expenses.brand')}
-                            </span>
-                            <input
-                              aria-label={t('expenses.brand')}
-                              value={line.brand ?? ''}
-                              onChange={(event) => updateLine(index, { brand: event.target.value })}
-                              className="mt-0.5 h-11 w-full rounded-xl bg-surface px-3 text-sm outline-none"
-                            />
-                          </label>
-
-                          <div className="mt-2">
-                            <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
-                              {t('expenses.isle')}
-                            </span>
-                            <Select
-                              className="mt-0.5"
-                              value={line.isleId ?? ''}
-                              ariaLabel={t('expenses.isle')}
-                              menuPlacement="above"
-                              onChange={(value) => updateLine(index, { isleId: value || null })}
-                              options={[
-                                { value: '', label: t('items.unsorted') },
-                                ...isles.map((isle) => ({
-                                  value: isle.id,
-                                  label: isle.name,
-                                  leading: isle.emoji,
-                                })),
-                              ]}
-                            />
-                          </div>
-                        </div>
+                      {!line.itemId ? (
+                        <label className="mt-2 block">
+                          <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                            {t('expenses.desiredName')}
+                          </span>
+                          <input
+                            aria-label={t('expenses.desiredName')}
+                            value={line.name}
+                            onChange={(event) => updateLine(index, { name: event.target.value })}
+                            className="mt-0.5 h-11 w-full rounded-xl bg-surface px-3 text-sm outline-none"
+                          />
+                        </label>
                       ) : null}
+
+                      <div className="mt-2">
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                          {t('expenses.quantity')}
+                        </span>
+                        <div className="mt-1 flex items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <QuantityStepper
+                              value={line.quantity}
+                              step={stepForUnit(unit)}
+                              onChange={(quantity) =>
+                                updateLine(index, {
+                                  quantity,
+                                  unitPrice: line.lineTotal / Math.max(quantity, 0.001),
+                                })
+                              }
+                            />
+                          </div>
+                          <Select
+                            className="w-28 shrink-0"
+                            value={unit}
+                            ariaLabel={t('items.unitLabel')}
+                            menuAlign="right"
+                            onChange={(nextUnit) => updateLine(index, { unit: nextUnit as Unit })}
+                            options={UNITS.map((candidate) => ({
+                              value: candidate,
+                              label: t(`items.units.${candidate}`),
+                            }))}
+                          />
+                        </div>
+                      </div>
+
+                      <label className="mt-2 block">
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                          {t('expenses.price')}
+                        </span>
+                        <input
+                          aria-label={t('expenses.price')}
+                          type="number"
+                          step="0.01"
+                          value={line.lineTotal}
+                          onChange={(event) => {
+                            const lineTotal = Number(event.target.value);
+                            updateLine(index, {
+                              lineTotal,
+                              unitPrice: lineTotal / Math.max(line.quantity, 0.001),
+                            });
+                          }}
+                          className="mt-0.5 h-11 w-full rounded-xl bg-surface px-3 text-sm tabular-nums outline-none"
+                        />
+                      </label>
+
+                      <label className="mt-2 block">
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                          {t('expenses.brand')}
+                        </span>
+                        <input
+                          aria-label={t('expenses.brand')}
+                          value={line.brand ?? ''}
+                          onChange={(event) => updateLine(index, { brand: event.target.value })}
+                          className="mt-0.5 h-11 w-full rounded-xl bg-surface px-3 text-sm outline-none"
+                        />
+                      </label>
+
+                      <div className="mt-2">
+                        <span className="text-[0.65rem] font-bold uppercase tracking-wide text-muted">
+                          {t('expenses.isle')}
+                        </span>
+                        <Select
+                          className="mt-0.5"
+                          value={line.isleId ?? ''}
+                          ariaLabel={t('expenses.isle')}
+                          menuPlacement="above"
+                          onChange={(value) => updateLine(index, { isleId: value || null })}
+                          options={[
+                            { value: '', label: t('items.unsorted') },
+                            ...isles.map((isle) => ({
+                              value: isle.id,
+                              label: isle.name,
+                              leading: isle.emoji,
+                            })),
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          {!editingReport && missingPurchases.length > 0 ? (
+            <div className="mt-4 rounded-2xl border border-line p-3">
+              <h3 className="text-sm font-bold">{t('expenses.missingTitle')}</h3>
+              <p className="mt-1 text-xs text-muted">{t('expenses.missingBody')}</p>
+              <div className="mt-2 space-y-2">
+                {missingPurchases.map((item) => {
+                  const bought = missingDecisions[item.id] ?? true;
+                  return (
+                    <div key={item.id} className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                        {item.name}
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={item.name}
+                        className="flex overflow-hidden rounded-xl border border-line"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={bought}
+                          onClick={() => setMissing(item.id, true)}
+                          className={`min-h-11 px-3 text-xs font-semibold transition-colors ${
+                            bought ? 'bg-accent text-on-accent' : 'text-muted hover:bg-surface-2'
+                          }`}
+                        >
+                          {t('expenses.missingYes')}
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={!bought}
+                          onClick={() => setMissing(item.id, false)}
+                          className={`min-h-11 px-3 text-xs font-semibold transition-colors ${
+                            !bought ? 'bg-accent text-on-accent' : 'text-muted hover:bg-surface-2'
+                          }`}
+                        >
+                          {t('expenses.missingNo')}
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
               </div>
-
-              {!editingReport && missingPurchases.length > 0 ? (
-                <div className="mt-4 rounded-2xl border border-line p-3">
-                  <h3 className="text-sm font-bold">{t('expenses.missingTitle')}</h3>
-                  <p className="mt-1 text-xs text-muted">{t('expenses.missingBody')}</p>
-                  <div className="mt-2 space-y-2">
-                    {missingPurchases.map((item) => {
-                      const bought = missingDecisions[item.id] ?? true;
-                      return (
-                        <div key={item.id} className="flex items-center gap-2">
-                          <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-                            {item.name}
-                          </span>
-                          <div
-                            role="group"
-                            aria-label={item.name}
-                            className="flex overflow-hidden rounded-xl border border-line"
-                          >
-                            <button
-                              type="button"
-                              aria-pressed={bought}
-                              onClick={() => setMissing(item.id, true)}
-                              className={`min-h-11 px-3 text-xs font-semibold transition-colors ${
-                                bought
-                                  ? 'bg-accent text-on-accent'
-                                  : 'text-muted hover:bg-surface-2'
-                              }`}
-                            >
-                              {t('expenses.missingYes')}
-                            </button>
-                            <button
-                              type="button"
-                              aria-pressed={!bought}
-                              onClick={() => setMissing(item.id, false)}
-                              className={`min-h-11 px-3 text-xs font-semibold transition-colors ${
-                                !bought
-                                  ? 'bg-accent text-on-accent'
-                                  : 'text-muted hover:bg-surface-2'
-                              }`}
-                            >
-                              {t('expenses.missingNo')}
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                <span>
-                  {t('expenses.total')}:{' '}
-                  <strong>
-                    {formatCurrency(extraction.total, extraction.currency || card.list.currency)}
-                  </strong>
-                </span>
-                <span>
-                  {t('expenses.lineSum')}:{' '}
-                  <strong>
-                    {formatCurrency(
-                      linesTotal(reviewLines),
-                      extraction.currency || card.list.currency,
-                    )}
-                  </strong>
-                </span>
-                {extraction.total > 0 &&
-                Math.abs(extraction.total - linesTotal(reviewLines)) / extraction.total > 0.02 ? (
-                  <span className="font-semibold text-tomato-strong">{t('expenses.mismatch')}</span>
-                ) : null}
-              </div>
-
-              <div className="mt-5 flex items-center justify-end gap-4">
-                {!placeReady ? (
-                  <span className="text-xs font-semibold text-tomato-strong">
-                    {t('expenses.placeRequired')}
-                  </span>
-                ) : null}
-                <Button
-                  type="button"
-                  loading={saving}
-                  disabled={!placeReady}
-                  onClick={() => void save()}
-                >
-                  {saving ? t('expenses.saving') : t('expenses.save')}
-                </Button>
-              </div>
             </div>
           ) : null}
-        </>
-      )}
+
+          <div className="mt-4 flex flex-wrap gap-4 text-sm">
+            <span>
+              {t('expenses.total')}:{' '}
+              <strong>
+                {formatCurrency(extraction.total, extraction.currency || card.list.currency)}
+              </strong>
+            </span>
+            <span>
+              {t('expenses.lineSum')}:{' '}
+              <strong>
+                {formatCurrency(linesTotal(reviewLines), extraction.currency || card.list.currency)}
+              </strong>
+            </span>
+            {extraction.total > 0 &&
+            Math.abs(extraction.total - linesTotal(reviewLines)) / extraction.total > 0.02 ? (
+              <span className="font-semibold text-tomato-strong">{t('expenses.mismatch')}</span>
+            ) : null}
+          </div>
+
+          <div className="mt-5 flex items-center justify-end gap-4">
+            {!placeReady ? (
+              <span className="text-xs font-semibold text-tomato-strong">
+                {t('expenses.placeRequired')}
+              </span>
+            ) : null}
+            <Button
+              type="button"
+              loading={saving}
+              disabled={!placeReady}
+              onClick={() => void save()}
+            >
+              {saving ? t('expenses.saving') : t('expenses.save')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       {ScannerComponent ? (
         <ScannerComponent

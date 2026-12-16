@@ -67,6 +67,50 @@ describe('groupPurchaseHistory', () => {
     expect(groups.map((group) => group.items[0]?.id)).toEqual(['late', 'early', 'yesterday']);
   });
 
+  it('starts a new session for purchases made after a session was priced', () => {
+    const items = [
+      purchase('old', new Date(2026, 0, 15, 10, 0)),
+      purchase('priced-last', new Date(2026, 0, 15, 10, 20)),
+      purchase('new', new Date(2026, 0, 15, 10, 30)),
+    ];
+
+    const groups = groupPurchaseHistory(items, [new Date(2026, 0, 15, 10, 25).getTime()]);
+
+    expect(groups).toHaveLength(2);
+    expect(groups[0]?.items.map((item) => item.id)).toEqual(['new']);
+    expect(groups[1]?.items.map((item) => item.id)).toEqual(['priced-last', 'old']);
+    expect(groups[0]?.startAt.getMinutes()).toBe(30);
+    expect(groups[1]?.startAt.getMinutes()).toBe(0);
+    expect(groups[1]?.endAt.getMinutes()).toBe(20);
+  });
+
+  it('keeps quick successive purchases after a priced session in the new session', () => {
+    const items = [
+      purchase('a', new Date(2026, 0, 15, 10, 0)),
+      purchase('b', new Date(2026, 0, 15, 10, 10)),
+      purchase('c', new Date(2026, 0, 15, 10, 28)),
+      purchase('d', new Date(2026, 0, 15, 10, 35)),
+    ];
+
+    const groups = groupPurchaseHistory(items, [new Date(2026, 0, 15, 10, 20).getTime()]);
+
+    expect(groups).toHaveLength(2);
+    expect(groups[0]?.items.map((item) => item.id)).toEqual(['d', 'c']);
+    expect(groups[1]?.items.map((item) => item.id)).toEqual(['b', 'a']);
+  });
+
+  it('does not split when every purchase is already after the priced session', () => {
+    const items = [
+      purchase('a', new Date(2026, 0, 15, 10, 0)),
+      purchase('b', new Date(2026, 0, 15, 10, 20)),
+    ];
+
+    const groups = groupPurchaseHistory(items, [new Date(2026, 0, 15, 9, 0).getTime()]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.items.map((item) => item.id)).toEqual(['b', 'a']);
+  });
+
   it('ignores active items and unsorted input order', () => {
     const active = purchase('active', new Date(2026, 0, 15, 12, 0));
     active.status = 'active';

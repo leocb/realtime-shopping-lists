@@ -23,6 +23,7 @@
 - 2.5.0 product lookup: Open Food, Open Beauty, Open Products and Open Pet Food Facts are queried in parallel and the most complete product wins, with BarcodeReport and Go-UPC queried in parallel only when all four miss. Go-UPC has its own per-user key in Settings. Scans reuse a product already stored in the list catalog, and known item details can refresh a barcode from the providers.
 - 2.5.1 undo toasts: buying an item or removing it shows a toast with the action and an Undo button. Undoing a purchase moves the item back to the list; undoing a removal recreates the item with its original fields.
 - 2.5.3 settings and product tweaks: the item sheet shows the product barcode above its card with a Refresh action, each integration key description links to the page that issues the key, a saved key hides its input until it is deleted, keys save on blur, and NFCe pricing uses a switch.
+- 2.6.0 pricing sessions: a receipt can be recorded without a recent session, and a purchase made after a session is priced starts a new session right away instead of waiting for the one hour gap.
 
 ## Remaining console blockers
 

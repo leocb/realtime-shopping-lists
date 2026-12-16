@@ -22,7 +22,7 @@ function dayKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
-export function groupPurchaseHistory(items: Item[]): PurchaseGroup[] {
+export function groupPurchaseHistory(items: Item[], closures: number[] = []): PurchaseGroup[] {
   const purchased = items
     .filter((item) => item.status === 'bought' && item.boughtAt)
     .sort((a, b) => {
@@ -40,7 +40,10 @@ export function groupPurchaseHistory(items: Item[]): PurchaseGroup[] {
     const current = groups.at(-1);
     if (current) {
       const gap = current.endAt.getTime() - boughtAt.getTime();
-      if (sameLocalDay(current.date, boughtAt) && gap < HOUR) {
+      const closedByReport = closures.some(
+        (closedAt) => boughtAt.getTime() <= closedAt && closedAt < current.endAt.getTime(),
+      );
+      if (sameLocalDay(current.date, boughtAt) && gap < HOUR && !closedByReport) {
         current.items.push(item);
         current.startAt = boughtAt;
         continue;

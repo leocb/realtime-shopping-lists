@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, ClipboardList, History, ListPlus, Undo2 } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
@@ -8,6 +8,9 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useToast } from '../../components/toast/toast-context';
 import { popSheetEntry, pushSheetEntry } from '../../lib/back-close';
 import { useAuth } from '../auth/auth-context';
+import { subscribeReports } from '../expenses/expense-service';
+import { sessionClosures } from '../expenses/session-range';
+import type { ExpenseReport } from '../expenses/types';
 import { useListMembers } from '../members/use-list-members';
 import type { Isle } from '../lists/types';
 import { AddItemBar } from './AddItemBar';
@@ -58,6 +61,9 @@ export function ItemsPanel({
   const [deleting, setDeleting] = useState<Item | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [buyingId, setBuyingId] = useState<string | null>(null);
+  const [reports, setReports] = useState<ExpenseReport[]>([]);
+
+  useEffect(() => subscribeReports(listId, setReports), [listId]);
 
   const actorName = profile?.displayName || user?.displayName || user?.email || '';
 
@@ -85,7 +91,7 @@ export function ItemsPanel({
     });
   }
 
-  const historyGroups = groupPurchaseHistory(items);
+  const historyGroups = groupPurchaseHistory(items, sessionClosures(reports));
   const historyCount = historyGroups.reduce((sum, group) => sum + group.items.length, 0);
   const visibleHistoryGroups = historyGroups.slice(0, historyLimit);
   const hasMoreHistory = historyGroups.length > visibleHistoryGroups.length;

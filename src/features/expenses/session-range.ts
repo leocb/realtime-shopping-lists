@@ -23,6 +23,22 @@ export function sessionHasReport(report: ExpenseReport, session: PurchaseWindow)
 }
 
 /**
+ * A report closes its session at the moment it was saved. Purchases made after
+ * that belong to a new session, even when they fall inside the one hour window.
+ */
+export function sessionClosures(reports: ExpenseReport[]): number[] {
+  return reports
+    .map(
+      (report) =>
+        report.createdAt?.toMillis() ??
+        report.sessionEnd?.toMillis() ??
+        report.sessionStart?.toMillis() ??
+        null,
+    )
+    .filter((value): value is number => value !== null);
+}
+
+/**
  * Reports written before the grouping fix stored the newest purchase as the
  * start and the oldest as the end. Read them in order without rewriting data.
  */

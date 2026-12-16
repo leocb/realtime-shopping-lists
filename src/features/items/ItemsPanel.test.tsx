@@ -51,6 +51,10 @@ vi.mock('./AddItemBar', () => ({
   AddItemBar: () => null,
 }));
 
+vi.mock('../expenses/expense-service', () => ({
+  subscribeReports: () => () => undefined,
+}));
+
 vi.mock('./ItemSheet', () => ({
   ItemSheet: ({ item }: { item?: Item | null }) => (
     <div data-testid="item-sheet">{item?.name ?? 'new'}</div>

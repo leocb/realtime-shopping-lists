@@ -170,7 +170,7 @@ flowchart TD
   G --> H["Expense report<br/>month + isles + price history"]
 ```
 
-1. The user opens Pricing, picks an unpriced session (defaults to the latest unpriceable one hour group) and scans the NFCe QR code, or uses the manual wizard when NFCe is off. A session that already has a report is not offered; the user edits that report instead.
+1. The user opens Pricing, picks an unpriced session (defaults to the latest unpriceable one hour group) and scans the NFCe QR code, or uses the manual wizard when NFCe is off. A session that already has a report is not offered; the user edits that report instead. When there is no unpriced session, Pricing opens in recording mode with no purchases to match. A purchase made after a report is saved starts a new session immediately.
 2. The browser sends the scanned URL to `VITE_NFCE_API_URL/process-nfce`, the self-hosted FastAPI service. It returns JSON with `lancamento` and `itens`.
 3. The client maps it into `ReceiptExtraction`, including `cnpj_emitente` and `emitente`. Repeated rows are grouped by normalized name and unit before matching.
 4. The store is resolved by CNPJ. A known CNPJ reuses its list-scoped place. A new CNPJ creates a place with the receipt name, or links the CNPJ to an existing place with no CNPJ. An existing place is read-only in review; its name is edited in list settings.

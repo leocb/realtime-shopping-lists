@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ExpenseReport } from './types';
-import { formatSessionTitle, orderSession, sessionHasReport } from './session-range';
+import {
+  formatSessionTitle,
+  orderSession,
+  sessionClosures,
+  sessionHasReport,
+} from './session-range';
 
 function report(startedAt: Date, endedAt: Date | null = startedAt): ExpenseReport {
   return {
@@ -40,6 +45,43 @@ describe('sessionHasReport', () => {
         session,
       ),
     ).toBe(true);
+  });
+});
+
+describe('sessionClosures', () => {
+  const stamp = (date: Date) => ({ toMillis: () => date.getTime() });
+
+  function timedReport(input: { createdAt?: Date; start?: Date; end?: Date }): ExpenseReport {
+    return {
+      sessionStart: input.start ? stamp(input.start) : null,
+      sessionEnd: input.end ? stamp(input.end) : null,
+      createdAt: input.createdAt ? stamp(input.createdAt) : null,
+    } as ExpenseReport;
+  }
+
+  it('closes a session at the moment the report was saved', () => {
+    const savedAt = new Date(2026, 11, 9, 12, 55);
+    const report = timedReport({
+      createdAt: savedAt,
+      start: new Date(2026, 11, 9, 12, 30),
+      end: new Date(2026, 11, 9, 12, 50),
+    });
+
+    expect(sessionClosures([report])).toEqual([savedAt.getTime()]);
+  });
+
+  it('falls back to the session end when the report has no creation time', () => {
+    const end = new Date(2026, 11, 9, 12, 50);
+    const report = timedReport({
+      start: new Date(2026, 11, 9, 12, 30),
+      end,
+    });
+
+    expect(sessionClosures([report])).toEqual([end.getTime()]);
+  });
+
+  it('ignores reports without any usable timestamp', () => {
+    expect(sessionClosures([timedReport({})])).toEqual([]);
   });
 });
 

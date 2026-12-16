@@ -131,7 +131,7 @@ Aliases are readable and writable only by list members. They contain only produc
 | Field                                   | Type           | Notes                                                                                                                 |
 | --------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `listId`                                | string         |                                                                                                                       |
-| `sessionStart`, `sessionEnd`            | Timestamp      | Derived from the one hour purchase grouping.                                                                          |
+| `sessionStart`, `sessionEnd`            | Timestamp      | Derived from the purchase session grouping; a report recorded without a session uses its save time.                   |
 | `createdBy`, `createdByName`            | string         |                                                                                                                       |
 | `currency`                              | string         | From the list. A receipt in another currency is flagged, never converted.                                             |
 | `receiptTotal`, `lineSum`, `tax`, `tip` | number \| null | Cents-safe decimals as numbers.                                                                                       |
@@ -198,7 +198,8 @@ History is derived from bought items, newest first:
 
 1. Buckets never cross a calendar day in the list timezone.
 2. Start a bucket with the newest purchase. Add the next purchase to the same bucket when the gap to the previous purchase is less than one hour, otherwise start a new bucket.
-3. The bucket label shows the date and the time range, localized.
+3. A saved report closes its session at its save time (`createdAt`, falling back to `sessionEnd`). A purchase made after that moment starts a new bucket even when it falls within one hour of the previous purchase.
+4. The bucket label shows the date and the time range, localized.
 
 ## Invite flow
 
