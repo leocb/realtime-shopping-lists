@@ -40,7 +40,7 @@ flowchart TD
   Menu --> Delete["Delete"]
   Settings --> ProfileSettings["Profile"]
   Settings --> Appearance["Theme + language"]
-  Settings --> Integrations["Barcode key + NFCe"]
+  Settings --> Integrations["Barcode scan integrations"]
   Settings --> Notifications["Notifications"]
   Settings --> DeleteAccount["Delete account"]
   InviteLink["/join/token"] --> Join["Join preview + confirm"]
@@ -111,7 +111,7 @@ Known items are the list catalog. A search field with an inline search icon fuzz
 
 ### Settings
 
-Profile (name, photo, Save next to the name field), Appearance (theme, language), Integrations (a shared description of the optional BarcodeReport and Go-UPC keys used when the open product databases miss, each key label with a Get a key link, keys save on blur and a saved key hides its input until Delete key is used, plus the Enable Brazil SP NFCe for pricing switch), Notifications (global push toggle, per list unsubscribe), Account (delete account). On the first app open a one-time prompt offers notifications; declining points to Settings. Settings reflects the real browser permission: a blocked browser adds a calm explanation and how to allow it, instead of pretending notifications are on. Every save acknowledges with a brief animation.
+Profile (name, photo, Save next to the name field), Appearance (theme, language), Barcode scan integrations (a shared description of the optional BarcodeReport and Go-UPC keys used when the open product databases miss, each key label with a Get a key link, keys save on blur and a saved key hides its input until Delete key is used, plus the Enable Brazil SP NFCe for pricing switch), Notifications (global push toggle, per list unsubscribe), Account (delete account). On the first app open a one-time prompt offers notifications; declining points to Settings. Settings reflects the real browser permission: a blocked browser adds a calm explanation and how to allow it, instead of pretending notifications are on. Every save acknowledges with a brief animation.
 
 ### Archive
 

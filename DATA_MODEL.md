@@ -17,7 +17,7 @@ Firestore is the source of truth. Timestamps are `Timestamp`. Units are `ml | l 
 | `hasGoUpcKey`            | boolean                       | Mirror only, never the key.                                                                  |
 | `nfcePricingEnabled`     | boolean                       | Enables Brazil SP NFCe pricing. Off hides the pricing action.                                |
 | `notificationsEnabled`   | boolean                       | Global push preference, default true.                                                        |
-| `placeModelVersion`      | number                        | 3 after the list-scoped place migration and barcode repair.                                  |
+| `placeModelVersion`      | number                        | 3 on new profiles and after the list-scoped place migration and barcode repair.              |
 | `createdAt`, `updatedAt` | Timestamp                     |                                                                                              |
 
 ### `userSecrets/{uid}`
@@ -283,6 +283,8 @@ Version 3 adds `migratePlaceModel`. It runs once per user on the first app load:
 5. Deletes legacy place and alias documents after copying them.
 6. Repairs catalog barcodes from `product.barcode` when the top-level field is empty.
 7. Sets `users/{uid}.placeModelVersion = 3`.
+
+New profiles are created with `placeModelVersion = 3`, so their first load does not run the migration or reload the app.
 
 ## Indexes
 

@@ -7,6 +7,7 @@ import { NotificationPrompt } from '../features/notifications/NotificationPrompt
 import { useEnsurePushToken } from '../features/notifications/use-ensure-push-token';
 import { usePresence } from '../features/notifications/presence';
 import { subscribeForegroundMessages } from '../features/notifications/push-service';
+import { placeModelMigrationAction } from '../features/profile/place-model';
 import { useLocaleSync } from '../features/profile/use-locale-sync';
 import {
   migratePlaceModelRemote,
@@ -18,7 +19,7 @@ import { useToast } from './toast/toast-context';
 
 export function AppShell() {
   const { t } = useTranslation();
-  const { user, profile } = useAuth();
+  const { user, profile, profileLoading } = useAuth();
   const toast = useToast();
   const online = useOnline();
   const migrating = useRef(false);
@@ -29,8 +30,13 @@ export function AppShell() {
 
   useEffect(() => {
     if (!user || migrating.current) return;
-    if (localStorage.getItem('place-model-version') === String(PLACE_MODEL_VERSION)) return;
-    if (profile?.placeModelVersion === PLACE_MODEL_VERSION) {
+    const action = placeModelMigrationAction(
+      profile,
+      profileLoading,
+      localStorage.getItem('place-model-version'),
+    );
+    if (action === 'skip') return;
+    if (action === 'mark') {
       localStorage.setItem('place-model-version', String(PLACE_MODEL_VERSION));
       return;
     }
@@ -41,7 +47,7 @@ export function AppShell() {
         window.location.reload();
       })
       .catch(() => undefined);
-  }, [user, profile]);
+  }, [user, profile, profileLoading]);
 
   useEffect(() => {
     if (!user) return;

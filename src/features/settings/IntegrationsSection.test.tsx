@@ -46,6 +46,7 @@ describe('IntegrationsSection', () => {
   it('links each key description to the page that issues the key', () => {
     renderSection();
 
+    expect(screen.getByRole('heading', { name: 'Barcode Scan Integrations' })).toBeInTheDocument();
     const barcodeLink = screen.getByRole('link', {
       name: 'Get a key for BarcodeReport API key',
     });

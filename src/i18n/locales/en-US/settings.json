@@ -15,7 +15,7 @@
     "deleteKeyword": "DELETE",
     "deleteConfirmAction": "Delete forever",
     "deleteFailed": "We could not delete your account. Try again.",
-    "integrationsTitle": "Integrations",
+    "integrationsTitle": "Barcode Scan Integrations",
     "integrationsBody": "The API keys below are optional, these will be used when the Open Facts Database can't find an item. The app will use whatever key is configured, setup both for better coverage.",
     "barcodeKey": "BarcodeReport API key",
     "goUpcKey": "Go-UPC API key",

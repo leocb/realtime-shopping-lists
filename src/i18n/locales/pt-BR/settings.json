@@ -15,7 +15,7 @@
     "deleteKeyword": "DELETE",
     "deleteConfirmAction": "Excluir para sempre",
     "deleteFailed": "Não conseguimos excluir sua conta. Tente de novo.",
-    "integrationsTitle": "Integrações",
+    "integrationsTitle": "Integrações de leitura de código de barras",
     "integrationsBody": "As chaves de API abaixo são opcionais e usadas quando o Open Facts Database não encontra um item. O app usa a chave que estiver configurada. Configure as duas para uma cobertura maior.",
     "barcodeKey": "Chave de API do BarcodeReport",
     "goUpcKey": "Chave de API do Go-UPC",

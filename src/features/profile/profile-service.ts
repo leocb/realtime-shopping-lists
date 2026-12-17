@@ -6,6 +6,7 @@ import { db } from '../../lib/db';
 import { resizeImageToJpeg } from '../../lib/image';
 import { storage } from '../../lib/storage';
 import { updateUserIdentity } from '../auth/auth-actions';
+import { PLACE_MODEL_VERSION } from './place-model';
 import type { UserProfile } from './types';
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
@@ -63,7 +64,7 @@ export async function saveProfile(
       photoUrl,
       photoPath,
       updatedAt: serverTimestamp(),
-      ...(existing ? {} : { createdAt: serverTimestamp() }),
+      ...(existing ? {} : { createdAt: serverTimestamp(), placeModelVersion: PLACE_MODEL_VERSION }),
     },
     { merge: true },
   );

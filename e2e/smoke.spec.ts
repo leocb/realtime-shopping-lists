@@ -29,15 +29,11 @@ async function signUpWithPasskey(page: Page, name = 'Ana'): Promise<void> {
   await expect(page).toHaveURL(/\/$/);
 }
 
-async function createList(
-  page: Page,
-  options: { listName: string; placeName: string; isles: string[] },
-) {
+async function createList(page: Page, options: { listName: string; isles: string[] }) {
   await page.getByRole('link', { name: 'New list' }).first().click();
   await expect(page).toHaveURL(/\/lists\/new$/);
 
   await page.getByLabel('List name').fill(options.listName);
-  await page.getByLabel('Place name').fill(options.placeName);
 
   for (const [index, isle] of options.isles.entries()) {
     await page.getByRole('button', { name: 'Add isle' }).first().click();
@@ -78,12 +74,11 @@ test('signs in with the registered passkey', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
 });
 
-test('creates a place and a list, then deletes the account', async ({ page }) => {
+test('creates a list, then deletes the account', async ({ page }) => {
   await signUpWithPasskey(page);
 
   await createList(page, {
     listName: 'Weekly groceries',
-    placeName: 'Market',
     isles: ['Produce'],
   });
 
@@ -103,7 +98,7 @@ test('creates a place and a list, then deletes the account', async ({ page }) =>
 
 test('archives, restores and duplicates a list', async ({ page }) => {
   await signUpWithPasskey(page);
-  await createList(page, { listName: 'Costco run', placeName: 'Costco', isles: [] });
+  await createList(page, { listName: 'Costco run', isles: [] });
 
   await page.getByLabel('Back to lists').click();
   await listCard(page, 'Costco run').click();
@@ -137,13 +132,12 @@ test('reorders isles and keeps the order after a reload', async ({ page }) => {
   await signUpWithPasskey(page);
   await createList(page, {
     listName: 'Fresh run',
-    placeName: 'Fresh market',
     isles: ['Produce', 'Bakery'],
   });
 
   await openListMenu(page);
-  await page.getByRole('link', { name: 'Place settings' }).click();
-  await expect(page.getByRole('heading', { name: 'Place settings' })).toBeVisible();
+  await page.getByRole('link', { name: 'List settings' }).click();
+  await expect(page.getByRole('heading', { name: 'List settings' })).toBeVisible();
 
   await expect(page.getByPlaceholder('Produce').nth(0)).toHaveValue('Produce');
   await expect(page.getByPlaceholder('Produce').nth(1)).toHaveValue('Bakery');
@@ -160,7 +154,6 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) =
   await signUpWithPasskey(page);
   await createList(page, {
     listName: 'Weekly shop',
-    placeName: 'Market',
     isles: ['Produce', 'Dairy'],
   });
 
@@ -171,13 +164,13 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) =
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByRole('heading', { name: 'Add item' })).toBeVisible();
   await sheet.getByLabel('Isle').click();
-  await sheet
+  await page
     .getByRole('listbox', { name: 'Isle' })
     .getByRole('button', { name: /Produce/ })
     .click();
   await sheet.getByRole('spinbutton', { name: 'Quantity' }).fill('2');
   await sheet.getByLabel('Unit').click();
-  await sheet
+  await page
     .getByRole('listbox', { name: 'Unit' })
     .getByRole('button', { name: 'L', exact: true })
     .click();
@@ -202,7 +195,7 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) =
 
   await page.getByRole('button', { name: 'Buy Milk' }).click();
   await expect(page.getByRole('button', { name: 'Buy Milk' })).toHaveCount(0);
-  await expect(page.getByText('Bought by Ana')).toBeVisible();
+  await expect(page.getByText('Item bought.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'Buy Milk' })).toBeVisible();
@@ -217,9 +210,9 @@ test('adds, suggests, buys, undoes, edits and deletes items', async ({ page }) =
     .getByRole('button', { name: /Oat milk/ })
     .filter({ hasText: '4 L' })
     .click();
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'Delete item' }).click();
-  await expect(page.getByText('Item deleted.')).toBeVisible();
+  await expect(page.getByText('Item removed.')).toBeVisible();
   await expect(page.getByText('No items yet.')).toBeVisible();
 });
 
@@ -228,7 +221,7 @@ test('shares a list, joins from an invite and keeps a snapshot after removal', a
   browser,
 }) => {
   await signUpWithPasskey(page);
-  await createList(page, { listName: 'Shared shop', placeName: 'Market', isles: ['Produce'] });
+  await createList(page, { listName: 'Shared shop', isles: ['Produce'] });
 
   const addInput = page.getByLabel('Add item');
   await addInput.fill('Milk');
@@ -269,7 +262,7 @@ test('shares a list, joins from an invite and keeps a snapshot after removal', a
 
 test('scans a barcode manually and saves integration keys', async ({ page }) => {
   await signUpWithPasskey(page);
-  await createList(page, { listName: 'Scan shop', placeName: 'Market', isles: [] });
+  await createList(page, { listName: 'Scan shop', isles: [] });
 
   await page.getByRole('button', { name: 'Scan barcode' }).click();
   const scannerTitle = page.getByRole('heading', { name: 'Scan barcode' });
@@ -291,47 +284,49 @@ test('scans a barcode manually and saves integration keys', async ({ page }) => 
 
   await page.getByRole('button', { name: 'Close' }).first().click();
   await page.goto('/settings');
-  await page.getByLabel('BarcodeReport API key').fill('test-key');
-  await page.getByLabel('Go-UPC API key').fill('test-go-key');
-  await page.getByRole('button', { name: 'Save integrations' }).click();
-  await expect(page.getByText('Saved.')).toBeVisible();
+  await page.getByLabel('BarcodeReport API key', { exact: true }).fill('test-key');
+  await page.getByLabel('BarcodeReport API key', { exact: true }).blur();
+  await expect(page.getByText('A key is saved on your account.')).toHaveCount(1);
+  await page.getByLabel('Go-UPC API key', { exact: true }).fill('test-go-key');
+  await page.getByLabel('Go-UPC API key', { exact: true }).blur();
   await expect(page.getByText('A key is saved on your account.')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Remove BarcodeReport key' }).click();
+  await page.getByRole('button', { name: 'Delete the BarcodeReport API key' }).click();
   await expect(page.getByText('Key removed.')).toBeVisible();
-  await page.getByRole('button', { name: 'Remove Go-UPC key' }).click();
-  await expect(page.getByText('Key removed.')).toBeVisible();
+  await page.getByRole('button', { name: 'Delete the Go-UPC API key' }).click();
   await expect(page.getByText('A key is saved on your account.')).toHaveCount(0);
 });
 
-test('opens session pricing and handles a missing AI key', async ({ page }) => {
+test('opens session pricing and records a manual receipt', async ({ page }) => {
   await signUpWithPasskey(page);
-  await createList(page, { listName: 'Receipt shop', placeName: 'Market', isles: [] });
-  const listId = page.url().split('/').pop();
-
+  await createList(page, { listName: 'Receipt shop', isles: [] });
   const addInput = page.getByLabel('Add item');
   await addInput.fill('Milk');
   await addInput.press('Enter');
   await page.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('button', { name: 'Buy Milk' }).click();
-  await expect(page.getByText('Bought by Ana')).toBeVisible();
+  await expect(page.getByText('Item bought.')).toBeVisible();
 
   await openListMenu(page);
   await page.getByRole('link', { name: 'Price last session' }).click();
   await expect(page.getByRole('heading', { name: 'Price a session' })).toBeVisible();
   await expect(page.getByLabel('Session')).toBeVisible();
 
-  await page.locator('input[type="file"]').setInputFiles('public/pwa-64x64.png');
-  await page.getByRole('button', { name: 'Read receipt' }).click();
-  await expect(page.getByText('Add your OpenRouter key in settings.')).toBeVisible();
+  await page.getByLabel('Product').fill('Milk');
+  await page.getByLabel('Total paid').fill('4.99');
+  await page.getByRole('button', { name: 'Add item', exact: true }).click();
+  await page.getByRole('button', { name: 'Review purchases' }).click();
+  await page.getByLabel('Place name').fill('Market');
+  await page.getByRole('button', { name: 'Save report' }).click();
 
-  await page.goto(`/lists/${listId}/expenses`);
-  await expect(page.getByRole('heading', { name: 'Expenses' })).toBeVisible();
-  await expect(page.getByText('No reports yet')).toBeVisible();
+  await expect(page).toHaveURL(/\/lists\/[A-Za-z0-9]+\/expenses$/);
+  await expect(page.getByRole('heading', { name: 'Expenses', level: 1 })).toBeVisible();
+  await expect(page.getByText('Bought at Market')).toBeVisible();
+  await expect(page.getByText('No reports yet')).toHaveCount(0);
 });
 
 test('tracks presence, shows notification settings and mutes a list', async ({ page, request }) => {
   await signUpWithPasskey(page);
-  await createList(page, { listName: 'Quiet shop', placeName: 'Market', isles: [] });
+  await createList(page, { listName: 'Quiet shop', isles: [] });
 
   const presence = await request.get(
     'http://127.0.0.1:8080/v1/projects/demo-listas/databases/(default)/documents/presence',
@@ -352,9 +347,9 @@ test('tracks presence, shows notification settings and mutes a list', async ({ p
   await expect(page.getByText('Push is not configured for this build.')).toBeVisible();
 });
 
-test('clears and deletes a list, then removes the unused place', async ({ page }) => {
+test('clears and deletes a list', async ({ page }) => {
   await signUpWithPasskey(page);
-  await createList(page, { listName: 'Corner shop', placeName: 'Corner', isles: ['Produce'] });
+  await createList(page, { listName: 'Corner shop', isles: ['Produce'] });
 
   await openListMenu(page);
   await page.getByRole('button', { name: 'Clear' }).click();
@@ -364,8 +359,6 @@ test('clears and deletes a list, then removes the unused place', async ({ page }
   await openListMenu(page);
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'Delete list' }).click();
-  await expect(page.getByText('Delete the place too?')).toBeVisible();
-  await page.getByRole('button', { name: 'Delete place' }).click();
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { name: 'Lists' })).toBeVisible();
